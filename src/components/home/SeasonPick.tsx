@@ -146,70 +146,75 @@ export function SeasonPick() {
             const s = status ? STATUS[status] : null;
             return (
               // the entrance moves this wrapper; the card's own hover lift stays a CSS transition, so the two never fight
-              <div key={id} data-pick-card className="flex max-sm:w-[84%] max-sm:shrink-0 max-sm:snap-start">
+              <div key={id} data-pick-card data-on={on || undefined} className="flex max-sm:w-[88%] max-sm:shrink-0 max-sm:snap-start">
                 <button
                   type="button"
                   role="radio"
                   aria-checked={on}
                   onClick={() => choose(id)}
-                  className={clsx(
-                    "group relative flex w-full flex-col overflow-hidden rounded-[22px] bg-white text-left transition-[box-shadow,transform] duration-500 ease-soft hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink",
-                    on
-                      ? "shadow-[0_0_0_2px_var(--color-ink),0_24px_48px_-24px_rgb(18_20_22/.45)]"
-                      : "shadow-[0_0_0_1px_rgb(18_20_22/.08)] hover:shadow-[0_0_0_1px_rgb(18_20_22/.14),0_24px_48px_-28px_rgb(18_20_22/.4)]",
-                  )}
+                  className="sp-ticket group relative grid h-[176px] w-full grid-cols-[minmax(0,1fr)_var(--stub)] overflow-hidden rounded-[20px] bg-white text-left hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
                 >
-                  {/* the season's own sky and weather, moving, with its shoes riding a shelf line along the bottom */}
-                  <span className="relative block">
+                  {/* the ticket's face: the season's own sky and weather, moving, with its shoes riding a shelf line */}
+                  <span className="relative block min-w-0">
                     <SeasonScene id={id} picks={styles.picks} index={i} />
-                    {s && (
-                      <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[12px] font-semibold text-ink shadow-soft">
-                        <span aria-hidden="true" className={clsx("size-2 rounded-full", s.dot)} />
-                        <Txt k={s.k} label={`Card status: ${s.text}`}>
-                          {s.text}
-                        </Txt>
-                      </span>
-                    )}
-                    <span
-                      aria-hidden="true"
-                      className={clsx("absolute top-3 right-3 grid size-7 place-items-center rounded-full transition-colors", on ? "bg-ink text-white" : "bg-white/80 text-transparent ring-1 ring-ink/10")}
-                    >
-                      <Icon name="check" className="size-4" />
-                    </span>
-                    <span className="absolute inset-x-4 top-[46px] text-ink sm:inset-x-5">
+                    <span className="absolute inset-x-4 top-5 text-ink sm:inset-x-5">
                       <span className="flex items-center gap-2">
-                        <Icon name={season.icon} className="size-5!" />
-                        <span className="font-headline text-[clamp(22px,2.1vw,28px)] leading-none font-semibold">{season.name}</span>
+                        <Icon name={season.icon} className="size-[18px]! shrink-0" />
+                        <span className="truncate font-headline text-[clamp(21px,1.9vw,26px)] leading-none font-semibold">{season.name}</span>
                       </span>
-                      <span className="mt-1.5 block text-[13px] text-ink-2">
-                        {w && status !== "not-local" ? `Sells ${month(w.start)} – ${month(w.end)} in your market` : season.edit}
+                      <span className="mt-1.5 block truncate text-[12.5px] text-ink-2">
+                        {w && status !== "not-local" ? (
+                          <>
+                            Sells {month(w.start)} – {month(w.end)}
+                            <span className="max-sm:sr-only"> in your market</span>
+                          </>
+                        ) : (
+                          season.edit
+                        )}
                       </span>
                     </span>
+                    <span className="sr-only">{season.line}</span>
                   </span>
-                  {/* the season's own colours, a thin strip under the photo */}
-                  <span aria-hidden="true" className="block h-1" style={{ background: `linear-gradient(90deg, ${season.tints[0]}, ${season.tints[1]}, ${season.tints[2]})` }} />
 
-                  <span className="flex flex-1 flex-col p-4 sm:p-5">
-                    <span className="line-clamp-2 text-[14px] leading-relaxed text-ink-2">{season.line}</span>
-                    <span className="mt-auto flex items-center justify-between gap-3 pt-4">
-                      <span className="text-[13px] text-muted tabular-nums">
-                        {styles.count}{" "}
+                  {/* the tear line between the face and the stub */}
+                  <span aria-hidden="true" className="absolute inset-y-[14px] left-[calc(100%-var(--stub))] border-l-[1.5px] border-dashed border-ink/20" />
+
+                  {/* the stub: when to order, how many styles, and the choice itself; dark once chosen, like a punched ticket */}
+                  <span className={clsx("flex flex-col justify-between px-3.5 py-4 transition-colors duration-300 sm:px-4", on ? "bg-ink text-white" : "bg-white text-ink")}>
+                    <span className="flex items-start gap-1.5 text-[11.5px] leading-snug font-semibold">
+                      {s && (
+                        <>
+                          <span aria-hidden="true" className={clsx("mt-[5px] size-1.5 shrink-0 rounded-full", s.dot)} />
+                          <Txt k={s.k} label={`Card status: ${s.text}`}>
+                            {s.text}
+                          </Txt>
+                        </>
+                      )}
+                    </span>
+                    <span className="block">
+                      <span className="block font-headline text-[30px] leading-none font-semibold tabular-nums">{styles.count}</span>
+                      <span className={clsx("mt-1 block text-[12px]", on ? "text-white/70" : "text-muted")}>
                         <Txt k="styles" label="After the number of styles">
                           styles
                         </Txt>
                       </span>
-                      <span className={clsx("inline-flex items-center gap-1 text-[14px] font-semibold transition-colors", on ? "text-ink" : "text-brand")}>
-                        {on ? (
+                    </span>
+                    <span className={clsx("inline-flex items-center gap-1 text-[13.5px] font-semibold", on ? "text-white" : "text-brand")}>
+                      {on ? (
+                        <>
+                          <Icon name="check" className="size-3.5" />
                           <Txt k="selected" label="Card once chosen">
                             Selected
                           </Txt>
-                        ) : (
+                        </>
+                      ) : (
+                        <>
                           <Txt k="choose" label="Card link">
                             Choose
                           </Txt>
-                        )}
-                        {!on && <Icon name="arrow" className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />}
-                      </span>
+                          <Icon name="arrow" className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+                        </>
+                      )}
                     </span>
                   </span>
                 </button>

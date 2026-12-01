@@ -65,7 +65,10 @@ export function HomeReveal() {
           if (h2.closest("#hero, [data-sheet-copy]")) continue;
           const eyebrow = h2.parentElement?.querySelector(":scope > .eyebrow");
           const sub = h2.nextElementSibling?.matches("p") ? h2.nextElementSibling : null;
-          const tl = gsap.timeline({ scrollTrigger: visit(h2, "top 90%") });
+          // a heading inside a pinned scene stays put while the page scrolls past it: play in, and only play back out
+          // when scrolling back up above it, never on the way through the pin
+          const pinned = !!h2.closest("[data-pin-scene]");
+          const tl = gsap.timeline({ scrollTrigger: { ...visit(h2, "top 90%"), ...(pinned && { toggleActions: "play none none reverse" }) } });
           if (eyebrow) tl.from(eyebrow, { x: -32, autoAlpha: 0, duration: 1.1, ease: "power3.out" }, 0);
           tl.from(words(h2), rise, 0.1);
           if (sub) tl.from(sub, { y: 18, autoAlpha: 0, duration: 1.2, ease: "power3.out" }, 0.5);

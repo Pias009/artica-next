@@ -15,12 +15,30 @@ import { ABOUT_VIDEOS, aboutPhoto, aboutPhotos } from "@/lib/about-photos";
 import { LEAD, MOQ_PAIRS, PACK } from "@/lib/products";
 
 export const generateMetadata = (): Promise<Metadata> => editableMeta({
-  title: "About us: footwear factory in Guangzhou",
-  description: "See the Chime Long production floor, sample room, testing room, automated material warehouse and showroom, and how a pair goes from leather to carton.",
+  title: "About us: wholesale footwear supplier in Guangzhou since 2016",
+  description:
+    "Guangzhou Chime Long Trading Co., Ltd. sources and exports wholesale shoes, boots and leather goods from Guangzhou and Wenzhou, with in-house sample development, production follow-up and quality control.",
   path: "/about",
 });
 
 const days = (code: string) => code.replace(/^(\d+)d$/, "$1 days").replace(/^(\d+)h$/, "$1 hours");
+
+/** The company at a glance, from its own profile. */
+const GLANCE: [string, string][] = [
+  ["Founded", "2016, Guangzhou"],
+  ["Offices", "Guangzhou and Wenzhou"],
+  ["We supply", "Shoes, boots and leather goods"],
+  ["Buyers", "Retailers, distributors and private-label brands"],
+];
+
+/** What the team does for a buyer, from sourcing to the container. */
+const SERVICES: { icon: "search" | "sample" | "layers" | "shield" | "truck"; title: string; text: string }[] = [
+  { icon: "search", title: "Sourcing and supply chain", text: "The right factory for each style, from a network we have built across Guangzhou and Wenzhou since 2016." },
+  { icon: "sample", title: "Sample development", text: "Our development team turns your idea, photo or tech pack into an accurate sample before you commit." },
+  { icon: "layers", title: "Production follow-up", text: "A project manager follows your order on the factory floor and keeps you updated at every stage." },
+  { icon: "shield", title: "Quality control", text: "Our inspectors check materials, the line and the finished pairs, so every pair is made properly." },
+  { icon: "truck", title: "Export and shipping", text: "Packing, paperwork and container loading handled, to your port or your door." },
+];
 
 /** The terms every buyer asks about first, from the site's own numbers (lib/products.ts). */
 const TERMS: [string, string][] = [
@@ -82,7 +100,7 @@ const STEPS: { slug: string; title: string; text: string }[] = [
 /** The rooms behind the production floor, each with its photos. */
 const ROOMS: { group: string; title: string; text: string }[] = [
   { group: "warehouse", title: "Raw material warehouse", text: "Leather and materials wait on automated racks and come to the line when a run needs them, so a reorder uses the same hides as the first." },
-  { group: "sample", title: "Sample room", text: "Where new styles and your samples are made and corrected before any bulk order starts. Changes to a last, a colour or a sole are made here." },
+  { group: "sample", title: "Sample room", text: "Where our development team makes and corrects your samples before any bulk order starts. Changes to a last, a colour or a sole are made here." },
   { group: "testing", title: "Testing room", text: "Where materials and finished pairs are checked on the bench before a run is released." },
 ];
 
@@ -97,18 +115,21 @@ export default function AboutPage() {
     <>
       <AboutHero slides={aboutPhotos("hero")} />
 
-      {/* who we are, plainly, with the terms buyers ask about first */}
+      {/* who we are, in the company's own words, with the facts and terms buyers ask about first */}
       <section aria-labelledby="h-intro" className="mt-sec grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-7">
-          <h2 id="h-intro" className="type-section max-w-[20ch]">
-            Zero compromises between weather protection and shelf appeal.
+          <h2 id="h-intro" className="type-section max-w-[22ch]">
+            Rooted in Guangzhou, the city of the kapok flower.
           </h2>
           <div className="mt-6 grid max-w-[62ch] gap-4 text-[17px] leading-relaxed text-ink-2">
             <p>
-              For decades, retail footwear buyers faced an unacceptable trade-off: stock clunky, aesthetic-free rubber pac-boots that sat on shelves, or fashionable leather booties that soaked through during the first January blizzard and resulted in customer returns.
+              Founded in 2016, Guangzhou Chime Long Trading Co., Ltd. is an international trading company specialising in wholesale shoes, boots and leather goods for retailers, distributors and private-label brands around the world.
             </p>
             <p>
-              Chime Long bridges this divide. Our design atelier patterns modern, architectural silhouettes using authentic shearling, oiled full-grain leather, and matte hardware, while our engineering laboratory integrates vulcanized arctic traction and sealed waterproof booties.
+              With offices in Guangzhou and Wenzhou, China&rsquo;s two leading shoe manufacturing centres, we work hand in hand with experienced factories. Our development team turns your ideas into accurate samples, and our project managers and quality inspectors follow every production run closely, so each pair leaves the line made right.
+            </p>
+            <p>
+              Like the kapok tree that blooms red across Guangzhou every spring, tough and brilliant, we bring the best of Chinese footwear to buyers everywhere, built on integrity and partnerships where both sides win.
             </p>
           </div>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -118,20 +139,49 @@ export default function AboutPage() {
             <OpenInquiryButton className="btn btn-line">Book a showroom visit</OpenInquiryButton>
           </div>
         </div>
-        <aside aria-label="Trade terms" className="lg:col-span-5 lg:pt-2">
-          <h3 className="text-[14px] font-semibold text-ink-2">Working with us</h3>
-          <dl className="mt-3 border-t border-ink">
-            {TERMS.map(([k, v]) => (
-              <div key={k} className="grid grid-cols-[minmax(0,140px)_minmax(0,1fr)] gap-4 border-b border-line py-4">
-                <dt className="text-[14px] text-muted">{k}</dt>
-                <dd className="text-[15px] font-semibold">{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <Link href="/terms" className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-semibold text-ink-2 hover:text-ink">
-            Full terms of trade <Icon name="arrow" className="size-4" />
-          </Link>
+        <aside aria-label="Company facts and trade terms" className="grid gap-9 lg:col-span-5 lg:pt-2">
+          <div>
+            <h3 className="text-[14px] font-semibold text-ink-2">At a glance</h3>
+            <dl className="mt-3 border-t border-ink">
+              {GLANCE.map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[minmax(0,140px)_minmax(0,1fr)] gap-4 border-b border-line py-3.5">
+                  <dt className="text-[14px] text-muted">{k}</dt>
+                  <dd className="text-[15px] font-semibold">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div>
+            <h3 className="text-[14px] font-semibold text-ink-2">Working with us</h3>
+            <dl className="mt-3 border-t border-ink">
+              {TERMS.map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[minmax(0,140px)_minmax(0,1fr)] gap-4 border-b border-line py-3.5">
+                  <dt className="text-[14px] text-muted">{k}</dt>
+                  <dd className="text-[15px] font-semibold">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <Link href="/terms" className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-semibold text-ink-2 hover:text-ink">
+              Full terms of trade <Icon name="arrow" className="size-4" />
+            </Link>
+          </div>
         </aside>
+      </section>
+
+      {/* what the team does for a buyer: small cards, one row of five on wide screens */}
+      <section aria-labelledby="h-services" className="mt-sec">
+        <SectionHead id="h-services" title="Your team on the ground in China." sub="One partner from the first sample to the sealed container, so doing business in China is simpler and more effective." />
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {SERVICES.map((v) => (
+            <li key={v.title} className="rounded-card bg-tile p-5">
+              <span className="grid size-10 place-items-center rounded-full bg-white text-brand shadow-soft">
+                <Icon name={v.icon} className="size-[18px]" />
+              </span>
+              <h3 className="mt-4 text-[15.5px] font-semibold">{v.title}</h3>
+              <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">{v.text}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* how a pair is made: the steps stay put while their photos pass */}
@@ -144,14 +194,14 @@ export default function AboutPage() {
         <Image src={band.src} alt={band.alt} fill sizes="100vw" className="object-cover" />
         <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-[linear-gradient(0deg,rgb(12_13_14/.55),transparent)]" />
         <figcaption className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[1440px] items-end justify-between gap-6 px-(--shell-pad) pb-5 text-[13.5px] text-white/85">
-          <span>The production floor: cutting, stitching, lasting and packing under one roof.</span>
-          <span className="hidden shrink-0 tabular-nums sm:inline">Guangzhou</span>
+          <span>A production floor we work with: cutting, stitching, lasting and packing under one roof.</span>
+          <span className="hidden shrink-0 sm:inline">Guangzhou &middot; Wenzhou</span>
         </figcaption>
       </figure>
 
       {/* the rooms most buyers never see, one per row */}
       <section aria-labelledby="h-rooms" className="mt-sec">
-        <SectionHead id="h-rooms" title="Behind the production line." sub="Three rooms that decide whether a reorder matches the first run." />
+        <SectionHead id="h-rooms" title="Behind the production line." sub="Three rooms at the factories we work with that decide whether a reorder matches the first run." />
         <div className="border-t border-line">
           {ROOMS.map((r, k) => {
             const [main, ...more] = aboutPhotos(r.group);
@@ -214,7 +264,7 @@ export default function AboutPage() {
           <h2 id="h-showroom" className="type-section">
             Visit the showroom.
           </h2>
-          <p className="mt-4 text-[17px] leading-relaxed text-ink-2">Every style in the range on one floor, so a buying trip takes a day, not a week.</p>
+          <p className="mt-4 text-[17px] leading-relaxed text-ink-2">Every style in the range on one floor, so a buying trip takes a day, not a week. We look forward to meeting you in China.</p>
           <ul className="mt-6 grid gap-3 border-t border-line pt-5">
             {VISIT.map((v) => (
               <li key={v} className="flex gap-3 text-[15px]">
@@ -297,8 +347,8 @@ export default function AboutPage() {
       <ClosingBand
         id="h-close"
         eyebrow="Partner with Chime Long"
-        title="Request the wholesale line sheet and samples."
-        text="Feel the leather and the construction in your own hands before you commit."
+        title="Let's make your business in China easier."
+        text="Request the line sheet and samples, or meet us in Guangzhou or Wenzhou. We're here for you any time."
         action={
           <div className="flex flex-none flex-wrap gap-2">
             <OpenInquiryButton className="btn flex-none bg-white text-ink hover:bg-white/85">

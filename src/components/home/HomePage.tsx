@@ -9,6 +9,7 @@ import { HeroSpotlight } from "./HeroSpotlight";
 import { HomeReveal } from "./HomeReveal";
 import { HotProducts } from "./HotProducts";
 import { HowItShips } from "./HowItShips";
+import { FactoryFilm, FloorStrip, ShowroomVisit } from "./InsideFactory";
 import { LineSheetCta } from "./LineSheetCta";
 import { LookbookFittingBanner } from "./LookbookFittingBanner";
 import { NewArrivals } from "./NewArrivals";
@@ -46,6 +47,9 @@ export function HomePage({ season, sections, all = false }: { season: SeasonId; 
     campaign: <EditorialCampaignBanner />,
     styles: <BestSellers />,
     "up-close": <UpClose />,
+    inside: <FactoryFilm />,
+    showroom: <ShowroomVisit />,
+    floor: <FloorStrip />,
     lookbook: <LookbookFittingBanner />,
     programs: <BuyerTypes />,
     worn: <RetailMerchandisingBanner />,

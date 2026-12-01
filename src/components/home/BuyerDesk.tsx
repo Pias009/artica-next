@@ -4,7 +4,11 @@ import { DataCatalog, SectionImage } from "../ui/SectionData";
 import Link from "next/link";
 import { Icon, type IconName } from "../Icon";
 import { ArrowLink, SectionHead } from "../ui/SectionHead";
+import { aboutPhoto } from "@/lib/about-photos";
 import { CONTAINERS, MARKET_COUNTRIES, MARKETS, SIZE_CHART } from "@/lib/buyer-desk";
+
+/** A photo from the company's own factory and showroom shoot (Cloudinary). */
+const own = (slug: string) => aboutPhoto(slug)!.src;
 
 const men9 = SIZE_CHART.men.find((r) => r.us === "9")!;
 const hc = CONTAINERS[CONTAINERS.length - 1];
@@ -29,7 +33,7 @@ export const DESK: { href: string; icon: IconName; title: string; fact: string; 
   {
     href: "/container-planner",
     icon: "box",
-    image: { src: "/images/workshop-boxes.webp", fit: "cover" },
+    image: { src: own("step-cartons"), fit: "cover" },
     title: "Container planner",
     fact: `${hc.cases} cases fill a ${hc.name}`,
     text: "Turn cases into pairs, pallets and containers, and see how much room is left.",
@@ -47,7 +51,7 @@ export const DESK: { href: string; icon: IconName; title: string; fact: string; 
   {
     href: "/quality",
     icon: "shield",
-    image: { src: "/images/p04-men-leather-winter-lace-up-zip-view.webp", fit: "contain" },
+    image: { src: own("room-testing-1"), fit: "cover" },
     title: "Quality and documents",
     fact: "Every batch inspected",
     text: "How each pair is checked, and the test reports you can ask for.",
@@ -65,7 +69,7 @@ export const DESK: { href: string; icon: IconName; title: string; fact: string; 
   {
     href: "/meet",
     icon: "camera",
-    image: { src: "/images/hero-trio-showcase.jpg", fit: "cover" },
+    image: { src: own("showroom-table"), fit: "cover" },
     title: "Meet us",
     fact: "Factory tours on a video call",
     text: "Walk the line live, or visit us in Guangzhou.",
@@ -94,35 +98,39 @@ export function BuyerDesk({ heading = true }: { heading?: boolean }) {
           }
         />
       )}
-      <ul className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+      {/* small cards: a thumbnail, the page's one fact and a line, the whole card a link */}
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {DESK.map((d) => (
           <li key={d.href}>
-            <Link href={d.href} data-deco="card" className="group flex h-full flex-col overflow-hidden rounded-card bg-tile transition-colors hover:bg-chip-hover">
-              <span className={clsx("relative block aspect-[16/10] overflow-hidden", d.image.fit === "cover" ? "bg-photo" : "bg-frost/70")}>
+            <Link href={d.href} className="group flex h-full items-center gap-4 rounded-card bg-tile p-2.5 pr-4 transition-colors hover:bg-chip-hover">
+              <span className={clsx("relative block size-[84px] shrink-0 overflow-hidden rounded-ph sm:size-[92px]", d.image.fit === "cover" ? "bg-photo" : "bg-frost/70")}>
                 <SectionImage
                   k={slug(d.href)}
                   src={d.image.src}
                   alt=""
                   fill
-                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                  sizes="92px"
                   className={clsx(
-                    "transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none",
+                    "transition-transform duration-500 ease-out group-hover:scale-[1.06] motion-reduce:transition-none",
                     d.image.fit === "cover" && "object-cover",
-                    d.image.fit === "contain" && "object-contain p-[10%] drop-shadow-boot",
-                    d.image.fit === "map" && "object-contain p-[6%] opacity-70",
+                    d.image.fit === "contain" && "object-contain p-[12%] drop-shadow-boot",
+                    d.image.fit === "map" && "object-contain p-[8%] opacity-70",
                   )}
                 />
               </span>
-              <span className="flex flex-1 flex-col p-6">
-                <span className="flex items-center gap-2.5 text-[15px] font-semibold">
-                  <Icon name={d.icon} className="size-5! stroke-[1.5] text-brand" />
+              <span className="min-w-0 flex-1 py-1">
+                <span className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-2">
+                  <Icon name={d.icon} className="size-4! shrink-0 stroke-[1.6] text-brand" />
                   <Txt k={`${slug(d.href)}.name`} label={`${d.title}: title`}>{d.title}</Txt>
                 </span>
-                <Txt k={`${slug(d.href)}.fact`} label={`${d.title}: big line`} className="mt-6 font-headline text-[clamp(22px,2.2vw,28px)] leading-[1.15] font-semibold tracking-[-0.02em]">{d.fact}</Txt>
-                <Txt k={`${slug(d.href)}.text`} label={`${d.title}: text`} className="mt-2 text-[15px] text-ink-2">{d.text}</Txt>
-                <span className="mt-auto pt-6">
-                  <ArrowLink><Txt k={`${slug(d.href)}.link`} label={`${d.title}: link`}>{d.cta}</Txt></ArrowLink>
+                <Txt k={`${slug(d.href)}.fact`} label={`${d.title}: big line`} className="mt-1 line-clamp-2 font-headline text-[17px] leading-snug font-semibold tracking-[-0.01em]">{d.fact}</Txt>
+                <Txt k={`${slug(d.href)}.text`} label={`${d.title}: text`} className="mt-0.5 line-clamp-1 text-[13px] text-muted">{d.text}</Txt>
+                <span className="sr-only">
+                  <Txt k={`${slug(d.href)}.link`} label={`${d.title}: link`}>{d.cta}</Txt>
                 </span>
+              </span>
+              <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-ink shadow-soft transition-transform duration-300 group-hover:translate-x-0.5">
+                <Icon name="arrow" className="size-3.5" />
               </span>
             </Link>
           </li>

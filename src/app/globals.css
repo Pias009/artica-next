@@ -1430,11 +1430,28 @@ html[data-dock="tucked"]:not([data-dock-hold]) #float-dock:not(:has(:focus-visib
  * ([data-pick-cards] without data-live) and, for reduced motion, stands still part-way through, like a picture.
  */
 .season-scene {
-  position: relative;
+  position: absolute;
+  inset: 0;
   display: block;
-  aspect-ratio: 16 / 10;
   overflow: hidden;
   isolation: isolate;
+}
+
+/* the card is a ticket: a face and a stub split by a dashed tear line, no notches */
+.sp-ticket {
+  --stub: 128px;
+  box-shadow: 0 0 0 1px rgb(18 20 22 / 0.09);
+  transition: box-shadow 0.5s var(--ease-soft, ease), transform 0.5s var(--ease-soft, ease);
+}
+@media (max-width: 639px) {
+  .sp-ticket { --stub: 108px; }
+}
+.sp-ticket:hover {
+  box-shadow: 0 0 0 1px rgb(18 20 22 / 0.14), 0 24px 40px -26px rgb(18 20 22 / 0.4);
+}
+/* chosen: a dark edge and a lift */
+[data-on] > .sp-ticket {
+  box-shadow: 0 0 0 1.5px var(--color-ink), 0 24px 44px -24px rgb(18 20 22 / 0.45);
 }
 .season-scene[data-scene="spring"] { background: linear-gradient(165deg, #f5f9ef 0%, #fbe8ee 100%); }
 .season-scene[data-scene="summer"] { background: linear-gradient(165deg, #fff7e6 0%, #fddcb8 100%); }
@@ -1510,7 +1527,7 @@ html[data-dock="tucked"]:not([data-dock-hold]) #float-dock:not(:has(:focus-visib
 [data-scene="holiday"] .sp-bit[data-tone="2"] { background: #2f8f5b; }
 .sp-lights {
   position: absolute;
-  inset: 0 0 auto;
+  inset: -16px 0 auto;
   height: 46px;
 }
 .sp-lights::before {
@@ -1620,4 +1637,17 @@ html[data-dock="tucked"]:not([data-dock-hold]) #float-dock:not(:has(:focus-visib
 }
 @keyframes about-progress {
   to { width: 100%; }
+}
+
+/* ---- Home: inside the factory and showroom (components/home/InsideFactory.tsx) ---- */
+/* the photo strip drifts from right to left; it stops under the pointer, from its button, and for reduced motion */
+.inside-track {
+  animation: sp-marquee 60s linear infinite;
+}
+.inside-strip:hover .inside-track,
+.inside-strip[data-paused] .inside-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .inside-track { animation: none; }
 }
