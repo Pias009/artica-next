@@ -3,80 +3,22 @@
 import clsx from "clsx";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Icon } from "../Icon";
 import { OpenInquiryButton } from "../OpenInquiryButton";
-import { useReducedMotion } from "../season/live";
 import { Txt } from "../ui/Txt";
 import { ArrowLink, SectionHead } from "../ui/SectionHead";
-import { ABOUT_VIDEOS, aboutPhoto, type AboutPhoto } from "@/lib/about-photos";
+import { aboutPhoto, type AboutPhoto } from "@/lib/about-photos";
 
 /*
  * The company's own factory and showroom shoot (About.zip, served from Cloudinary through lib/about-photos.ts), spread
  * over the home page in three places so the page keeps alternating product and place:
- *   FactoryFilm  ("inside")   – the walk along the production floor, large, after the close-up of the boot
+ *   FactoryFilm  ("inside")   – the floor walk and the sewing line in a small screening room (LineFilm.tsx)
  *   ShowroomVisit ("showroom") – the showroom, before ordering samples
- *   FloorStrip   ("floor")    – the sewing line and the steps from cut to container, after how it ships
+ *   FloorStrip   ("floor")    – the steps from cut to container, after how it ships
  */
 
 const one = (slug: string) => aboutPhoto(slug)!;
-
-/**
- * A short silent clip that plays while it's on screen and stops when it scrolls away, with its own small pause button
- * (anything that moves for more than five seconds needs one). With reduced motion it waits on its poster.
- */
-function Clip({ src, poster, label, className }: { src: string; poster: string; label: string; className?: string }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const still = useReducedMotion();
-  const [stopped, setStopped] = useState(false);
-  const [playing, setPlaying] = useState(false);
-
-  useEffect(() => {
-    const v = ref.current;
-    if (!v || still || stopped) return;
-    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? void v.play().catch(() => {}) : v.pause()), { threshold: 0.3 });
-    io.observe(v);
-    return () => io.disconnect();
-  }, [still, stopped]);
-
-  const toggle = () => {
-    const v = ref.current;
-    if (!v) return;
-    if (v.paused) {
-      setStopped(false);
-      void v.play().catch(() => {});
-    } else {
-      setStopped(true);
-      v.pause();
-    }
-  };
-
-  return (
-    <>
-      <video
-        ref={ref}
-        src={src}
-        poster={poster}
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        aria-label={label}
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        className={clsx("absolute inset-0 size-full object-cover", className)}
-      />
-      <button
-        type="button"
-        onClick={toggle}
-        aria-label={playing ? `Pause: ${label}` : `Play: ${label}`}
-        className="absolute top-3 right-3 z-10 grid size-10 place-items-center rounded-full bg-ink/45 text-white backdrop-blur-sm transition-colors hover:bg-ink/65"
-      >
-        <Icon name={playing ? "pause" : "play"} className="size-4" />
-      </button>
-    </>
-  );
-}
 
 /** A photo tile with its caption set over the bottom of the picture. */
 function Tile({ photo, caption, sizes, className }: { photo: AboutPhoto; caption: string; sizes: string; className?: string }) {
@@ -86,44 +28,6 @@ function Tile({ photo, caption, sizes, className }: { photo: AboutPhoto; caption
       <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/60 to-transparent" />
       <figcaption className="absolute bottom-3.5 left-4 text-[14px] font-semibold text-white">{caption}</figcaption>
     </figure>
-  );
-}
-
-/** The walk along a production floor, large, with the heading over it. */
-export function FactoryFilm() {
-  return (
-    <section id="inside" aria-labelledby="h-inside" className="mt-sec scroll-mt-24">
-      <div className="relative isolate overflow-hidden rounded-card bg-ink text-white">
-        <div className="relative aspect-[4/5] sm:aspect-video lg:aspect-auto lg:h-[clamp(460px,48vw,640px)]">
-          <Clip src={ABOUT_VIDEOS.factoryWalk.src} poster={ABOUT_VIDEOS.factoryWalk.poster} label="A walk along a production floor we work with" />
-          <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgb(12_13_14/.7)_0%,rgb(12_13_14/.25)_55%,transparent_80%)]" />
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-ink/75 to-transparent" />
-        </div>
-        <div className="absolute inset-x-0 bottom-0 p-6 sm:p-9 lg:p-12">
-          <h2 id="h-inside" className="type-section max-w-[16ch] text-white">
-            <Txt k="title.a" label="Title">
-              The floors behind
-            </Txt>{" "}
-            <em>
-              <Txt k="title.b" label="Title, in italic">
-                your order.
-              </Txt>
-            </em>
-          </h2>
-          <Txt as="p" k="sub" label="Line under the title" className="mt-3 max-w-[48ch] text-[clamp(15px,1.3vw,17px)] leading-relaxed text-white/80">
-            Cutting, stitching, lasting and packing at the factories we work with in Guangzhou and Wenzhou, every run followed by our production and quality team.
-          </Txt>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/about" className="btn bg-white text-ink hover:bg-white/90">
-              <Txt k="link" label="Button">
-                Inside Chime Long
-              </Txt>{" "}
-              <Icon name="arrow" />
-            </Link>
-          </div>
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -189,8 +93,8 @@ const STRIP = [
 ].map(aboutPhoto);
 
 /**
- * The sewing line playing beside a strip of the steps from cut to container, drifting from right to left (it stops
- * under the pointer, from its own button, and for reduced motion).
+ * A strip of the steps from cut to container, drifting from right to left (it stops under the pointer, from its own
+ * button, and for reduced motion).
  */
 export function FloorStrip() {
   const [paused, setPaused] = useState(false);
@@ -217,11 +121,6 @@ export function FloorStrip() {
         }
       />
       <div className="flex gap-3">
-        <figure className="relative h-[170px] w-[128px] shrink-0 overflow-hidden rounded-card bg-ink sm:h-[230px] sm:w-[172px]">
-          <Clip src={ABOUT_VIDEOS.sewingLine.src} poster={ABOUT_VIDEOS.sewingLine.poster} label="The sewing line at work" />
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/60 to-transparent" />
-          <figcaption className="pointer-events-none absolute bottom-3 left-3.5 text-[13px] font-semibold text-white">The sewing line</figcaption>
-        </figure>
         <div
           className="inside-strip relative min-w-0 flex-1 overflow-hidden rounded-card [mask-image:linear-gradient(90deg,transparent,#000_4%,#000_96%,transparent)]"
           data-paused={paused || undefined}

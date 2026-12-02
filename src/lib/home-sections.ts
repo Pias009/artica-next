@@ -8,7 +8,7 @@ export const HOME_SECTIONS = [
   { id: "campaign", label: "Campaign banner", kind: "Banner", copy: false, seasonal: true },
   { id: "styles", label: "Best sellers", kind: "Products", copy: true },
   { id: "up-close", label: "Up close", kind: "Story", copy: true },
-  { id: "inside", label: "Factory film", kind: "Story", copy: true },
+  { id: "inside", label: "See the line at work", kind: "Story", copy: true },
   { id: "lookbook", label: "Lookbook", kind: "Banner", copy: true },
   { id: "programs", label: "Buyer programs", kind: "Story", copy: true },
   { id: "worn", label: "Worn in the city", kind: "Banner", copy: true },

@@ -18,7 +18,7 @@ export function ProcessSteps({ steps }: { steps: Step[] }) {
             From leather to carton.
           </h2>
           <p className="mt-4 max-w-[56ch] text-[17px] leading-relaxed text-ink-2">
-            Seven steps at the factories we work with, each one followed by our production and quality team from the first cut to the sealed container.
+            Eight steps at the factories we work with, each one followed by our production and quality team from the first cut to the sealed container.
           </p>
         </div>
       </div>

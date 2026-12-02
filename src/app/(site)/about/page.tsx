@@ -3,15 +3,15 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { AboutGallery } from "@/components/about/AboutGallery";
+import { SewingFilm, WalkFilm } from "@/components/about/AboutFilms";
 import { AboutHero } from "@/components/about/AboutHero";
-import { AboutVideo } from "@/components/about/AboutVideo";
 import { ProcessSteps, type Step } from "@/components/about/ProcessSteps";
 import { Icon } from "@/components/Icon";
 import { OpenInquiryButton } from "@/components/OpenInquiryButton";
 import { AskInquiryButton } from "@/components/inquiry/AskInquiry";
 import { ClosingBand } from "@/components/ui/ClosingBand";
 import { SectionHead } from "@/components/ui/SectionHead";
-import { ABOUT_VIDEOS, aboutPhoto, aboutPhotos } from "@/lib/about-photos";
+import { aboutPhoto, aboutPhotos } from "@/lib/about-photos";
 import { LEAD, MOQ_PAIRS, PACK } from "@/lib/products";
 
 export const generateMetadata = (): Promise<Metadata> => editableMeta({
@@ -94,8 +94,12 @@ const STEPS: { slug: string; title: string; text: string }[] = [
   { slug: "step-lasting", title: "Lasting and soles", text: "Each upper is pulled over its last, then the sole is attached and pressed." },
   { slug: "step-finishing", title: "Finishing", text: "Pairs are cleaned, checked and laced before they are boxed." },
   { slug: "step-cartons", title: "Packed in cases", text: `Boxed pairs go into export cartons, ${PACK} pairs to a case in a mixed size run.` },
+  { slug: "floor-22", title: "Labelling", text: "Every carton is marked with your shipping marks, style, colour, size run and carton number, with your own labels and barcodes as ordered." },
   { slug: "step-container", title: "Container loading", text: "Cartons are loaded and sealed into the container for the trip to your port." },
 ];
+
+/** The hero's photos, in the order they show: the showroom first, then the floors. */
+const HERO = ["hero-showroom", "hero-sewing-hall", "hero-production-floor", "hero-warehouse"].map((slug) => aboutPhoto(slug)!);
 
 /** The rooms behind the production floor, each with its photos. */
 const ROOMS: { group: string; title: string; text: string }[] = [
@@ -104,16 +108,23 @@ const ROOMS: { group: string; title: string; text: string }[] = [
   { group: "testing", title: "Testing room", text: "Where materials and finished pairs are checked on the bench before a run is released." },
 ];
 
+/** The showroom collage: the room wide, a tall wall of boots beside it, the display table and the meeting room under. */
+const SHOWROOM_TILES = [
+  { slug: "showroom-wide", caption: "The showroom", sizes: "(min-width: 1024px) 44vw, 100vw", className: "col-span-2 aspect-video lg:col-span-4 lg:row-span-3 lg:aspect-auto" },
+  { slug: "showroom-boots", caption: "Boots on the wall", sizes: "(min-width: 1024px) 22vw, 50vw", className: "row-span-2 lg:col-span-2 lg:row-span-5" },
+  { slug: "showroom-table", caption: "The display table", sizes: "(min-width: 1024px) 22vw, 50vw", className: "aspect-[4/3] lg:col-span-2 lg:row-span-2 lg:aspect-auto" },
+  { slug: "showroom-meeting", caption: "The meeting room", sizes: "(min-width: 1024px) 22vw, 50vw", className: "aspect-[4/3] lg:col-span-2 lg:row-span-2 lg:aspect-auto" },
+];
+
 const VISIT = ["Handle every style in the range", "Compare leathers, linings and soles side by side", "Sit down with the trade desk and choose your size runs"];
 
 export default function AboutPage() {
   const steps: Step[] = STEPS.map((s) => ({ ...s, photo: aboutPhoto(s.slug) }));
   const band = aboutPhoto("band-factory-floor");
   const showroom = aboutPhotos("showroom");
-  const wide = showroom.find((p) => p.slug === "showroom-wide")!;
   return (
     <>
-      <AboutHero slides={aboutPhotos("hero")} />
+      <AboutHero slides={HERO} />
 
       {/* who we are, in the company's own words, with the facts and terms buyers ask about first */}
       <section aria-labelledby="h-intro" className="mt-sec grid gap-12 lg:grid-cols-12 lg:gap-16">
@@ -189,6 +200,9 @@ export default function AboutPage() {
         <ProcessSteps steps={steps} />
       </section>
 
+      {/* film 01: the sewing floor, the tall clip beside notes on how the uppers are made */}
+      <SewingFilm />
+
       {/* the floor itself, edge to edge, captioned like a figure */}
       <figure className="bleed relative mt-sec h-[clamp(340px,58vw,780px)] overflow-hidden">
         <Image src={band.src} alt={band.alt} fill sizes="100vw" className="object-cover" />
@@ -230,27 +244,8 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* the line moving, on a dark band so the footage reads */}
-      <section aria-labelledby="h-video" className="bleed mt-sec bg-ink px-(--shell-pad) py-[clamp(56px,7vw,104px)] text-white">
-        <div className="wrap">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 id="h-video" className="type-section text-white">
-              See the line at work.
-            </h2>
-            <p className="max-w-[40ch] text-[15px] text-white/65">Unedited clips from the floor. Silent, and they stop when you scroll past.</p>
-          </div>
-          <div className="mt-10 grid items-start gap-4 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-            <figure>
-              <AboutVideo src={ABOUT_VIDEOS.factoryWalk.src} poster={ABOUT_VIDEOS.factoryWalk.poster} label="A walk along the assembly line" className="aspect-video w-full rounded-shell bg-white/5 object-cover" />
-              <figcaption className="mt-3 text-[13.5px] text-white/60">Along the assembly line</figcaption>
-            </figure>
-            <figure>
-              <AboutVideo src={ABOUT_VIDEOS.sewingLine.src} poster={ABOUT_VIDEOS.sewingLine.poster} label="The sewing floor" className="aspect-[3/4] w-full rounded-shell bg-white/5 object-cover" />
-              <figcaption className="mt-3 text-[13.5px] text-white/60">The sewing floor</figcaption>
-            </figure>
-          </div>
-        </div>
-      </section>
+      {/* film 02: the walk along the assembly line, full width on a dark band */}
+      <WalkFilm />
 
       {/* everything else from the floor, as a contact sheet */}
       <section aria-labelledby="h-floor" className="mt-sec">
@@ -258,14 +253,14 @@ export default function AboutPage() {
         <AboutGallery photos={aboutPhotos("gallery")} shown={12} />
       </section>
 
-      {/* the showroom: what a visit is for, beside the room itself */}
-      <section aria-labelledby="h-showroom" className="mt-sec grid gap-10 lg:grid-cols-12 lg:gap-14">
-        <div className="lg:col-span-4 lg:pt-2">
+      {/* the showroom: what a visit is for in a panel as tall as the collage of the room beside it */}
+      <section aria-labelledby="h-showroom" className="mt-sec grid gap-5 lg:grid-cols-12 lg:items-stretch">
+        <div className="flex flex-col rounded-shell bg-white p-7 shadow-soft sm:p-9 lg:col-span-4 lg:p-10">
           <h2 id="h-showroom" className="type-section">
             Visit the showroom.
           </h2>
           <p className="mt-4 text-[17px] leading-relaxed text-ink-2">Every style in the range on one floor, so a buying trip takes a day, not a week. We look forward to meeting you in China.</p>
-          <ul className="mt-6 grid gap-3 border-t border-line pt-5">
+          <ul className="mt-7 grid gap-3.5 border-t border-line pt-6">
             {VISIT.map((v) => (
               <li key={v} className="flex gap-3 text-[15px]">
                 <Icon name="check" className="mt-0.5 size-4 shrink-0 text-brand" />
@@ -273,7 +268,19 @@ export default function AboutPage() {
               </li>
             ))}
           </ul>
-          <div className="mt-8 flex flex-wrap gap-3">
+          {/* keeps the facts and buttons at the foot of the panel, never closer than 32px to the list */}
+          <span aria-hidden="true" className="min-h-8 flex-1" />
+          <dl className="grid grid-cols-[auto_auto] justify-start gap-x-10 gap-y-4 border-t border-line pt-6 text-[14px]">
+            <div>
+              <dt className="text-muted">Offices</dt>
+              <dd className="mt-0.5 font-semibold text-balance">Guangzhou &middot; Wenzhou</dd>
+            </div>
+            <div>
+              <dt className="text-muted">Visits</dt>
+              <dd className="mt-0.5 font-semibold">By appointment</dd>
+            </div>
+          </dl>
+          <div className="mt-7 flex flex-wrap gap-3">
             <OpenInquiryButton className="btn btn-dark">
               Book a visit <Icon name="arrow" />
             </OpenInquiryButton>
@@ -282,11 +289,17 @@ export default function AboutPage() {
             </Link>
           </div>
         </div>
-        <div className="lg:col-span-8">
-          <span className="relative block aspect-[16/9] overflow-hidden rounded-shell bg-photo">
-            <Image src={wide.src} alt={wide.alt} fill sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover" />
-          </span>
-          <AboutGallery photos={showroom.filter((p) => p !== wide)} shown={3} columns={3} className="mt-5" />
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-8 lg:h-full lg:min-h-[clamp(580px,47vw,700px)] lg:grid-cols-6 lg:grid-rows-5">
+          {SHOWROOM_TILES.map((t) => {
+            const ph = showroom.find((p) => p.slug === t.slug);
+            return ph ? (
+              <figure key={t.slug} className={`group relative overflow-hidden rounded-card bg-photo ${t.className}`}>
+                <Image src={ph.src} alt={ph.alt} fill sizes={t.sizes} className="object-cover transition-transform duration-700 ease-soft group-hover:scale-[1.04]" />
+                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-ink/55 to-transparent" />
+                <figcaption className="absolute bottom-3.5 left-4 text-[14px] font-semibold text-white">{t.caption}</figcaption>
+              </figure>
+            ) : null;
+          })}
         </div>
       </section>
 
