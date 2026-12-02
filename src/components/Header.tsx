@@ -4,7 +4,7 @@ import clsx from "clsx";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type FocusEvent, type PointerEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FocusEvent, type PointerEvent } from "react";
 import { CartCount } from "./CartCount";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
@@ -18,9 +18,9 @@ import { useUI } from "@/lib/store";
 type NavItem = { href: string; label: string; line?: ProductLine; opt?: boolean };
 
 const NAV: NavItem[] = [
-  { href: "/catalog?line=men", label: "Men", line: "men" },
-  { href: "/catalog?line=women", label: "Women", line: "women" },
-  { href: "/catalog?line=kids", label: "Kids", line: "kids" },
+  { href: "/catalog?line=men", label: "Men's", line: "men" },
+  { href: "/catalog?line=women", label: "Women's", line: "women" },
+  { href: "/catalog?line=kids", label: "Kids'", line: "kids" },
   { href: "/catalog", label: "All products" },
   { href: "/buyer-desk", label: "Buyer desk", opt: true },
   { href: "/shipping", label: "Shipping", opt: true },
@@ -327,6 +327,9 @@ export function Header() {
               {NAV.map((n) => {
                 const active = n.href === "/catalog" ? pathname === "/catalog" : pathname === n.href;
                 return (
+                  <Fragment key={n.label}>
+                  {/* a hairline between the three line buttons and the plain links */}
+                  {n.href === "/catalog" && <span aria-hidden="true" className="mx-2 h-5 w-px bg-line" />}
                   <Link
                     key={n.label}
                     href={n.href}
@@ -335,7 +338,12 @@ export function Header() {
                     onPointerEnter={() => hoverItem(n)}
                     onFocus={() => (n.line ? setPanel({ kind: "line", line: n.line }) : panel?.kind === "line" && closePanel())}
                     className={clsx(
-                      "relative z-[1] items-center gap-1 rounded-full px-4 py-2.5 whitespace-nowrap text-ink-2 transition-[color,translate] duration-300 ease-soft hover:-translate-y-px hover:text-ink focus-visible:text-ink aria-[current=page]:text-ink",
+                      "relative z-[1] items-center gap-1 rounded-full whitespace-nowrap transition-[color,background-color,box-shadow,translate] duration-300 ease-soft hover:-translate-y-px hover:text-ink focus-visible:text-ink aria-[current=page]:text-ink",
+                      // Men's, Women's and Kids' read as buttons: a soft filled pill each, a little apart
+                      n.line
+                        ? "mx-[3px] h-10 px-4 font-semibold text-ink ring-1 ring-ink/10 ring-inset hover:ring-ink/20"
+                        : "px-4 py-2.5 text-ink-2",
+                      n.line && (openLine === n.line ? "bg-white ring-ink/20" : "bg-ink/[.04]"),
                       openLine && openLine === n.line && "text-ink",
                       n.opt ? "hidden 2xl:inline-flex" : "inline-flex",
                     )}
@@ -354,6 +362,7 @@ export function Header() {
                       </svg>
                     )}
                   </Link>
+                  </Fragment>
                 );
               })}
             </nav>
