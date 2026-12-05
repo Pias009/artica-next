@@ -9,28 +9,33 @@ import { CartCount } from "./CartCount";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 import { LinePeek } from "./nav/LinePeek";
+import { inMore, NavMore } from "./nav/NavMore";
 import { NavSearch } from "./nav/NavSearch";
 import { SeasonSwitcher } from "./season/SeasonSwitcher";
 import { COMPANY, tel } from "@/lib/company";
+import { homeHidden } from "@/lib/content/live";
+import { newNowSettings } from "@/lib/merch";
 import { inLine, MOQ_PAIRS, stylesIn, type ProductLine } from "@/lib/products";
 import { useUI } from "@/lib/store";
 
-type NavItem = { href: string; label: string; line?: ProductLine; opt?: boolean };
+type NavItem = { href: string; label: string; line?: ProductLine; dot?: boolean };
+/** New & Now opens the catalog filtered to the home page's New & Now styles (catalog-filters.ts, `fresh`). */
+const NEW_NOW_HREF = "/catalog?new=1";
 
 const NAV: NavItem[] = [
   { href: "/catalog?line=men", label: "Men's", line: "men" },
   { href: "/catalog?line=women", label: "Women's", line: "women" },
-  { href: "/catalog?line=kids", label: "Kids'", line: "kids" },
+  { href: "/catalog?line=kids", label: "Kid's", line: "kids" },
   { href: "/catalog", label: "All products" },
-  { href: "/buyer-desk", label: "Buyer desk", opt: true },
-  { href: "/shipping", label: "Shipping", opt: true },
-  { href: "/about", label: "About", opt: true },
+  // the catalog showing the home page's New & Now styles; a brand dot marks it as the fresh pick. Set in the admin panel: withNewNow
+  { href: NEW_NOW_HREF, label: "New & Now", dot: true },
+  // Buyer desk, Shipping and About sit behind the "Company" dropdown that follows these (nav/NavMore.tsx)
 ];
 
 /** Mobile menu: the lines as photo tiles, then the pages as a list. */
 const LINE_ITEMS = NAV.filter((n): n is NavItem & { line: ProductLine } => !!n.line);
 const PAGE_ITEMS: NavItem[] = [
-  ...NAV.filter((n) => !n.line && !n.opt),
+  ...NAV.filter((n) => !n.line),
   { href: "/buyer-desk", label: "Buyer desk" },
   { href: "/business-plan", label: "Business planner" },
   { href: "/shipping", label: "Shipping" },
@@ -38,6 +43,14 @@ const PAGE_ITEMS: NavItem[] = [
   { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact" },
 ];
+
+/** The New & Now link as set in the admin panel (Pages → Home → New & Now): its words, or left out while it's switched
+ * off there or the section itself is hidden. */
+function withNewNow(list: NavItem[]): NavItem[] {
+  const o = newNowSettings();
+  const on = o.nav && !homeHidden("new");
+  return list.flatMap((n) => (n.href !== NEW_NOW_HREF ? [n] : on ? [{ ...n, label: o.navLabel || n.label }] : []));
+}
 
 /** Below this the bar always shows; past it, scrolling down hides it and scrolling up brings it back. */
 const REVEAL_ZONE = 140;
@@ -49,13 +62,16 @@ const CLOSE_DELAY = 200;
 
 /** The raised glass pill that slides under the pointed-at nav link. */
 type Mark = { left: number; width: number; on: boolean };
-type Panel = { kind: "line"; line: ProductLine } | { kind: "search" } | null;
+/** `kb`: the Company dropdown was opened from the keyboard, so focus moves into it. */
+type Panel = { kind: "line"; line: ProductLine } | { kind: "more"; kb?: boolean } | { kind: "search" } | null;
 
 const MARK_INSET = 2;
+/** Nav controls the pill can sit under: the links, and the Company trigger. */
+const MARKABLE = "a, [data-mark]";
 const markAt = (a: HTMLElement): Mark => ({ left: a.offsetLeft + MARK_INSET, width: a.offsetWidth - MARK_INSET * 2, on: true });
 /** Where the underline rests when nothing is pointed at: the open line preview, else the current page. */
 const restingMark = (nav: HTMLElement | null) => {
-  const a = nav?.querySelector<HTMLElement>("a[data-open]") ?? nav?.querySelector<HTMLElement>('a[aria-current="page"]');
+  const a = nav?.querySelector<HTMLElement>("[data-open]") ?? nav?.querySelector<HTMLElement>('a[aria-current="page"], [data-current]');
   return a ? markAt(a) : null;
 };
 
@@ -78,7 +94,28 @@ function untiltBar(e: PointerEvent<HTMLElement>) {
 
 const isTyping = (el: Element | null) => el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
 
+/** Every main-nav control looks the same: plain text that the glass pill slides under, rising in once on first load. */
+const NAV_LINK =
+  "relative z-[1] inline-flex h-11 items-center gap-1.5 rounded-full px-3.5 whitespace-nowrap animate-rise-in transition-[color,translate] duration-300 ease-soft hover:-translate-y-px hover:text-white focus-visible:text-white aria-[current=page]:text-white motion-reduce:animate-none xl:px-4";
+
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 12 12"
+      aria-hidden="true"
+      className={clsx(
+        "size-2.5 fill-none stroke-current stroke-[2] transition-[rotate,color] duration-300 ease-soft",
+        open ? "rotate-180 text-[#e7a6d9]" : "text-white/45",
+      )}
+    >
+      <path d="M2.5 4.5 6 8l3.5-3.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function Header() {
+  const nav = withNewNow(NAV);
+  const pageItems = withNewNow(PAGE_ITEMS);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -87,6 +124,9 @@ export function Header() {
   const headerRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const searchBtn = useRef<HTMLButtonElement>(null);
+  const moreBtn = useRef<HTMLButtonElement>(null);
+  /** Where the Company dropdown hangs from: the trigger's centre, in header coordinates. */
+  const [moreX, setMoreX] = useState(0);
   const progress = useRef<HTMLSpanElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const openDrawer = useUI((s) => s.openDrawer);
@@ -149,6 +189,16 @@ export function Header() {
       later(() => setPanel({ kind: "line", line }), panel ? 0 : OPEN_DELAY);
     } else if (panel) later(closePanel, CLOSE_DELAY);
   };
+  const openMore = (kb = false) => {
+    const b = moreBtn.current?.getBoundingClientRect();
+    const h = headerRef.current?.getBoundingClientRect();
+    if (b && h) setMoreX(b.left + b.width / 2 - h.left);
+    setPanel({ kind: "more", kb });
+  };
+  const hoverMore = () => {
+    if (panel?.kind === "search" || panel?.kind === "more") return clearTimeout(timer.current);
+    later(() => openMore(), panel ? 0 : OPEN_DELAY);
+  };
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -174,6 +224,7 @@ export function Header() {
         setPanel({ kind: "search" });
       } else if (e.key === "Escape") {
         if (panelNow.current?.kind === "search") searchBtn.current?.focus({ preventScroll: true });
+        if (panelNow.current?.kind === "more" && headerRef.current?.contains(document.activeElement)) moreBtn.current?.focus({ preventScroll: true });
         clearTimeout(timer.current);
         setPanel(null);
         setMenuOpen(false);
@@ -204,7 +255,7 @@ export function Header() {
   // Slide the underline under whichever link is pointed at or focused; let it settle back when the pointer leaves.
   const pointing = useRef(false);
   const markTo = (e: PointerEvent<HTMLElement> | FocusEvent<HTMLElement>) => {
-    const a = (e.target as HTMLElement).closest("a");
+    const a = (e.target as HTMLElement).closest<HTMLElement>(MARKABLE);
     if (a) setMark(markAt(a));
     if (e.type === "pointerover") pointing.current = true;
   };
@@ -216,13 +267,14 @@ export function Header() {
   // Re-seat the resting pill on navigation, when a preview opens or closes, and when the nav reflows (but never while
   // the pointer is on a link: the pill stays under it).
   const openLine = panel?.kind === "line" ? panel.line : null;
+  const moreOpen = panel?.kind === "more";
   useEffect(() => {
     const nav = navRef.current;
     if (!nav) return;
     const ro = new ResizeObserver(() => !pointing.current && setMark((m) => restingMark(nav) ?? { ...m, on: false }));
     ro.observe(nav);
     return () => ro.disconnect();
-  }, [pathname, openLine]);
+  }, [pathname, openLine, moreOpen]);
 
   const floating = scrolled && !menuOpen;
   const tucked = hidden && !menuOpen && !panel;
@@ -230,18 +282,18 @@ export function Header() {
   return (
     <>
       {/* the promise in the middle, the season the site is dressed for on the right */}
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 bg-ink px-(--shell-pad) py-1 text-[13px] font-medium text-white max-sm:grid-cols-[1fr_auto]">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 bg-[linear-gradient(90deg,var(--color-brand-deep),var(--color-brand)_50%,var(--color-brand-deep))] px-(--shell-pad) py-1 font-nav text-[13px] font-semibold tracking-[0.01em] text-white max-sm:grid-cols-[1fr_auto]">
         <span aria-hidden="true" className="max-sm:hidden" />
         <p className="py-1.5 text-center max-sm:text-left">
           Samples in 10 days
           <span className="max-sm:hidden">
-            <span className="mx-2 text-white/40">·</span> Door-to-door worldwide
+            <span className="mx-2.5 text-white/50">✦</span> Door-to-door worldwide
           </span>
           <span className="max-md:hidden">
-            <span className="mx-2 text-white/40">·</span> From 300 pairs per style
+            <span className="mx-2.5 text-white/50">✦</span> From 300 pairs per style
           </span>
           <span className="max-xl:hidden">
-            <span className="mx-2 text-white/40">·</span> Trade buyers only
+            <span className="mx-2.5 text-white/50">✦</span> Trade buyers only
           </span>
         </p>
         <div className="justify-self-end">
@@ -253,8 +305,8 @@ export function Header() {
         ref={headerRef}
         data-deco="bar"
         data-floating={floating || undefined}
-        onPointerLeave={() => panel?.kind === "line" && later(closePanel, CLOSE_DELAY)}
-        onPointerEnter={() => panel?.kind === "line" && clearTimeout(timer.current)}
+        onPointerLeave={() => panel && panel.kind !== "search" && later(closePanel, CLOSE_DELAY)}
+        onPointerEnter={() => panel && panel.kind !== "search" && clearTimeout(timer.current)}
         className={clsx(
           "sticky top-0 z-30 [perspective:1400px] transition-[translate,padding] duration-500 ease-soft focus-within:translate-y-0!",
           floating ? "pt-2.5" : "pt-0",
@@ -262,8 +314,8 @@ export function Header() {
         )}
       >
         {/*
-          The bar: a full-width sheet of frosted glass at the top of the page; once you scroll it lifts into a floating
-          glass capsule (lit top edge, bevelled shadow) that leans a touch toward the pointer with a sheen following it.
+          The bar: a full-width band of ink at the top of the page, lit along its foot by a thin plum glow; once you scroll it
+          lifts into a floating smoked-glass capsule that leans a touch toward the pointer with a soft light following it.
         */}
         <div
           onPointerMove={floating ? tiltBar : undefined}
@@ -271,8 +323,8 @@ export function Header() {
           className={clsx(
             "group/bar relative mx-auto overflow-hidden backdrop-blur-2xl backdrop-saturate-[1.8] transition-[max-width,border-radius,background-color,box-shadow,transform] duration-500 ease-soft [transform:rotateX(var(--nrx,0deg))_rotateY(var(--nry,0deg))]",
             floating
-              ? "max-w-[min(1240px,calc(100%-24px))] rounded-[22px] bg-[linear-gradient(180deg,rgb(255_255_255/.82),rgb(255_255_255/.58))] shadow-[inset_0_1px_0_rgb(255_255_255/.95),inset_0_-1px_0_rgb(18_20_22/.06),0_0_0_1px_rgb(255_255_255/.55),0_2px_4px_rgb(18_20_22/.05),0_20px_44px_-20px_rgb(18_20_22/.38),0_44px_90px_-44px_rgb(122_52_112/.3)]"
-              : "max-w-[2400px] rounded-none bg-white/72 shadow-[0_1px_0_var(--color-line)]",
+              ? "max-w-[min(1240px,calc(100%-24px))] rounded-[22px] bg-[linear-gradient(180deg,rgb(30_32_36/.9),rgb(14_15_17/.86))] shadow-[inset_0_1px_0_rgb(255_255_255/.12),0_0_0_1px_rgb(255_255_255/.06),0_2px_4px_rgb(0_0_0/.12),0_24px_48px_-20px_rgb(0_0_0/.5),0_44px_90px_-40px_rgb(152_64_128/.45)]"
+              : "max-w-[2400px] rounded-none bg-[linear-gradient(180deg,#191b1e,#101113)]",
           )}
         >
           {/* the sheen that follows the pointer across the glass */}
@@ -282,7 +334,15 @@ export function Header() {
               "pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500",
               floating && "group-hover/bar:opacity-100",
             )}
-            style={{ background: "radial-gradient(240px 120px at var(--nsx,50%) var(--nsy,0%), rgb(255 255 255/.75), transparent 70%)" }}
+            style={{ background: "radial-gradient(260px 120px at var(--nsx,50%) var(--nsy,0%), rgb(214 140 196/.16), transparent 70%)" }}
+          />
+          {/* a thin plum light along the foot of the docked bar */}
+          <span
+            aria-hidden
+            className={clsx(
+              "pointer-events-none absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,rgb(214_140_196/.7)_30%,rgb(232_96_96/.6)_50%,rgb(214_140_196/.7)_70%,transparent)] transition-opacity duration-500",
+              floating ? "opacity-0" : "opacity-100",
+            )}
           />
           {/* reading progress along the bottom edge, drawn in once the bar floats */}
           <span
@@ -292,7 +352,7 @@ export function Header() {
               floating ? "opacity-100" : "opacity-0",
             )}
           >
-            <span ref={progress} className="absolute inset-0 origin-left bg-[linear-gradient(90deg,var(--color-brand),#c58fbf)]" style={{ scale: "0 1" }} />
+            <span ref={progress} className="absolute inset-0 origin-left bg-[linear-gradient(90deg,#c76fb4,#f0b4e2)]" style={{ scale: "0 1" }} />
           </span>
 
           <div
@@ -302,7 +362,7 @@ export function Header() {
             )}
           >
             <div className={clsx("justify-self-start transition-transform duration-500 ease-soft origin-left", floating && "scale-[0.86]")}>
-              <Logo />
+              <Logo className="brightness-0 invert" />
             </div>
 
             <nav
@@ -312,59 +372,69 @@ export function Header() {
               onFocus={markTo}
               onPointerLeave={markRest}
               onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && markRest()}
-              className="relative hidden items-center text-[15px] font-medium md:flex"
+              className="relative hidden items-center font-nav text-[16px] font-semibold tracking-[-0.01em] md:flex xl:text-[16.5px]"
             >
               <span
                 aria-hidden
                 className={clsx(
-                  "pointer-events-none absolute top-1/2 h-10 -translate-y-1/2 rounded-full bg-[linear-gradient(180deg,#ffffff,rgb(255_255_255/.72))] shadow-[inset_0_1px_0_#fff,inset_0_-1px_0_rgb(18_20_22/.05),0_0_0_1px_rgb(18_20_22/.05),0_8px_18px_-8px_rgb(18_20_22/.3)] transition-[left,width,opacity,scale] duration-400 ease-[cubic-bezier(.34,1.4,.5,1)]",
+                  "pointer-events-none absolute top-1/2 h-11 -translate-y-1/2 rounded-full bg-[linear-gradient(180deg,rgb(255_255_255/.13),rgb(255_255_255/.05))] shadow-[inset_0_1px_0_rgb(255_255_255/.14),0_0_0_1px_rgb(255_255_255/.06)] transition-[left,width,opacity,scale] duration-400 ease-[cubic-bezier(.34,1.4,.5,1)]",
                   mark.on ? "scale-100 opacity-100" : "scale-90 opacity-0",
                 )}
                 style={{ left: mark.left, width: mark.width }}
               >
-                <span className="absolute bottom-1 left-1/2 h-[3px] w-3 -translate-x-1/2 rounded-full bg-brand" />
+                <span className="absolute bottom-1 left-1/2 h-[3px] w-4 -translate-x-1/2 rounded-full bg-[#e7a6d9] shadow-[0_0_10px_2px_rgb(214_120_190/.75)]" />
               </span>
-              {NAV.map((n) => {
+              {nav.map((n, i) => {
                 const active = n.href === "/catalog" ? pathname === "/catalog" : pathname === n.href;
+                const open = !!n.line && openLine === n.line;
                 return (
                   <Fragment key={n.label}>
-                  {/* a hairline between the three line buttons and the plain links */}
-                  {n.href === "/catalog" && <span aria-hidden="true" className="mx-2 h-5 w-px bg-line" />}
-                  <Link
-                    key={n.label}
-                    href={n.href}
-                    aria-current={active ? "page" : undefined}
-                    data-open={openLine === n.line || undefined}
-                    onPointerEnter={() => hoverItem(n)}
-                    onFocus={() => (n.line ? setPanel({ kind: "line", line: n.line }) : panel?.kind === "line" && closePanel())}
-                    className={clsx(
-                      "relative z-[1] items-center gap-1 rounded-full whitespace-nowrap transition-[color,background-color,box-shadow,translate] duration-300 ease-soft hover:-translate-y-px hover:text-ink focus-visible:text-ink aria-[current=page]:text-ink",
-                      // Men's, Women's and Kids' read as buttons: a soft filled pill each, a little apart
-                      n.line
-                        ? "mx-[3px] h-10 px-4 font-semibold text-ink ring-1 ring-ink/10 ring-inset hover:ring-ink/20"
-                        : "px-4 py-2.5 text-ink-2",
-                      n.line && (openLine === n.line ? "bg-white ring-ink/20" : "bg-ink/[.04]"),
-                      openLine && openLine === n.line && "text-ink",
-                      n.opt ? "hidden 2xl:inline-flex" : "inline-flex",
-                    )}
-                  >
-                    {n.label}
-                    {n.line && (
-                      <svg
-                        viewBox="0 0 12 12"
-                        aria-hidden="true"
-                        className={clsx(
-                          "size-2.5 fill-none stroke-current stroke-[1.6] text-muted transition-transform duration-300 ease-soft",
-                          openLine === n.line && "rotate-180 text-ink",
-                        )}
-                      >
-                        <path d="M2.5 4.5 6 8l3.5-3.5" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    )}
-                  </Link>
+                    {/* a hairline between the three lines and the plain links */}
+                    {n.href === "/catalog" && <span aria-hidden="true" className="mx-1.5 h-5 w-px bg-white/15" />}
+                    <Link
+                      href={n.href}
+                      aria-current={active ? "page" : undefined}
+                      data-open={open || undefined}
+                      onPointerEnter={() => hoverItem(n)}
+                      onFocus={() => (n.line ? setPanel({ kind: "line", line: n.line }) : panel && panel.kind !== "search" && closePanel())}
+                      className={clsx(NAV_LINK, n.line ? "font-bold text-white" : "text-white/72", open && "text-white")}
+                      style={{ animationDelay: `${i * 40}ms` }}
+                    >
+                      {n.dot && (
+                        <span aria-hidden="true" className="relative grid size-1.5 place-items-center">
+                          <span className="absolute size-1.5 animate-ping rounded-full bg-[#e7a6d9]/70 [animation-duration:2.4s] motion-reduce:hidden" />
+                          <span className="size-1.5 rounded-full bg-[#e7a6d9]" />
+                        </span>
+                      )}
+                      {n.label}
+                      {n.line && <Chevron open={open} />}
+                    </Link>
                   </Fragment>
                 );
               })}
+              {/* Buyer desk, Shipping and About behind one trigger: hover (or click, or Enter) to open */}
+              <button
+                ref={moreBtn}
+                type="button"
+                data-mark
+                data-open={moreOpen || undefined}
+                data-current={inMore(pathname) || undefined}
+                aria-expanded={moreOpen}
+                aria-controls="nav-panel"
+                aria-haspopup="true"
+                onPointerEnter={hoverMore}
+                onClick={(e) => {
+                  clearTimeout(timer.current);
+                  const kb = e.detail === 0; // Enter or Space
+                  if (moreOpen && kb) closePanel();
+                  else openMore(kb);
+                }}
+                className={clsx(NAV_LINK, "max-lg:hidden!", moreOpen || inMore(pathname) ? "text-white" : "text-white/72")}
+                style={{ animationDelay: `${nav.length * 40}ms` }}
+              >
+                Company
+                <Chevron open={moreOpen} />
+              </button>
             </nav>
 
             <div className="flex items-center gap-1.5 justify-self-end">
@@ -375,22 +445,22 @@ export function Header() {
                 aria-expanded={panel?.kind === "search"}
                 aria-controls="nav-panel"
                 aria-label="Search styles"
-                onPointerEnter={() => panel?.kind === "line" && later(closePanel, CLOSE_DELAY)}
+                onPointerEnter={() => panel && panel.kind !== "search" && later(closePanel, CLOSE_DELAY)}
                 className={clsx(
-                  "flex h-11 items-center gap-2 rounded-full text-ink transition-[background-color,box-shadow]",
-                  "max-xl:w-11 max-xl:justify-center max-xl:hover:bg-white/70 xl:w-[210px] xl:bg-ink/[0.04] xl:pr-2 xl:pl-4 xl:text-ink-2 xl:shadow-[inset_0_1px_2px_rgb(18_20_22/.1),inset_0_0_0_1px_rgb(18_20_22/.06),0_1px_0_rgb(255_255_255/.8)] xl:hover:bg-white/60",
-                  panel?.kind === "search" && "max-xl:bg-white/70 xl:bg-white/80 xl:shadow-[inset_0_0_0_2px_var(--color-ink)]",
+                  "flex h-11 items-center gap-2 rounded-full text-white transition-[background-color,box-shadow,color] duration-300",
+                  "max-xl:w-11 max-xl:justify-center max-xl:hover:bg-white/10 xl:w-[210px] xl:bg-white/[.07] xl:pr-2 xl:pl-4 xl:text-white/65 xl:shadow-[inset_0_0_0_1px_rgb(255_255_255/.09)] xl:hover:bg-white/[.11] xl:hover:text-white",
+                  panel?.kind === "search" && "max-xl:bg-white/10 xl:bg-white/[.12] xl:text-white xl:shadow-[inset_0_0_0_1.5px_rgb(231_166_217/.8)]",
                 )}
               >
                 <Icon name="search" className="size-5 xl:size-4" />
                 <span className="flex-1 text-left text-[14px] max-xl:hidden">Search styles</span>
-                <kbd className="rounded-full bg-white px-2 text-[12px] font-medium text-muted shadow-[0_1px_2px_rgb(18_20_22/.12)] max-xl:hidden">/</kbd>
+                <kbd className="rounded-full bg-white/10 px-2 text-[12px] font-medium text-white/70 ring-1 ring-white/10 max-xl:hidden">/</kbd>
               </button>
               <button
                 type="button"
                 onClick={() => openDrawer()}
                 data-inquiry-target
-                className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full whitespace-nowrap bg-[linear-gradient(180deg,#34352f,#121314)] pr-1.5 pl-4 text-[14px] font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/.22),inset_0_-2px_0_rgb(0_0_0/.35),0_1px_1px_rgb(0_0_0/.25),0_10px_22px_-10px_rgb(18_20_22/.7)] transition-[background,box-shadow,translate] duration-300 ease-soft hover:-translate-y-px hover:bg-[linear-gradient(180deg,#a5479a,var(--color-brand))] active:translate-y-px active:shadow-[inset_0_2px_4px_rgb(0_0_0/.4),0_2px_6px_-2px_rgb(18_20_22/.5)] lg:pl-5"
+                className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full whitespace-nowrap bg-[linear-gradient(180deg,#b5559f,var(--color-brand-deep))] pr-1.5 pl-4 font-nav text-[15px] font-bold text-white shadow-[inset_0_1px_0_rgb(255_255_255/.28),inset_0_-2px_0_rgb(0_0_0/.25),0_0_0_1px_rgb(255_255_255/.06),0_10px_26px_-10px_rgb(200_90_170/.75)] transition-[background,box-shadow,translate] duration-300 ease-soft hover:-translate-y-px hover:bg-[linear-gradient(180deg,#c968b3,var(--color-brand))] hover:shadow-[inset_0_1px_0_rgb(255_255_255/.32),inset_0_-2px_0_rgb(0_0_0/.25),0_0_0_1px_rgb(255_255_255/.1),0_14px_32px_-10px_rgb(214_110_190/.9)] active:translate-y-px active:shadow-[inset_0_2px_4px_rgb(0_0_0/.4),0_2px_6px_-2px_rgb(18_20_22/.5)] lg:pl-5"
               >
                 <span className="max-lg:sr-only">Inquiry list</span>
                 <Icon name="list" className="size-4 lg:hidden" />
@@ -398,7 +468,7 @@ export function Header() {
               </button>
               <button
                 type="button"
-                className="grid size-11 place-items-center rounded-full text-ink transition-colors hover:bg-white/70 md:hidden"
+                className="grid size-11 place-items-center rounded-full text-white transition-colors hover:bg-white/10 md:hidden"
                 aria-expanded={menuOpen}
                 aria-controls="mnav"
                 aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -414,7 +484,26 @@ export function Header() {
         </div>
 
         {/* line preview or search, dropping from the bar */}
-        {panel && (
+        {/* the Company dropdown, hanging from its trigger (kept inside the viewport) */}
+        {panel?.kind === "more" && (
+          <div
+            id="nav-panel"
+            className="absolute top-full pt-2.5"
+            style={{ left: `clamp(12px, ${moreX}px - min(200px, 50vw - 12px), 100vw - min(400px, 100vw - 24px) - 12px)` }}
+            onClick={(e) => (e.target as HTMLElement).closest("a") && closePanel()}
+            onBlur={(e) => e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && e.relatedTarget !== moreBtn.current && closePanel()}
+          >
+            <div
+              role="region"
+              aria-label="Company"
+              className="origin-top animate-[nav-drop_.4s_cubic-bezier(.22,1,.36,1)_both] overflow-hidden rounded-shell bg-white/92 shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgb(255_255_255/.6),0_2px_6px_rgb(18_20_22/.05),0_30px_60px_-24px_rgb(18_20_22/.38),0_40px_80px_-48px_rgb(122_52_112/.35)] ring-1 ring-ink/5 backdrop-blur-2xl backdrop-saturate-150 motion-reduce:animate-none"
+            >
+              <NavMore focusFirst={panel.kb} />
+            </div>
+          </div>
+        )}
+
+        {panel && panel.kind !== "more" && (
           <div id="nav-panel" className="absolute inset-x-0 top-full px-(--shell-pad) pt-2" onClick={(e) => (e.target as HTMLElement).closest("a") && closePanel()}>
             <div
               key={panel.kind === "line" ? panel.line : "search"}
@@ -458,7 +547,7 @@ export function Header() {
           </ul>
 
           <ul className="mt-4 divide-y divide-line">
-            {PAGE_ITEMS.map((n, i) => (
+            {pageItems.map((n, i) => (
               <li key={n.label} className="animate-rise-in" style={{ animationDelay: `${150 + i * 35}ms` }}>
                 <Link href={n.href} className="flex items-center justify-between py-3.5 text-[20px] font-medium tracking-[-0.02em]">
                   {n.label}

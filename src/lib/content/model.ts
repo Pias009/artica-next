@@ -68,8 +68,26 @@ export type PageEdit = {
 
 export type Tone = "plain" | "warm" | "formal";
 
+/**
+ * How the home page's New & Now section fills itself, and its navbar link (Pages → Home → New & Now; lib/merch.ts).
+ * smart: the site picks; pick: exactly the chosen list (merch.arrivals); mix: the chosen list first, smart picks after.
+ */
+export type NewNow = {
+  mode?: "smart" | "pick" | "mix";
+  /** How many styles smart and mix show (4–10). */
+  count?: number;
+  /** Put the visitor's season first and leave out styles that don't suit it. */
+  season?: boolean;
+  /** Leave out styles already in Hot products. */
+  noRepeats?: boolean;
+  /** Show the navbar link (it also hides itself while the section is hidden). */
+  nav?: boolean;
+  /** The navbar link's words; empty: "New & Now". */
+  navLabel?: string;
+};
+
 /** The home page's product showcases, as style ids in order; an empty or missing list: the built-in way. */
-export type Merch = { hot: string[]; arrivals: string[]; order: string[]; seasonEdit?: Partial<Record<SeasonId, string[]>> };
+export type Merch = { hot: string[]; arrivals: string[]; order: string[]; seasonEdit?: Partial<Record<SeasonId, string[]>>; newNow?: NewNow };
 
 export type SiteContent = {
   products: Record<string, ProductEdit>;
@@ -160,6 +178,8 @@ export function publicContent(c: SiteContent) {
     // a hidden new style stays out of the page source until it goes live
     added: c.added.filter((p) => c.products[p.id]?.live !== false),
     copy: Object.fromEntries((home ?? []).filter((s) => s.title || s.sub).map((s) => [s.id, { title: s.title, sub: s.sub }])),
+    /** The home sections switched off (Pages → Home), so links to them (the navbar's New & Now) can step aside. */
+    homeHidden: (home ?? []).filter((s) => !s.visible).map((s) => s.id),
     /** Every page's rewritten words and hidden sections (pages with none left out). */
     pages: Object.fromEntries(
       Object.entries(c.pages).flatMap(([path, p]) => (p.copy && Object.keys(p.copy).length) || p.hidden?.length ? [[path, { copy: p.copy ?? {}, hidden: p.hidden ?? [] }]] : []),

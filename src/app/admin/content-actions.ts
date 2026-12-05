@@ -126,16 +126,24 @@ const compact = <V extends object>(r: Record<string, V>) =>
   Object.fromEntries(Object.entries(r).filter(([, v]) => Object.values(v).some((x) => x !== undefined)));
 
 const ids = (max: number) => z.array(z.string().regex(/^[\w-]{1,40}$/, "Unknown style")).max(max);
-const Merch = z.object({ hot: ids(12), arrivals: ids(10), order: ids(500), seasonEdit: z.partialRecord(season, ids(6)).optional() });
+const NewNow = z.object({
+  mode: z.enum(["smart", "pick", "mix"]),
+  count: z.number().int().min(4).max(10),
+  season: z.boolean(),
+  noRepeats: z.boolean(),
+  nav: z.boolean(),
+  navLabel: z.string().trim().max(24, "Keep the navbar label to 24 characters."),
+});
+const Merch = z.object({ hot: ids(12), arrivals: ids(10), order: ids(500), seasonEdit: z.partialRecord(season, ids(6)).optional(), newNow: NewNow.optional() });
 
 /**
- * The home page's Hot products, New arrivals and each season's edit, and the featured order (Pages → Home, Products →
+ * The home page's Hot products, New & Now (its list and smart settings) and each season's edit, and the featured order (Pages → Home, Products →
  * Arrange). A season's edit left empty goes back to the season's own picks.
  */
 export async function saveMerchAction(merch: unknown) {
   return save(Merch, merch, "arrangement", (v) => {
     const seasonEdit = Object.fromEntries(Object.entries(v.seasonEdit ?? {}).flatMap(([s, list]) => (list?.length ? [[s, [...new Set(list)]]] : [])));
-    return { merch: { hot: [...new Set(v.hot)], arrivals: [...new Set(v.arrivals)], order: [...new Set(v.order)], seasonEdit } };
+    return { merch: { hot: [...new Set(v.hot)], arrivals: [...new Set(v.arrivals)], order: [...new Set(v.order)], seasonEdit, ...(v.newNow && { newNow: v.newNow }) } };
   });
 }
 

@@ -38,7 +38,7 @@ export function CatalogView({ initial, season = null }: { initial: CatalogState;
 
   // `season` is the visitor's: their in-season styles lead the featured order
   const { searched, matches } = useMemo(() => applyCatalog(s, season), [s, season]);
-  const f = useMemo(() => facets(searched, s), [searched, s]);
+  const f = useMemo(() => facets(searched, s, season), [searched, s, season]);
   const cards = s.view === "grouped" ? collapse(matches) : matches;
   const filters = activeCount(s);
 
@@ -236,7 +236,7 @@ export function CatalogView({ initial, season = null }: { initial: CatalogState;
           <FilterPanel {...panel} showLine />
         </div>
         <div className="flex gap-2 border-t border-white/80 px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+14px)]">
-          <button type="button" disabled={!filters} onClick={() => update({ line: "all", features: [], cats: [], colors: [], season: null })} className="btn btn-line flex-1">
+          <button type="button" disabled={!filters} onClick={() => update({ line: "all", features: [], cats: [], colors: [], season: null, fresh: false })} className="btn btn-line flex-1">
             Clear all
           </button>
           <button type="button" onClick={() => sheetRef.current?.close()} className="btn btn-dark flex-[1.4]">

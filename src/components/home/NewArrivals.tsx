@@ -28,7 +28,7 @@ const FILTERS: Filter[] = ["all", "women", "men", "kids"];
 export function NewArrivals() {
   const season = useSeason();
   // the drop in the visitor's season order: what suits their weather opens first. Fixed for the page's life.
-  // the admin's list (Pages → Home → New arrivals) in its own order; otherwise the built-in one, season's best first
+  // the admin's list (Pages → Home → New & Now) in its own order; otherwise the built-in one, season's best first
   const ALL = useMemo(() => arrivalsList(season), [season]);
   const inFilter = useCallback((f: Filter) => (f === "all" ? ALL : ALL.filter((p) => p.line === f)), [ALL]);
   const [filter, setFilter] = useState<Filter>("all");
@@ -63,13 +63,13 @@ export function NewArrivals() {
     <section id="new" aria-labelledby="h-new" className="mt-sec scroll-mt-24">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-5 md:mb-10">
         <div>
-          <Txt as="p" k="eyebrow" label="Small label above" className="eyebrow">New arrivals</Txt>
+          <Txt as="p" k="eyebrow" label="Small label above" className="eyebrow">New &amp; Now</Txt>
           <SectionText as="h2" part="title" id="h-new" className="type-section mt-3">
-            Just landed for <em>FW26.</em>
+            Just landed, and right <em>for now.</em>
           </SectionText>
           <SectionText part="sub" className="mt-3 max-w-[52ch] text-[17px] text-ink-2" />
         </div>
-        <div role="tablist" aria-label="Filter new arrivals by line" className="glass inline-flex rounded-full p-1">
+        <div role="tablist" aria-label="Filter New &amp; Now by line" className="glass inline-flex rounded-full p-1">
           {FILTERS.map((f) => {
             const on = f === filter;
             const count = inFilter(f).length;
@@ -211,7 +211,7 @@ export function NewArrivals() {
               type="button"
               onClick={() => setPaused((v) => !v)}
               aria-pressed={paused}
-              aria-label={paused ? "Play new arrivals" : "Pause new arrivals"}
+              aria-label={paused ? "Play New & Now" : "Pause New & Now"}
               className="glass grid size-10 place-items-center rounded-full text-ink-2 transition-colors hover:text-ink"
             >
               <Icon name={paused ? "play" : "pause"} className="size-3.5" />

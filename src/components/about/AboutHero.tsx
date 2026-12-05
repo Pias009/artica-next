@@ -7,6 +7,9 @@ import { useEffect, useState } from "react";
 import { Icon } from "../Icon";
 import { OpenInquiryButton } from "../OpenInquiryButton";
 import { useReducedMotion } from "../season/live";
+import { PhotoMark, useSectionData } from "../ui/SectionData";
+import { SectionText } from "../ui/SectionText";
+import { Txt } from "../ui/Txt";
 import type { AboutPhoto } from "@/lib/about-photos";
 
 /** Seconds each photo stays before the next fades in. */
@@ -15,9 +18,12 @@ const EVERY = 6;
 /**
  * The About page's opening: the factory and the showroom full screen, edge to edge, one photo fading into the next
  * with a slow drift, the headline over them. Pauses on hover and from its own button (content that moves by itself
- * needs a way to stop it); with reduced motion it shows the first photo, still.
+ * needs a way to stop it); with reduced motion it shows the first photo, still. Inside SectionScope "intro" its words
+ * and photos are the admin's to change (Pages → About → Page intro).
  */
-export function AboutHero({ slides }: { slides: AboutPhoto[] }) {
+export function AboutHero({ slides: built }: { slides: AboutPhoto[] }) {
+  const d = useSectionData();
+  const slides = built.map((p) => ({ ...p, src: d.img(p.slug, p.src), alt: d.text(`alt-${p.slug}`, p.alt) }));
   const [n, setN] = useState(0);
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
@@ -63,25 +69,44 @@ export function AboutHero({ slides }: { slides: AboutPhoto[] }) {
       <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-end px-(--shell-pad) pb-[clamp(28px,5vw,64px)] compact-dock:pb-[calc(116px+env(safe-area-inset-bottom,0px))]">
         <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-[14px] text-white/70">
           <Link href="/" className="hover:text-white hover:underline">
-            Home
+            <Txt k="crumb-home" label="Breadcrumb: home">
+              Home
+            </Txt>
           </Link>
           <span aria-hidden="true">/</span>
           <span aria-current="page" className="font-medium text-white">
-            About Chime Long
+            <Txt k="crumb-page" label="Breadcrumb: this page">
+              About Chime Long
+            </Txt>
           </span>
         </nav>
-        <h1 id="h-about" className="max-w-[17ch] font-headline text-[clamp(38px,5.6vw,80px)] leading-[0.98] font-semibold tracking-[-0.03em]">
-          Your footwear partner in China, <em className="font-normal">since 2016.</em>
-        </h1>
-        <p className="mt-5 max-w-[54ch] text-[clamp(16px,1.4vw,19px)] leading-relaxed text-white/85">
+        <SectionText
+          as="h1"
+          part="title"
+          id="h-about"
+          className="max-w-[17ch] font-headline text-[clamp(38px,5.6vw,80px)] leading-[0.98] font-semibold tracking-[-0.03em] [&_em]:font-normal"
+        >
+          Your footwear partner in China, <em>since 2016.</em>
+        </SectionText>
+        <SectionText part="sub" className="mt-5 max-w-[54ch] text-[clamp(16px,1.4vw,19px)] leading-relaxed text-white/85">
           Chime Long sources, develops and exports shoes, boots and leather goods from Guangzhou and Wenzhou, China&rsquo;s two great shoemaking centres, with our own sample development, production follow-up and quality control.
-        </p>
+        </SectionText>
         <div className="mt-7 flex flex-wrap gap-3">
           <Link href="/catalog" className="btn bg-white text-ink hover:bg-white/90">
-            View current collection <Icon name="arrow" />
+            <Txt k="cta-collection" label="Button: collection">
+              View current collection
+            </Txt>{" "}
+            <Icon name="arrow" />
           </Link>
-          <OpenInquiryButton className="btn text-white ring-1 ring-white/40 hover:bg-white/10">Book a showroom visit</OpenInquiryButton>
+          <OpenInquiryButton className="btn text-white ring-1 ring-white/40 hover:bg-white/10">
+            <Txt k="cta-visit" label="Button: showroom visit">
+              Book a showroom visit
+            </Txt>
+          </OpenInquiryButton>
         </div>
+        {built.map((p, i) => (
+          <PhotoMark key={p.slug} k={p.slug} label={`Photo ${i + 1}`} src={p.src} alt={p.alt} />
+        ))}
 
         {/* which photo this is, each one a button; the bar fills while it shows */}
         <div className="mt-[clamp(28px,5vw,56px)] flex items-end gap-3">
@@ -102,7 +127,10 @@ export function AboutHero({ slides }: { slides: AboutPhoto[] }) {
                     />
                   </span>
                   <span className={clsx("mt-2 block truncate text-[13px] transition-colors max-sm:sr-only", i === n ? "text-white" : "text-white/60 group-hover:text-white/85")}>
-                    <span className="tabular-nums">{String(i + 1).padStart(2, "0")}</span> {p.caption}
+                    <span className="tabular-nums">{String(i + 1).padStart(2, "0")}</span>{" "}
+                    <Txt k={`caption-${p.slug}`} label={`Photo ${i + 1}: caption`}>
+                      {p.caption}
+                    </Txt>
                   </span>
                 </button>
               </li>

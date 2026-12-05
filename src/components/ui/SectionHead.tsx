@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { accent, plain } from "./copy-text";
-import { useSectionScope } from "./SectionScope";
+import { useScopePath, useSectionScope } from "./SectionScope";
 import { pageCopy, pageHidden, sectionCopy } from "@/lib/content/live";
 
 /**
@@ -26,18 +26,24 @@ export function SectionHead({
   right?: ReactNode;
   className?: string;
 }) {
-  // the admin panel's Pages view can rewrite a heading and its line: home sections by section, other pages by the
-  // heading's id; data-copy and data-default tell the panel which words these are and what they were as built
+  // the admin panel's Pages view can rewrite a heading and its line: home sections by section, other pages by their
+  // section (SectionScope with a path) or the heading's id; data-copy and data-default tell the panel which words
+  // these are and what they were as built
   const scope = useSectionScope();
-  const path = usePathname();
+  const scopePath = useScopePath();
+  const pathname = usePathname();
+  const onHome = !!scope && scopePath === "/";
+  const path = scope ? scopePath : pathname;
+  const key = scope ?? id;
   const builtTitle = plain(title);
   const builtSub = sub ?? "";
-  const home = scope ? sectionCopy(scope) : undefined;
-  const t = home?.title || (id && !scope ? pageCopy(path, `${id}.title`) : undefined);
-  const s = home?.sub || (id && !scope ? pageCopy(path, `${id}.sub`) : undefined);
+  const home = onHome ? sectionCopy(scope) : undefined;
+  const t = home?.title || (key && !onHome ? pageCopy(path, `${key}.title`) : undefined);
+  const s = home?.sub || (key && !onHome ? pageCopy(path, `${key}.sub`) : undefined);
   if (t) title = accent(t);
   if (s) sub = s;
-  // a section hidden on this page: its own <section> (the innermost one holding this heading) is not shown
+  // a section hidden on this page: its own <section> (the innermost one holding this heading) is not shown; a scoped
+  // section is hidden by its SectionScope
   const hidden = !!id && !scope && pageHidden(path, id);
   return (
     <div className={clsx("mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 md:mb-10", className)}>

@@ -30,6 +30,15 @@ const terms = `from ${MOQ_PAIRS} pairs per style, ${PACK} pairs per case`;
 function view(s: CatalogState) {
   const only = (k: keyof CatalogState) =>
     (Object.keys(EMPTY) as (keyof CatalogState)[]).every((x) => x === k || JSON.stringify(s[x]) === JSON.stringify(EMPTY[x]));
+  if (s.fresh && only("fresh")) {
+    return {
+      path: "/catalog?new=1",
+      title: "New wholesale footwear: New & Now",
+      h1: "New & Now.",
+      text: `The newest styles in the range, picked for the season. Sold by the ${PACK}-pair case, from ${MOQ_PAIRS} pairs per style.`,
+      description: `New wholesale shoes and boots for women, men and kids: the latest styles in the range, ${terms}. Samples in 10 days.`,
+    };
+  }
   if (s.season && only("season")) {
     const t = SEASONS[s.season];
     const n = products.filter((p) => inSeason(p, t.id)).length;

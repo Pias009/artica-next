@@ -52,6 +52,8 @@ export const pageHidden = (path: string, id: string) => !!live()?.pages?.[path]?
 
 /** A home-page section's new headline and supporting line, if the admin wrote one. */
 export const sectionCopy = (id: string) => live()?.copy[id];
+/** Whether the admin switched this home section off (Pages → Home). */
+export const homeHidden = (id: string) => !!live()?.homeHidden?.includes(id);
 export const controlOn = (k: "effects" | "campaign") => live()?.controls[k] ?? true;
 export const campaignLive = (s: SeasonId) => live()?.seasons.campaigns[s]?.live ?? true;
 /** A style's availability as set in the admin panel (Products); undefined: made to order, as usual. */

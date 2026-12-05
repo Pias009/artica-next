@@ -7,6 +7,7 @@ import { usePanel, useSaver } from "../panel-data";
 import { AdminIcon, Card, CardHead, Field, SaveBar, Shimmer, Toggle } from "../ui";
 import { FullPage, ProductAside, ProductForm } from "./products/ProductForm";
 import type { LibraryPhoto } from "./products/PhotoField";
+import { NewNowPanel } from "./pages/NewNowPanel";
 import { ImageField, SeasonTabs, SectionProducts, StyleField } from "./pages/SectionParts";
 import { saveMerchAction, savePagesAction, saveProductsAction, type SaveResult } from "@/app/admin/content-actions";
 import { HOME_LISTS, liveCatalog, SHOWN_NOTE } from "@/lib/admin/home-products";
@@ -17,6 +18,7 @@ import type { Merch, PageEdit } from "@/lib/content/model";
 import type { CopyIdea } from "@/lib/assistant/admin-ai";
 import { FOOTER_BLOCK, homeOrder } from "@/lib/home-sections";
 import { categoryFor } from "@/lib/product-categories";
+import { hotList, newNowParts, newNowSettings } from "@/lib/merch";
 import { LINE_LABEL } from "@/lib/products";
 import { SEASONS, type SeasonId } from "@/lib/season";
 
@@ -104,7 +106,8 @@ function toPages(d: PanelData, blocks: Record<string, Block[] | null>): AdminPag
             id: b.id,
             label: b.label,
             kind: b.kind,
-            copy: true,
+            // a section with no heading (a photo band) has no headline to rewrite, only its fields
+            copy: !!b.title,
             visible: !e.hidden?.includes(b.id),
             title: e.copy?.[`${b.id}.title`] ?? b.title,
             sub: e.copy?.[`${b.id}.sub`] ?? b.sub ?? "",
@@ -280,6 +283,10 @@ export function Pages({ blocks, season: siteSeason }: { blocks: Record<string, B
     : (section?.products ?? []).flatMap((id) => itemOf(id) ?? []);
   const showsProducts = home && !!section && (!!listDef || !!section.products?.length);
   const setList = (ids: string[]) => listDef && setMerch((m) => listDef.set(m, season, ids));
+  // New & Now: its smart settings (as saved, or how it behaves with none) and what it shows with this draft
+  const newNow = newNowSettings(merch);
+  const newNowNow =
+    home && section?.id === "new" ? newNowParts(season, newNow, merch.arrivals, catalog, hotList(season, merch.hot, catalog).map((p) => p.id)) : null;
   const editItem = (id: string, patch: Partial<Item>) => setItems((all) => all.map((p) => (p.id === id ? { ...p, ...patch } : p)));
 
   const startNew = () => {
@@ -561,7 +568,27 @@ export function Pages({ blocks, season: siteSeason }: { blocks: Record<string, B
                 </p>
               </div>
             )}
-            {showsProducts && (
+            {showsProducts && newNowNow && (
+              <NewNowPanel
+                value={newNow}
+                onChange={(v) => setMerch((m) => ({ ...m, newNow: v }))}
+                sectionHidden={!section.visible}
+                pinned={newNowNow.pinned.flatMap((p) => itemOf(p.id) ?? [])}
+                smart={newNowNow.smart.flatMap((r) => itemOf(r.p.id) ?? [])}
+                why={Object.fromEntries(newNowNow.smart.map((r) => [r.p.id, r.why]))}
+                candidates={items.filter((p) => p.live)}
+                onPinned={setList}
+                head={
+                  <div className="grid gap-1.5">
+                    <p className="text-[12px] text-ink/55">Previewed for the season:</p>
+                    <SeasonTabs value={season} onChange={setSeason} label="Preview for season" />
+                  </div>
+                }
+                onOpen={setOpenId}
+                onCreate={startNew}
+              />
+            )}
+            {showsProducts && !newNowNow && (
               <SectionProducts
                 rows={productRows}
                 automatic={listDef && !chosenIds.length ? listDef.automatic : null}

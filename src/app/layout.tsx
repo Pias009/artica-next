@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Source_Serif_4 } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
 import { CONTENT_ELEMENT, publicContent } from "@/lib/content/model";
 import { loadContent } from "@/lib/content/store";
 import { paintScript } from "@/lib/season";
@@ -23,6 +23,13 @@ const serif = Source_Serif_4({
   subsets: ["latin", "latin-ext", "cyrillic", "greek", "vietnamese"],
   style: ["normal", "italic"],
   axes: ["opsz"],
+});
+
+/** The main navigation: a confident geometric sans, set bold, so the bar reads as the brand's own. */
+const navFont = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  subsets: ["latin", "latin-ext"],
+  weight: ["500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
@@ -56,7 +63,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const content = publicContent(await loadContent());
   return (
     // data-season is set by the head script before first paint, so React leaves it alone on hydration
-    <html lang="en" className={`${inter.variable} ${serif.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${serif.variable} ${navFont.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* the visitor's season theme, painted before anything shows (src/lib/season.ts); /admin's CSP allows it by hash */}
         <script dangerouslySetInnerHTML={{ __html: paintScript() }} />

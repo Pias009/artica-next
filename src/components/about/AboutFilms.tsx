@@ -5,13 +5,32 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../Icon";
 import { useReducedMotion } from "../season/live";
+import { DataCatalog, useSectionData } from "../ui/SectionData";
+import { SectionText } from "../ui/SectionText";
+import { Txt, TxtCatalog } from "../ui/Txt";
 import { ABOUT_VIDEOS } from "@/lib/about-photos";
 
 /*
  * The About page's two clips, each in a section of its own:
  *   SewingFilm – the sewing floor (a tall clip), on the light page beside a few notes, after how a pair is made
  *   WalkFilm   – the walk along the assembly line (a wide clip), full width on a dark band, later in the page
+ * Inside a SectionScope their words, cover photos and clip names are the admin's to change (Pages).
  */
+
+/** A clip's cover photo and name (read aloud by screen readers): the admin's, else the built-in ones, listed for the panel. */
+function useClip(poster: string, name: string) {
+  const d = useSectionData();
+  return {
+    poster: d.img("poster", poster),
+    title: d.text("film-name", name),
+    marks: (
+      <>
+        <DataCatalog items={[{ k: "poster", label: "Video cover photo", kind: "image", value: poster }]} />
+        <TxtCatalog items={[["film-name", "Video name (read aloud by screen readers)", name]]} />
+      </>
+    ),
+  };
+}
 
 const clock = (s: number) => (Number.isFinite(s) && s > 0 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "");
 
@@ -145,24 +164,28 @@ const SEWING_NOTES = [
 /** The sewing floor: notes on how the uppers are made beside the tall clip, on the light page. */
 export function SewingFilm() {
   const { boxRef, videoRef, film } = useFilm();
-  const { src, poster } = ABOUT_VIDEOS.sewingLine;
-  const title = "The sewing floor";
+  const { src } = ABOUT_VIDEOS.sewingLine;
+  const { poster, title, marks } = useClip(ABOUT_VIDEOS.sewingLine.poster, "The sewing floor");
   return (
     <section aria-labelledby="h-sewing" className="mt-sec grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-16">
       <div className="lg:col-span-6 lg:col-start-1">
-        <h2 id="h-sewing" className="type-section">
+        <SectionText as="h2" part="title" id="h-sewing" className="type-section">
           Where the uppers <em>come together.</em>
-        </h2>
-        <p className="mt-4 max-w-[48ch] text-[17px] leading-relaxed text-ink-2">
+        </SectionText>
+        <SectionText part="sub" className="mt-4 max-w-[48ch] text-[17px] leading-relaxed text-ink-2">
           A sewing floor at one of the factories we work with, filmed as it runs. Rows of stitchers turn cut leather into finished uppers, station by station.
-        </p>
+        </SectionText>
         <ol className="mt-8 grid gap-5">
           {SEWING_NOTES.map((s, i) => (
             <li key={s.title} className="grid grid-cols-[32px_minmax(0,1fr)] gap-x-4 border-t border-line pt-5">
               <span className="text-[13px] font-semibold text-muted tabular-nums">{String(i + 1).padStart(2, "0")}</span>
               <span>
-                <span className="block text-[16px] font-semibold">{s.title}</span>
-                <span className="mt-1 block text-[14.5px] leading-relaxed text-ink-2">{s.text}</span>
+                <Txt k={`note-${i + 1}-title`} label={`Note ${i + 1}: title`} className="block text-[16px] font-semibold">
+                  {s.title}
+                </Txt>
+                <Txt k={`note-${i + 1}-text`} label={`Note ${i + 1}: text`} className="mt-1 block text-[14.5px] leading-relaxed text-ink-2">
+                  {s.text}
+                </Txt>
               </span>
             </li>
           ))}
@@ -173,8 +196,11 @@ export function SewingFilm() {
       </div>
       <figure className="lg:col-span-5 lg:col-start-8">
         <Screen boxRef={boxRef} videoRef={videoRef} film={film} src={src} poster={poster} title={title} n="01" className="mx-auto aspect-[3/4] w-full max-w-[520px] rounded-shell shadow-[0_40px_80px_-40px_rgb(18_20_22/.45)]" />
-        <figcaption className="mx-auto mt-3.5 max-w-[520px] text-[13px] text-muted">Uppers stitched and checked, unedited and silent.</figcaption>
+        <Txt as="figcaption" k="caption" label="Video caption" className="mx-auto mt-3.5 block max-w-[520px] text-[13px] text-muted">
+          Uppers stitched and checked, unedited and silent.
+        </Txt>
       </figure>
+      {marks}
     </section>
   );
 }
@@ -188,24 +214,27 @@ const WALK_FACTS = [
 /** The walk along the assembly line: the wide clip at full width on a dark band, facts under it and a tour to book. */
 export function WalkFilm() {
   const { boxRef, videoRef, film } = useFilm();
-  const { src, poster } = ABOUT_VIDEOS.factoryWalk;
-  const title = "Along the assembly line";
+  const { src } = ABOUT_VIDEOS.factoryWalk;
+  const { poster, title, marks } = useClip(ABOUT_VIDEOS.factoryWalk.poster, "Along the assembly line");
   return (
     <section aria-labelledby="h-walk" className="bleed mt-sec bg-ink px-(--shell-pad) py-[clamp(56px,7vw,104px)] text-white [&_:focus-visible]:outline-white">
       <div className="wrap">
         <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
           <div>
-            <h2 id="h-walk" className="type-section text-white">
+            <SectionText as="h2" part="title" id="h-walk" className="type-section text-white">
               See the line at work.
-            </h2>
-            <p className="mt-4 max-w-[54ch] text-[17px] leading-relaxed text-white/65">
+            </SectionText>
+            <SectionText part="sub" className="mt-4 max-w-[54ch] text-[17px] leading-relaxed text-white/65">
               A walk along an assembly line we work with: lasting, soling, finishing and packing, from the line to the carton.
-            </p>
+            </SectionText>
           </div>
           <div className="flex flex-wrap gap-3">
             <PlayButton film={film} title={title} dark />
             <Link href="/meet" className="btn bg-white text-ink hover:bg-white/90">
-              Book a video call tour <Icon name="arrow" />
+              <Txt k="cta-tour" label="Button: video call tour">
+                Book a video call tour
+              </Txt>{" "}
+              <Icon name="arrow" />
             </Link>
           </div>
         </div>
@@ -213,18 +242,23 @@ export function WalkFilm() {
         <Screen boxRef={boxRef} videoRef={videoRef} film={film} src={src} poster={poster} title={title} n="02" className="mt-10 aspect-video w-full rounded-shell ring-1 ring-white/10" />
 
         <ul className="mt-10 grid gap-6 border-t border-white/10 pt-8 sm:grid-cols-3">
-          {WALK_FACTS.map((f) => (
+          {WALK_FACTS.map((f, i) => (
             <li key={f.title} className="flex gap-3.5">
               <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/[.06] text-white/85">
                 <Icon name={f.icon} className="size-[18px]" />
               </span>
               <span>
-                <span className="block text-[15px] font-semibold">{f.title}</span>
-                <span className="mt-0.5 block text-[14px] leading-relaxed text-white/60">{f.text}</span>
+                <Txt k={`fact-${i + 1}-title`} label={`Fact ${i + 1}: title`} className="block text-[15px] font-semibold">
+                  {f.title}
+                </Txt>
+                <Txt k={`fact-${i + 1}-text`} label={`Fact ${i + 1}: text`} className="mt-0.5 block text-[14px] leading-relaxed text-white/60">
+                  {f.text}
+                </Txt>
               </span>
             </li>
           ))}
         </ul>
+        {marks}
       </div>
     </section>
   );

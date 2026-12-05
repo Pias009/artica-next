@@ -1,12 +1,11 @@
 "use client";
 
 import Image, { type ImageProps } from "next/image";
-import { useSectionScope } from "./SectionScope";
+import { useScopePath, useSectionScope } from "./SectionScope";
 import { pageCopy } from "@/lib/content/live";
 
 /*
- * The rest of a home-page section the admin panel can change, beside its words (Txt): its photos and the styles it
- * names. Like Txt, each section lists these itself (DataCatalog) with what shows as built, so the panel reads every
+ * The rest of a section the admin panel can change, beside its words (Txt): its photos and the styles it names. Like Txt, each section lists these itself (DataCatalog) with what shows as built, so the panel reads every
  * field from the page with no list to keep up to date. The admin's choices are stored with the page's words, under
  * "<section>.img-<k>" (a photo's address) and "<section>.style-<k>" (a style's address, its slug).
  */
@@ -19,7 +18,8 @@ export const NONE = "none";
 /** The admin's photos, styles and value text for this section, falling back to the section's own. */
 export function useSectionData() {
   const scope = useSectionScope();
-  const get = (k: string) => (scope ? pageCopy("/", `${scope}.${k}`) : undefined);
+  const path = useScopePath();
+  const get = (k: string) => (scope ? pageCopy(path, `${scope}.${k}`) : undefined);
   return {
     img: (k: string, fallback: string) => get(PREFIX.image + k) || fallback,
     /** A style's slug; "none" (the admin took the built-in style off) gives undefined. */
@@ -35,6 +35,33 @@ export function useSectionData() {
 /** A photo the admin can replace, for server components: next/image with the admin's address, else `src`. */
 export function SectionImage({ k, src, alt, ...rest }: ImageProps & { k: string; src: string }) {
   return <Image src={useSectionData().img(k, src)} alt={alt} {...rest} />;
+}
+
+/**
+ * One photo and its description (alt text, and the caption where the section shows it), listed for the admin panel
+ * as built: the photo under "<section>.img-<k>", the words under "<section>.alt-<k>". Read both with
+ * useSectionData().img(k, …) and .text(`alt-${k}`, …). Nothing shows on the page.
+ */
+export function PhotoMark({ k, label, src, alt, altLabel }: { k: string; label: string; src: string; alt: string; altLabel?: string }) {
+  const scope = useSectionScope();
+  if (!scope) return null;
+  return (
+    <>
+      <i hidden data-copy={`${scope}.${PREFIX.image}${k}`} data-default={src} data-label={label} data-kind="image" />
+      <i hidden data-copy={`${scope}.alt-${k}`} data-default={alt} data-label={altLabel ?? `${label}: description`} />
+    </>
+  );
+}
+
+/** A photo the admin can replace, with its description, for server components: next/image plus its PhotoMark. */
+export function EditableImage({ k, label, src, alt, altLabel, ...rest }: Omit<ImageProps, "src" | "alt"> & { k: string; label: string; src: string; alt: string; altLabel?: string }) {
+  const d = useSectionData();
+  return (
+    <>
+      <Image src={d.img(k, src)} alt={d.text(`alt-${k}`, alt)} {...rest} />
+      <PhotoMark k={k} label={label} src={src} alt={alt} altLabel={altLabel} />
+    </>
+  );
 }
 
 /** The section's photos and styles as built, listed for the admin panel. Nothing shows on the page. */

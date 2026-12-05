@@ -42,8 +42,8 @@ export function Arrange({ items, value, onSave, pending, error }: { items: Item[
           start={() => setM({ ...m, hot: bySlug(DEFAULT_HOT) })}
         />
         <List
-          title="New arrivals"
-          sub={`Home page panels, up to ${MAX_ARRIVALS}. Empty: the built-in list, the season's best first.`}
+          title="New & Now"
+          sub={`Your hand-picked styles, up to ${MAX_ARRIVALS}. Whether they show alone, lead the smart picks, or step aside for them is set in Pages → Home → New & Now.`}
           ids={m.arrivals}
           max={MAX_ARRIVALS}
           items={live}

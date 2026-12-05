@@ -6,7 +6,7 @@ import type { Item } from "./product-draft";
 
 /*
  * The styles in each home-page section, as the admin panel's Pages view shows and edits them: the three showcases
- * the admin chooses (Hot products, New arrivals, each season's edit), and the sections whose styles follow from
+ * the admin chooses (Hot products, New & Now, each season's edit), and the sections whose styles follow from
  * something else (the whole range, the lookbook's looks, the season), listed as the page shows them.
  */
 
@@ -49,7 +49,7 @@ export const HOME_LISTS: Partial<Record<string, HomeList>> = {
     get: (m) => m.arrivals,
     set: (m, _s, arrivals) => ({ ...m, arrivals }),
     auto: autoArrivals,
-    automatic: "the built-in drop, the season's best first",
+    automatic: "the smart picks (Smart control above)",
   },
   "season-edit": {
     max: SEASON_EDIT,

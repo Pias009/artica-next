@@ -53,7 +53,8 @@ export function blocksIn(html: string): Block[] {
     const b = block(m[1]);
     b.products = [...new Set([...(b.products ?? []), ...m[2].split(",").filter(Boolean)])];
   }
-  return [...found.values()].filter((b) => b.title || b.fields.length || b.products?.length);
+  // a section with no heading of its own (a photo band) is named after its id: "wide-floor-photo" → "Wide floor photo"
+  return [...found.values()].filter((b) => b.title || b.fields.length || b.products?.length).map((b) => (b.label ? b : { ...b, label: humanize(b.id) }));
 }
 
 /** One page's blocks. A failed read throws, so it is never cached and the next panel load tries again. */
@@ -64,7 +65,7 @@ async function readOne(origin: string, path: string) {
   if (!res.ok) throw new Error(`${path}: ${res.status}`);
   return blocksIn(await res.text());
 }
-const cachedOne = unstable_cache(readOne, ["page-blocks-v4"], { revalidate: 600 });
+const cachedOne = unstable_cache(readOne, ["page-blocks-v5"], { revalidate: 600 });
 
 async function read(origin: string, paths: string[]) {
   const out: Record<string, Block[] | null> = {};

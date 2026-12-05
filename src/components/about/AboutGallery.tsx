@@ -4,13 +4,17 @@ import clsx from "clsx";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../Icon";
+import { PhotoMark, useSectionData } from "../ui/SectionData";
 import type { AboutPhoto } from "@/lib/about-photos";
 
 /**
  * A contact sheet: an even grid of photos, each numbered and named under it, the first `shown` at once and the rest
  * behind a button. Any photo opens large, with the ones before and after a click or an arrow key away; Escape closes.
+ * Inside a SectionScope each photo and its caption (also its description) is the admin's to change, by its slug.
  */
-export function AboutGallery({ photos, shown = 12, columns = 4, className }: { photos: AboutPhoto[]; shown?: number; columns?: 3 | 4; className?: string }) {
+export function AboutGallery({ photos: built, shown = 12, columns = 4, className }: { photos: AboutPhoto[]; shown?: number; columns?: 3 | 4; className?: string }) {
+  const d = useSectionData();
+  const photos = built.map((p) => ({ ...p, src: d.img(p.slug, p.src), alt: d.text(`alt-${p.slug}`, p.alt) }));
   const [all, setAll] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -54,6 +58,12 @@ export function AboutGallery({ photos, shown = 12, columns = 4, className }: { p
           </li>
         ))}
       </ul>
+      {/* every photo, the ones behind "Show all" too, listed for the admin panel */}
+      <div hidden>
+        {built.map((p, i) => (
+          <PhotoMark key={p.slug} k={p.slug} label={`Photo ${i + 1}`} altLabel={`Photo ${i + 1}: caption`} src={p.src} alt={p.alt} />
+        ))}
+      </div>
       {photos.length > shown && (
         <div className="mt-8 flex items-center gap-4">
           <span aria-hidden="true" className="h-px flex-1 bg-line" />

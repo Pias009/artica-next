@@ -9,6 +9,7 @@ import { HeroSpotlight } from "./HeroSpotlight";
 import { HomeReveal } from "./HomeReveal";
 import { HotProducts } from "./HotProducts";
 import { HowItShips } from "./HowItShips";
+import { HashSettle } from "./HashSettle";
 import { FloorStrip, ShowroomVisit } from "./InsideFactory";
 import { FactoryFilm } from "./LineFilm";
 import { LineSheetCta } from "./LineSheetCta";
@@ -70,6 +71,8 @@ export function HomePage({ season, sections, all = false }: { season: SeasonId; 
     <SeasonProvider season={season}>
       {/* the colour field the glass surfaces sit on (home page only); its tints follow the season theme */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 bg-aurora" />
+      {/* arriving on /#new (navbar) or /#s-… (admin), keep that section in view while the page above it settles */}
+      <HashSettle />
       {/* in the order set in the admin panel (Pages → Home), hidden sections left out; built-in order otherwise */}
       {/* `all`: the admin panel's copy (season/[season]/all), with hidden sections too so their content stays editable */}
       {homeOrder(sections)

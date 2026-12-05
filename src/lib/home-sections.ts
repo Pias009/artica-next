@@ -4,7 +4,7 @@ export const HOME_SECTIONS = [
   { id: "season-pick", label: "Choose your season", kind: "Tool", copy: true },
   { id: "season-edit", label: "Season edit", kind: "Products", copy: true },
   { id: "hot", label: "Hot products", kind: "Products", copy: true },
-  { id: "new", label: "New arrivals", kind: "Products", copy: true },
+  { id: "new", label: "New & Now", kind: "Products", copy: true },
   { id: "campaign", label: "Campaign banner", kind: "Banner", copy: false, seasonal: true },
   { id: "styles", label: "Best sellers", kind: "Products", copy: true },
   { id: "up-close", label: "Up close", kind: "Story", copy: true },

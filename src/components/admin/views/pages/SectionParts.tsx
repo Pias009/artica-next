@@ -144,10 +144,16 @@ export function SectionProducts({
   list,
   note,
   head,
+  title = "Styles",
+  why,
   onOpen,
   onCreate,
 }: {
   rows: Item[];
+  /** The list's heading ("Styles"; New & Now: "Pinned", "Smart picks"). */
+  title?: string;
+  /** Why each style is here, by id (the smart picks' reasons), shown as small tags. */
+  why?: Record<string, string[]>;
   /** The rows are the automatic list (nothing chosen yet). */
   automatic?: string | null;
   list?: { max: number; candidates: Item[]; onChange: (ids: string[]) => void; onAuto: () => void };
@@ -165,10 +171,10 @@ export function SectionProducts({
     list.onChange(next);
   };
   return (
-    <section aria-label="Styles in this section" className="mt-4 rounded-2xl bg-white/60 p-3">
+    <section aria-label={`${title} in this section`} className="mt-4 rounded-2xl bg-white/60 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-[13px] font-semibold">
-          Styles <span className="font-medium text-ink/50 tabular-nums">{list ? `${rows.length}/${list.max}` : rows.length}</span>
+          {title} <span className="font-medium text-ink/50 tabular-nums">{list ? `${rows.length}/${list.max}` : rows.length}</span>
         </h3>
         {onCreate && (
           <button type="button" onClick={onCreate} className="flex min-h-8 items-center gap-1 rounded-full bg-ink pr-3 pl-2 text-[12px] font-semibold text-white">
@@ -217,6 +223,11 @@ export function SectionProducts({
                     {!p.live && <span className={clsx(BADGE_TONE, "bg-ink/10 text-ink/65")}>Hidden</span>}
                     {p.featured && <span className={clsx(BADGE_TONE, "bg-[#2f8f5b]/12 text-[#21734a]")}>Featured</span>}
                     {p.badge && <span className={clsx(BADGE_TONE, "bg-ink text-white")}>{p.badge}</span>}
+                    {why?.[p.id]?.map((w) => (
+                      <span key={w} className={clsx(BADGE_TONE, "bg-brand/10 text-brand")}>
+                        {w}
+                      </span>
+                    ))}
                   </span>
                 </span>
                 <span className="hidden flex-none rounded-full bg-ink/[0.05] px-2.5 py-1 text-[11.5px] font-semibold text-ink/65 group-hover:bg-ink group-hover:text-white sm:inline">Edit</span>
