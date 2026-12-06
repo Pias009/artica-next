@@ -10,6 +10,8 @@ import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 import { LinePeek } from "./nav/LinePeek";
 import { inMore, NavMore } from "./nav/NavMore";
+import { SeasonGraphics } from "./nav/SeasonGraphics";
+import { useSeason } from "@/hooks/useSeason";
 import { NavSearch } from "./nav/NavSearch";
 import { SeasonSwitcher } from "./season/SeasonSwitcher";
 import { COMPANY, tel } from "@/lib/company";
@@ -96,7 +98,7 @@ const isTyping = (el: Element | null) => el instanceof HTMLElement && (el.isCont
 
 /** Every main-nav control looks the same: plain text that the glass pill slides under, rising in once on first load. */
 const NAV_LINK =
-  "relative z-[1] inline-flex h-11 items-center gap-1.5 rounded-full px-3.5 whitespace-nowrap animate-rise-in transition-[color,translate] duration-300 ease-soft hover:-translate-y-px hover:text-white focus-visible:text-white aria-[current=page]:text-white motion-reduce:animate-none xl:px-4";
+  "relative z-[1] inline-flex h-11 items-center gap-1.5 rounded-full px-3.5 whitespace-nowrap animate-rise-in transition-[color,translate] duration-300 ease-soft hover:-translate-y-px hover:text-ink focus-visible:text-ink aria-[current=page]:text-ink motion-reduce:animate-none xl:px-4 font-semibold text-ink";
 
 function Chevron({ open }: { open: boolean }) {
   return (
@@ -105,7 +107,7 @@ function Chevron({ open }: { open: boolean }) {
       aria-hidden="true"
       className={clsx(
         "size-2.5 fill-none stroke-current stroke-[2] transition-[rotate,color] duration-300 ease-soft",
-        open ? "rotate-180 text-[#e7a6d9]" : "text-white/45",
+        open ? "rotate-180 text-brand" : "text-muted",
       )}
     >
       <path d="M2.5 4.5 6 8l3.5-3.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -114,6 +116,7 @@ function Chevron({ open }: { open: boolean }) {
 }
 
 export function Header() {
+  const season = useSeason();
   const nav = withNewNow(NAV);
   const pageItems = withNewNow(PAGE_ITEMS);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -282,7 +285,7 @@ export function Header() {
   return (
     <>
       {/* the promise in the middle, the season the site is dressed for on the right */}
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 bg-[linear-gradient(90deg,var(--color-brand-deep),var(--color-brand)_50%,var(--color-brand-deep))] px-(--shell-pad) py-1 font-nav text-[13px] font-semibold tracking-[0.01em] text-white max-sm:grid-cols-[1fr_auto]">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 bg-gradient-to-r from-[color:var(--color-season)] via-[color:var(--color-season)] to-[color:var(--color-season)] px-(--shell-pad) py-1.5 font-nav text-[13px] font-semibold tracking-[0.01em] text-white shadow-sm max-sm:grid-cols-[1fr_auto]">
         <span aria-hidden="true" className="max-sm:hidden" />
         <p className="py-1.5 text-center max-sm:text-left">
           Samples in 10 days
@@ -309,7 +312,7 @@ export function Header() {
         onPointerEnter={() => panel && panel.kind !== "search" && clearTimeout(timer.current)}
         className={clsx(
           "sticky top-0 z-30 [perspective:1400px] transition-[translate,padding] duration-500 ease-soft focus-within:translate-y-0!",
-          floating ? "pt-2.5" : "pt-0",
+          floating ? "pt-2.5 floating" : "pt-0",
           tucked && "-translate-y-[calc(100%+16px)]",
         )}
       >
@@ -321,10 +324,10 @@ export function Header() {
           onPointerMove={floating ? tiltBar : undefined}
           onPointerLeave={untiltBar}
           className={clsx(
-            "group/bar relative mx-auto overflow-hidden backdrop-blur-2xl backdrop-saturate-[1.8] transition-[max-width,border-radius,background-color,box-shadow,transform] duration-500 ease-soft [transform:rotateX(var(--nrx,0deg))_rotateY(var(--nry,0deg))]",
+            "group/bar relative mx-auto overflow-hidden backdrop-blur-2xl backdrop-saturate-[2.2] transition-[max-width,border-radius,background-color,box-shadow,transform] duration-700 ease-soft [transform:rotateX(var(--nrx,0deg))_rotateY(var(--nry,0deg))_translateZ(0)] perspective-[1000px]",
             floating
-              ? "max-w-[min(1240px,calc(100%-24px))] rounded-[22px] bg-[linear-gradient(180deg,rgb(30_32_36/.9),rgb(14_15_17/.86))] shadow-[inset_0_1px_0_rgb(255_255_255/.12),0_0_0_1px_rgb(255_255_255/.06),0_2px_4px_rgb(0_0_0/.12),0_24px_48px_-20px_rgb(0_0_0/.5),0_44px_90px_-40px_rgb(152_64_128/.45)]"
-              : "max-w-[2400px] rounded-none bg-[linear-gradient(180deg,#191b1e,#101113)]",
+              ? "max-w-[min(1240px,calc(100%-24px))] rounded-[32px] bg-gradient-to-b from-[rgba(255,255,255,0.15)] via-[rgba(255,255,255,0.08)] to-[rgba(255,255,255,0.02)] border border-white/[0.2] shadow-[inset_0_2px_8px_rgba(255,255,255,.25),inset_0_-2px_8px_rgba(0,0,0,.1),0_0_0_1px_rgba(255,255,255,.12),0_8px_16px_-6px_rgba(var(--color-season-rgb,152,64,128)_/_0.4),0_20px_48px_-20px_rgba(0,0,0,.35),0_40px_80px_-40px_rgba(var(--color-season-rgb,152,64,128)_/_0.6)]"
+              : "max-w-[2400px] rounded-none bg-gradient-to-b from-[rgba(255,255,255,0.12)] via-[rgba(255,255,255,0.05)] to-[rgba(255,255,255,0.01)] border-b border-white/[0.15]",
           )}
         >
           {/* the sheen that follows the pointer across the glass */}
@@ -334,7 +337,7 @@ export function Header() {
               "pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500",
               floating && "group-hover/bar:opacity-100",
             )}
-            style={{ background: "radial-gradient(260px 120px at var(--nsx,50%) var(--nsy,0%), rgb(214 140 196/.16), transparent 70%)" }}
+            style={{ background: "radial-gradient(300px 160px at var(--nsx,50%) var(--nsy,0%), rgb(var(--color-season-rgb,152,64,128) / 0.35), transparent 60%), radial-gradient(200px 100px at var(--nsx,50%) var(--nsy,-20%), rgba(255,255,255,0.45), transparent 50%)" }}
           />
           {/* a thin plum light along the foot of the docked bar */}
           <span
@@ -361,8 +364,11 @@ export function Header() {
               floating ? "h-[62px] px-3 sm:px-4" : "h-[72px] px-(--shell-pad)", // + the header's 10px float padding: it keeps its height, the page never shifts
             )}
           >
+            {/* Season-specific animated graphics behind the nav */}
+            {!floating && <SeasonGraphics season={season} />}
+
             <div className={clsx("justify-self-start transition-transform duration-500 ease-soft origin-left", floating && "scale-[0.86]")}>
-              <Logo className="brightness-0 invert" />
+              <Logo />
             </div>
 
             <nav
@@ -372,7 +378,7 @@ export function Header() {
               onFocus={markTo}
               onPointerLeave={markRest}
               onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && markRest()}
-              className="relative hidden items-center font-nav text-[16px] font-semibold tracking-[-0.01em] md:flex xl:text-[16.5px]"
+              className="relative hidden items-center font-nav text-[16px] font-semibold tracking-[-0.01em] text-ink md:flex xl:text-[16.5px]"
             >
               <span
                 aria-hidden
@@ -390,14 +396,14 @@ export function Header() {
                 return (
                   <Fragment key={n.label}>
                     {/* a hairline between the three lines and the plain links */}
-                    {n.href === "/catalog" && <span aria-hidden="true" className="mx-1.5 h-5 w-px bg-white/15" />}
+                    {n.href === "/catalog" && <span aria-hidden="true" className="mx-1.5 h-5 w-px bg-ink/10" />}
                     <Link
                       href={n.href}
                       aria-current={active ? "page" : undefined}
                       data-open={open || undefined}
                       onPointerEnter={() => hoverItem(n)}
                       onFocus={() => (n.line ? setPanel({ kind: "line", line: n.line }) : panel && panel.kind !== "search" && closePanel())}
-                      className={clsx(NAV_LINK, n.line ? "font-bold text-white" : "text-white/72", open && "text-white")}
+                      className={NAV_LINK}
                       style={{ animationDelay: `${i * 40}ms` }}
                     >
                       {n.dot && (
@@ -429,7 +435,7 @@ export function Header() {
                   if (moreOpen && kb) closePanel();
                   else openMore(kb);
                 }}
-                className={clsx(NAV_LINK, "max-lg:hidden!", moreOpen || inMore(pathname) ? "text-white" : "text-white/72")}
+                className={clsx(NAV_LINK, "max-lg:hidden!")}
                 style={{ animationDelay: `${nav.length * 40}ms` }}
               >
                 Company
@@ -447,14 +453,14 @@ export function Header() {
                 aria-label="Search styles"
                 onPointerEnter={() => panel && panel.kind !== "search" && later(closePanel, CLOSE_DELAY)}
                 className={clsx(
-                  "flex h-11 items-center gap-2 rounded-full text-white transition-[background-color,box-shadow,color] duration-300",
-                  "max-xl:w-11 max-xl:justify-center max-xl:hover:bg-white/10 xl:w-[210px] xl:bg-white/[.07] xl:pr-2 xl:pl-4 xl:text-white/65 xl:shadow-[inset_0_0_0_1px_rgb(255_255_255/.09)] xl:hover:bg-white/[.11] xl:hover:text-white",
-                  panel?.kind === "search" && "max-xl:bg-white/10 xl:bg-white/[.12] xl:text-white xl:shadow-[inset_0_0_0_1.5px_rgb(231_166_217/.8)]",
+                  "flex h-11 items-center gap-2 rounded-full text-ink transition-[background-color,box-shadow,color] duration-300",
+                  "max-xl:w-11 max-xl:justify-center max-xl:hover:bg-ink/[.04] xl:w-[210px] xl:bg-ink/[.04] xl:pr-2 xl:pl-4 xl:text-ink-2 xl:shadow-[inset_0_1px_2px_rgb(18_20_22/.1),inset_0_0_0_1px_rgb(18_20_22/.06),0_1px_0_rgb(255_255_255/.8)] xl:hover:bg-white/60",
+                  panel?.kind === "search" && "max-xl:bg-white/70 xl:bg-white/80 xl:shadow-[inset_0_0_0_2px_var(--color-ink)]",
                 )}
               >
                 <Icon name="search" className="size-5 xl:size-4" />
-                <span className="flex-1 text-left text-[14px] max-xl:hidden">Search styles</span>
-                <kbd className="rounded-full bg-white/10 px-2 text-[12px] font-medium text-white/70 ring-1 ring-white/10 max-xl:hidden">/</kbd>
+                <span className="flex-1 text-left font-nav text-[15px] font-semibold max-xl:hidden">Search styles</span>
+                <kbd className="rounded-full bg-white px-2 font-nav text-[12px] font-semibold text-muted shadow-[0_1px_2px_rgb(18_20_22/.12)] max-xl:hidden">/</kbd>
               </button>
               <button
                 type="button"
@@ -462,13 +468,13 @@ export function Header() {
                 data-inquiry-target
                 className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full whitespace-nowrap bg-[linear-gradient(180deg,#b5559f,var(--color-brand-deep))] pr-1.5 pl-4 font-nav text-[15px] font-bold text-white shadow-[inset_0_1px_0_rgb(255_255_255/.28),inset_0_-2px_0_rgb(0_0_0/.25),0_0_0_1px_rgb(255_255_255/.06),0_10px_26px_-10px_rgb(200_90_170/.75)] transition-[background,box-shadow,translate] duration-300 ease-soft hover:-translate-y-px hover:bg-[linear-gradient(180deg,#c968b3,var(--color-brand))] hover:shadow-[inset_0_1px_0_rgb(255_255_255/.32),inset_0_-2px_0_rgb(0_0_0/.25),0_0_0_1px_rgb(255_255_255/.1),0_14px_32px_-10px_rgb(214_110_190/.9)] active:translate-y-px active:shadow-[inset_0_2px_4px_rgb(0_0_0/.4),0_2px_6px_-2px_rgb(18_20_22/.5)] lg:pl-5"
               >
-                <span className="max-lg:sr-only">Inquiry list</span>
+                <span className="max-lg:sr-only font-nav text-[15px] font-bold">Inquiry list</span>
                 <Icon name="list" className="size-4 lg:hidden" />
                 <CartCount />
               </button>
               <button
                 type="button"
-                className="grid size-11 place-items-center rounded-full text-white transition-colors hover:bg-white/10 md:hidden"
+                className="grid size-11 place-items-center rounded-full font-nav text-ink transition-colors hover:bg-white/70 md:hidden"
                 aria-expanded={menuOpen}
                 aria-controls="mnav"
                 aria-label={menuOpen ? "Close menu" : "Open menu"}

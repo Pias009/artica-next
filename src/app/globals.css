@@ -49,6 +49,7 @@
   --color-sky: #dce7ec;
   /* the season's accent: its icon, its edit's details (≥4.5:1 on white and on its own frost, sky and ice) */
   --color-season: #2d5d6f;
+  --color-season-rgb: 45, 93, 111;
   /* brand colours sampled from the Chime Long logo (both pass 4.5:1 on white) */
   --color-brand: #984080; /* logo purple: headings, links, highlights */
   --color-brand-deep: #7c3068; /* hover / pressed */
@@ -118,6 +119,7 @@
   --color-sky: #e3eedb;
   --color-ice: #dbe9d1;
   --color-season: #46702f;
+  --color-season-rgb: 70, 112, 47;
   --aurora-a: rgb(184 214 160 / 0.28);
   --aurora-b: rgb(242 196 207 / 0.26);
   --aurora-c: rgb(201 217 236 / 0.2);
@@ -131,6 +133,7 @@
   --color-sky: #f7e9d1;
   --color-ice: #f3e2c4;
   --color-season: #8a4f0e;
+  --color-season-rgb: 138, 79, 14;
   --aurora-a: rgb(245 205 140 / 0.32);
   --aurora-b: rgb(159 208 212 / 0.22);
   --aurora-c: rgb(240 170 130 / 0.2);
@@ -144,6 +147,7 @@
   --color-sky: #dce8e9;
   --color-ice: #d8e6e7;
   --color-season: #2a6266;
+  --color-season-rgb: 42, 98, 102;
   --aurora-a: rgb(156 195 198 / 0.3);
   --aurora-b: rgb(184 204 214 / 0.26);
   --aurora-c: rgb(143 181 173 / 0.2);
@@ -157,6 +161,7 @@
   --color-sky: #f1e3d5;
   --color-ice: #f0e2d4;
   --color-season: #8f431b;
+  --color-season-rgb: 143, 67, 27;
   --aurora-a: rgb(217 160 102 / 0.26);
   --aurora-b: rgb(184 107 60 / 0.16);
   --aurora-c: rgb(199 162 122 / 0.2);
@@ -170,6 +175,7 @@
   --color-sky: #f1e1e7;
   --color-ice: #f0e0e6;
   --color-season: #922741;
+  --color-season-rgb: 146, 39, 65;
   --aurora-a: rgb(194 90 110 / 0.18);
   --aurora-b: rgb(216 179 106 / 0.26);
   --aurora-c: rgb(168 50 74 / 0.12);
@@ -1651,4 +1657,266 @@ html[data-dock="tucked"]:not([data-dock-hold]) #float-dock:not(:has(:focus-visib
 }
 @media (prefers-reduced-motion: reduce) {
   .inside-track { animation: none; }
+}
+
+/* ---- Navbar: floating 3D liquid morphism animations ---- */
+@keyframes float-lift {
+  0%, 100% {
+    transform: translateY(0px) translateZ(0);
+  }
+  50% {
+    transform: translateY(-8px) translateZ(0);
+  }
+}
+
+@keyframes liquid-wave {
+  0%, 100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* Applied to floating navbar */
+header.floating .group\/bar {
+  animation: float-lift 4s cubic-bezier(0.4, 0.0, 0.2, 1) infinite;
+  position: relative;
+}
+
+/* Glossy border animation - transparent shine that travels around */
+header.floating .group\/bar::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 32px;
+  padding: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.3) 25%,
+    rgba(255, 255, 255, 0.6) 50%,
+    rgba(255, 255, 255, 0.3) 75%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  background-size: 200% 100%;
+  animation: gloss-shine 4s ease-in-out infinite;
+  -webkit-mask-image: linear-gradient(90deg, black, black);
+  pointer-events: none;
+  z-index: -1;
+}
+
+@keyframes gloss-shine {
+  0% {
+    background-position: 200% 0;
+  }
+  50% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* Additional glossy top shine strip */
+header.floating .group\/bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 32px 32px 0 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.4),
+    transparent
+  );
+  animation: gloss-top 3s ease-in-out infinite;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes gloss-top {
+  0%, 100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* 3D beveled corners on bottom left and right */
+header.floating .group\/bar {
+  box-shadow:
+    /* existing shadows from class */
+    inset 0 2px 8px rgba(255,255,255,.25),
+    inset 0 -2px 8px rgba(0,0,0,.1),
+    0 0 0 1px rgba(255,255,255,.12),
+    0 8px 16px -6px rgba(var(--color-season-rgb,152,64,128)/.4),
+    0 20px 48px -20px rgba(0,0,0,.35),
+    0 40px 80px -40px rgba(var(--color-season-rgb,152,64,128)/.6),
+    /* 3D beveled bottom-left corner */
+    inset 2px -2px 4px rgba(255,255,255,.15),
+    inset 2px -2px 8px rgba(0,0,0,.2),
+    /* 3D beveled bottom-right corner */
+    inset -2px -2px 4px rgba(255,255,255,.15),
+    inset -2px -2px 8px rgba(0,0,0,.2);
+}
+
+/* Animated glow strip on bottom-left corner */
+header.floating .group\/bar::before {
+  box-shadow:
+    /* existing border glow */
+    0 0 0 1px rgba(255,255,255,.1),
+    /* left side 3D edge glow */
+    -8px 16px 24px -12px rgba(var(--color-season-rgb,152,64,128)/.5),
+    /* right side 3D edge glow */
+    8px 16px 24px -12px rgba(var(--color-season-rgb,152,64,128)/.5),
+    /* bottom corners highlight */
+    inset -1px -1px 2px rgba(255,255,255,.2),
+    inset 1px -1px 2px rgba(255,255,255,.2);
+}
+
+/* Additional corner light strips */
+header.floating .group\/bar::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 32px 0 0 0;
+  background: radial-gradient(circle at 32px 0, rgba(255,255,255,0.3), transparent);
+  pointer-events: none;
+  animation: corner-glow-left 4s ease-in-out infinite;
+}
+
+@keyframes corner-glow-left {
+  0%, 100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* Right corner light - using box-shadow for the right corner glow */
+header.floating .group\/bar {
+  position: relative;
+}
+
+/* ---- 3D Glassmorphism Animated Navbar Borders ---- */
+/* Enhanced 3D borders with animated glow effect using box-shadow and inset shadows */
+header.floating .group\/bar {
+  /* Dynamic animated border glow that flows around the navbar */
+  animation: navbar-3d-glow 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  box-shadow:
+    /* Bottom 3D animated border - flowing gradient */
+    inset 0 -2px 0 0 rgba(214, 140, 196, 0.3),
+    inset 0 -4px 8px rgba(var(--color-season-rgb, 152, 64, 128), 0.2),
+    /* Left 3D depth border */
+    inset 2px 0 4px rgba(255, 255, 255, 0.15),
+    inset 4px 0 8px rgba(0, 0, 0, 0.08),
+    /* Right 3D depth border */
+    inset -2px 0 4px rgba(255, 255, 255, 0.15),
+    inset -4px 0 8px rgba(0, 0, 0, 0.08),
+    /* Bottom decorative glow */
+    0 2px 8px rgba(var(--color-season-rgb, 152, 64, 128), 0.25),
+    /* existing shadows preserved */
+    inset 0 2px 8px rgba(255,255,255,.25),
+    inset 0 -2px 8px rgba(0,0,0,.1),
+    0 0 0 1px rgba(255,255,255,.12),
+    0 8px 16px -6px rgba(var(--color-season-rgb,152,64,128)/.4),
+    0 20px 48px -20px rgba(0,0,0,.35),
+    0 40px 80px -40px rgba(var(--color-season-rgb,152,64,128)/.6);
+}
+
+/* Add flowing bottom border decoration */
+header.floating .wrap {
+  position: relative;
+}
+
+header.floating .wrap::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 8px;
+  right: 8px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.4) 15%,
+    rgba(214, 140, 196, 0.6) 50%,
+    rgba(255, 255, 255, 0.4) 85%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: navbar-border-shimmer 3.5s ease-in-out infinite;
+  filter: drop-shadow(0 2px 6px rgba(var(--color-season-rgb, 152, 64, 128) / 0.3));
+  pointer-events: none;
+  z-index: 11;
+}
+
+/* 3D rotating glow effect on the entire navbar */
+@keyframes navbar-3d-glow {
+  0%, 100% {
+    box-shadow:
+      inset 0 -2px 0 0 rgba(214, 140, 196, 0.2),
+      inset 0 -4px 8px rgba(var(--color-season-rgb, 152, 64, 128), 0.15),
+      inset 2px 0 4px rgba(255, 255, 255, 0.12),
+      inset 4px 0 8px rgba(0, 0, 0, 0.06),
+      inset -2px 0 4px rgba(255, 255, 255, 0.12),
+      inset -4px 0 8px rgba(0, 0, 0, 0.06),
+      0 2px 8px rgba(var(--color-season-rgb, 152, 64, 128), 0.2),
+      inset 0 2px 8px rgba(255,255,255,.25),
+      inset 0 -2px 8px rgba(0,0,0,.1),
+      0 0 0 1px rgba(255,255,255,.12),
+      0 8px 16px -6px rgba(var(--color-season-rgb,152,64,128)/.4),
+      0 20px 48px -20px rgba(0,0,0,.35),
+      0 40px 80px -40px rgba(var(--color-season-rgb,152,64,128)/.6);
+  }
+  50% {
+    box-shadow:
+      inset 0 -2px 0 0 rgba(214, 140, 196, 0.5),
+      inset 0 -4px 12px rgba(var(--color-season-rgb, 152, 64, 128), 0.35),
+      inset 2px 0 6px rgba(255, 255, 255, 0.2),
+      inset 4px 0 10px rgba(0, 0, 0, 0.12),
+      inset -2px 0 6px rgba(255, 255, 255, 0.2),
+      inset -4px 0 10px rgba(0, 0, 0, 0.12),
+      0 4px 12px rgba(var(--color-season-rgb, 152, 64, 128), 0.4),
+      inset 0 2px 8px rgba(255,255,255,.25),
+      inset 0 -2px 8px rgba(0,0,0,.1),
+      0 0 0 1px rgba(255,255,255,.12),
+      0 8px 16px -6px rgba(var(--color-season-rgb,152,64,128)/.4),
+      0 20px 48px -20px rgba(0,0,0,.35),
+      0 40px 80px -40px rgba(var(--color-season-rgb,152,64,128)/.6);
+  }
+}
+
+/* Shimmer animation for bottom border */
+@keyframes navbar-border-shimmer {
+  0%, 100% {
+    background-position: 200% 0;
+    opacity: 0.4;
+  }
+  50% {
+    background-position: -200% 0;
+    opacity: 0.8;
+  }
+}
+
+/* Ensure borders respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  header.floating .group\/bar {
+    animation: none;
+  }
+
+  header.floating .wrap::after {
+    animation: none;
+    opacity: 0.3;
+  }
 }

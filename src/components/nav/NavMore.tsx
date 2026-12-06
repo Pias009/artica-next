@@ -42,7 +42,7 @@ export function NavMore({ focusFirst }: { focusFirst?: boolean }) {
 
   return (
     <div className="w-[min(400px,calc(100vw-24px))] font-nav">
-      <p className="px-5 pt-4 pb-1 text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">Working with us</p>
+      <p className="px-5 pt-4 pb-1 font-nav text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">Working with us</p>
       <ul
         ref={list}
         className="relative p-2"
@@ -77,11 +77,11 @@ export function NavMore({ focusFirst }: { focusFirst?: boolean }) {
                   <Icon name={item.icon} className="size-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-2 text-[16px] leading-tight font-bold tracking-[-0.01em] text-ink">
+                  <span className="flex items-center gap-2 font-nav text-[16px] leading-tight font-bold tracking-[-0.01em] text-ink">
                     {item.label}
-                    {here && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand-deep">You&rsquo;re here</span>}
+                    {here && <span className="rounded-full bg-brand-soft px-2 py-0.5 font-nav text-[11px] font-semibold text-brand-deep">You&rsquo;re here</span>}
                   </span>
-                  <span className="mt-0.5 block text-[13px] leading-snug text-muted">{item.text}</span>
+                  <span className="mt-0.5 block font-nav text-[13px] leading-snug text-muted">{item.text}</span>
                 </span>
                 <Icon
                   name="arrow"
@@ -92,14 +92,14 @@ export function NavMore({ focusFirst }: { focusFirst?: boolean }) {
           );
         })}
       </ul>
-      <div className="flex animate-rise-in items-center justify-between gap-3 border-t border-line bg-tile/70 px-5 py-3.5 text-[13px] [animation-delay:200ms] motion-reduce:animate-none">
+      <div className="flex animate-rise-in items-center justify-between gap-3 border-t border-line bg-tile/70 px-5 py-3.5 font-nav text-[13px] font-semibold [animation-delay:200ms] motion-reduce:animate-none">
         <span className="text-ink-2">
           Questions?{" "}
-          <a href={tel(COMPANY.phone)} className="font-semibold text-ink tabular-nums underline-offset-4 hover:text-brand hover:underline">
+          <a href={tel(COMPANY.phone)} className="text-ink tabular-nums underline-offset-4 hover:text-brand hover:underline">
             {COMPANY.phone}
           </a>
         </span>
-        <Link href="/contact" className="group/c inline-flex items-center gap-1 font-semibold text-brand hover:text-brand-deep">
+        <Link href="/contact" className="group/c inline-flex items-center gap-1 text-brand hover:text-brand-deep">
           Contact
           <Icon name="arrow" className="size-3.5 transition-transform duration-300 ease-soft group-hover/c:translate-x-0.5" />
         </Link>
