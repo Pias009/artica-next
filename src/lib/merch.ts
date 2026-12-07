@@ -8,8 +8,8 @@
  */
 
 import { live, merchList, seasonEditIds } from "./content/live";
-import type { Merch, NewNow } from "./content/model";
-import { builtIn, LINE_LABEL, products, type Product, type ProductLine } from "./products";
+import type { Merch, NewNow, NewNowPage } from "./content/model";
+import { builtIn, LINE_LABEL, MOQ_PAIRS, PACK, products, type Product, type ProductLine } from "./products";
 import { SEASONS, type SeasonId } from "./season";
 import { IN_SEASON, inSeason, seasonPicks, seasonScore } from "./season-products";
 
@@ -94,24 +94,26 @@ export type SmartPick<T extends Product = Product> = { p: T; why: string[] };
  * The new styles come first, best score first; if there aren't enough, the rest of the range tops the row up. Every
  * line with a style to offer gets at least one place, taken from the line with the most.
  */
+/** What makes a style new, and how much each sign counts. `isNew`: one of the first three (featured alone isn't new). */
+function freshness(p: Product) {
+  const signals: [hit: boolean, weight: number, why: string][] = [
+    [p.badge === "New", 6, "Marked New"],
+    [!builtIn(p.id), 5, "Added in the panel"],
+    [DEFAULT_ARRIVALS.includes(p.slug), 3, "Built-in pick"],
+    [!!p.featured, 2, "Featured"],
+  ];
+  const hits = signals.filter(([hit]) => hit);
+  return { fresh: hits.reduce((n, [, w]) => n + w, 0), why: hits.map(([, , w]) => w), isNew: signals.slice(0, 3).some(([hit]) => hit) };
+}
+
 export function smartNewNow<T extends Product>(season: SeasonId, from: T[], o: { count: number; season: boolean; skip?: string[] }): SmartPick<T>[] {
   if (o.count <= 0) return [];
   const skip = new Set(o.skip ?? []);
-  const curated = new Set(DEFAULT_ARRIVALS);
   const rated = from.flatMap((p) => {
     if (skip.has(p.id)) return [];
     const fit = o.season ? seasonScore(p, season) : 0;
     if (o.season && fit < 0) return [];
-    // what makes it new, and how much each counts
-    const signals: [hit: boolean, weight: number, why: string][] = [
-      [p.badge === "New", 6, "Marked New"],
-      [!builtIn(p.id), 5, "Added in the panel"],
-      [curated.has(p.slug), 3, "Built-in pick"],
-      [!!p.featured, 2, "Featured"],
-    ];
-    const hits = signals.filter(([hit]) => hit);
-    const fresh = hits.reduce((n, [, w]) => n + w, 0);
-    const why = hits.map(([, , w]) => w);
+    const { fresh, why } = freshness(p);
     if (o.season && fit >= IN_SEASON) why.push(`Suits ${SEASONS[season].name.toLowerCase()}`);
     return [{ p, why, fresh, score: fresh + fit }];
   });
@@ -138,4 +140,79 @@ export function newNowParts<T extends Product>(season: SeasonId, o: Required<New
   const pins = o.mode === "smart" ? [] : pick(ids, from, "id").slice(0, o.mode === "mix" ? o.count : MAX_ARRIVALS);
   if (o.mode === "pick" && pins.length) return { pinned: pins, smart: [] as SmartPick<T>[] };
   return { pinned: pins, smart: smartNewNow(season, from, { count: o.count - pins.length, season: o.season, skip: [...avoid, ...pins.map((p) => p.id)] }) };
+}
+
+/* ---------- The New & Now page: /catalog?new=1 (Pages → New & Now page) ---------- */
+
+export const NEW_NOW_PATH = "/catalog?new=1";
+/** The most styles the page's own list holds. */
+export const NEW_NOW_PAGE_MAX = 60;
+export type NewNowSource = NonNullable<NewNowPage["source"]>;
+
+/** The page's words as built: what shows while the admin leaves a box empty. */
+export const NEW_NOW_PAGE_BUILT = {
+  h1: "New & Now.",
+  text: `The newest styles in the range, picked for the season. Sold by the ${PACK}-pair case, from ${MOQ_PAIRS} pairs per style.`,
+  title: "New wholesale footwear: New & Now",
+  description: `New wholesale shoes and boots for women, men and kids: the latest styles in the range, from ${MOQ_PAIRS} pairs per style, ${PACK} pairs per case. Samples in 10 days.`,
+};
+
+/** The page's settings, filled out ("" for a word left as built). `m` defaults to the live site's; the panel passes its draft. */
+export function newNowPageSettings(m: Partial<Merch> | undefined = live()?.merch) {
+  const s = m?.newNowPage;
+  return {
+    source: s?.source ?? "section",
+    ids: s?.ids ?? [],
+    h1: s?.h1?.trim() ?? "",
+    text: s?.text?.trim() ?? "",
+    title: s?.title?.trim() ?? "",
+    description: s?.description?.trim() ?? "",
+  } satisfies Required<NewNowPage>;
+}
+
+/** The words the page shows: the admin's, else its own. */
+export function newNowPageWords(m: Partial<Merch> | undefined = live()?.merch) {
+  const o = newNowPageSettings(m);
+  return { h1: o.h1 || NEW_NOW_PAGE_BUILT.h1, text: o.text || NEW_NOW_PAGE_BUILT.text, title: o.title || NEW_NOW_PAGE_BUILT.title, description: o.description || NEW_NOW_PAGE_BUILT.description };
+}
+
+/**
+ * Every style that counts as new (marked New, added in the panel, a built-in pick), newest-looking first; with the
+ * section's season rule on, the season's best fits lead (none are left out: the page is the whole new range).
+ */
+export function allNewStyles<T extends Product>(season: SeasonId, from: T[], useSeason: boolean): SmartPick<T>[] {
+  return from
+    .flatMap((p) => {
+      const f = freshness(p);
+      if (!f.isNew) return [];
+      const fit = useSeason ? seasonScore(p, season) : 0;
+      const why = [...f.why];
+      if (useSeason && fit >= IN_SEASON) why.push(`Suits ${SEASONS[season].name.toLowerCase()}`);
+      return [{ p, why, score: f.fresh + fit }];
+    })
+    .sort((a, b) => b.score - a.score)
+    .map(({ p, why }) => ({ p, why }));
+}
+
+/**
+ * What the New & Now page lists, in order. section: the home section's styles (what it showed before this setting).
+ * new: every new style. pick: the admin's list. When "new" or "pick" names no live style, the section's styles show,
+ * so the page is never empty (`fallback`). `section` lets the panel pass the section as its draft shows it.
+ */
+export function newNowPageList<T extends Product>(
+  season: SeasonId,
+  m: Partial<Merch> | undefined = live()?.merch,
+  from: T[] = products as T[],
+  section: () => T[] = () => arrivalsList(season, m?.arrivals ?? [], from, newNowSettings(m)),
+): { rows: T[]; why: Record<string, string[]>; fallback: boolean } {
+  const o = newNowPageSettings(m);
+  if (o.source === "pick") {
+    const own = pick(o.ids, from, "id").slice(0, NEW_NOW_PAGE_MAX);
+    if (own.length) return { rows: own, why: {}, fallback: false };
+  }
+  if (o.source === "new") {
+    const all = allNewStyles(season, from, newNowSettings(m).season);
+    if (all.length) return { rows: all.map((r) => r.p), why: Object.fromEntries(all.map((r) => [r.p.id, r.why])), fallback: false };
+  }
+  return { rows: section(), why: {}, fallback: o.source !== "section" };
 }

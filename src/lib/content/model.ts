@@ -86,8 +86,31 @@ export type NewNow = {
   navLabel?: string;
 };
 
+/**
+ * The New & Now page (/catalog?new=1, where the navbar link and "Shop all new" go): which styles it lists and its words
+ * (Pages → New & Now page; lib/merch.ts). Every field left out or empty: as built.
+ * section: the home section's styles; new: every style that counts as new; pick: exactly `ids`, in order.
+ */
+export type NewNowPage = {
+  source?: "section" | "new" | "pick";
+  ids?: string[];
+  /** The page's headline and the line under it. */
+  h1?: string;
+  text?: string;
+  /** Search title and description. */
+  title?: string;
+  description?: string;
+};
+
 /** The home page's product showcases, as style ids in order; an empty or missing list: the built-in way. */
-export type Merch = { hot: string[]; arrivals: string[]; order: string[]; seasonEdit?: Partial<Record<SeasonId, string[]>>; newNow?: NewNow };
+export type Merch = {
+  hot: string[];
+  arrivals: string[];
+  order: string[];
+  seasonEdit?: Partial<Record<SeasonId, string[]>>;
+  newNow?: NewNow;
+  newNowPage?: NewNowPage;
+};
 
 export type SiteContent = {
   products: Record<string, ProductEdit>;

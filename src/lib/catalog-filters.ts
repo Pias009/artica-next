@@ -3,7 +3,7 @@
  * so a number always says how many styles picking that option would leave.
  */
 
-import { arrivalsList } from "./merch";
+import { newNowPageList } from "./merch";
 import { allProducts, categoryOf, filterProducts, products, type Product, type ProductLine } from "./products";
 import { DEFAULT_SEASON, isSeason, type SeasonId } from "./season";
 import { bySeason, inSeason } from "./season-products";
@@ -96,10 +96,10 @@ export const activeCount = (s: CatalogState) =>
 type Facet = "line" | "features" | "cats" | "colors";
 
 /**
- * The New & Now styles (ids, in the order the home page shows them) for a season: the season filtered for, else the
- * visitor's, so the list matches the section they came from. Admin-set like the section (Pages → Home → New & Now).
+ * The New & Now page's styles (ids, in its order) for a season: the season filtered for, else the visitor's. Set in the
+ * admin panel (Pages → New & Now page): the home section's styles (as built), every new style, or a chosen list.
  */
-export const newIds = (season: SeasonId | null) => arrivalsList(season ?? DEFAULT_SEASON).map((p) => p.id);
+export const newIds = (season: SeasonId | null) => newNowPageList(season ?? DEFAULT_SEASON).rows.map((p) => p.id);
 const freshSet = (s: CatalogState, visitor: SeasonId | null) => (s.fresh ? new Set(newIds(s.season ?? visitor)) : null);
 
 function passes(p: Product, s: CatalogState, skip?: Facet, fresh: Set<string> | null = null) {

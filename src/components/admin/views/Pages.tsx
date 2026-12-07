@@ -8,6 +8,7 @@ import { AdminIcon, Card, CardHead, Field, SaveBar, Shimmer, Toggle } from "../u
 import { FullPage, ProductAside, ProductForm } from "./products/ProductForm";
 import type { LibraryPhoto } from "./products/PhotoField";
 import { NewNowPanel } from "./pages/NewNowPanel";
+import { NewNowPageMain, NewNowPageWords, pageDraftOf } from "./pages/NewNowPageEditor";
 import { ImageField, SeasonTabs, SectionProducts, StyleField } from "./pages/SectionParts";
 import { saveMerchAction, savePagesAction, saveProductsAction, type SaveResult } from "@/app/admin/content-actions";
 import { HOME_LISTS, liveCatalog, SHOWN_NOTE } from "@/lib/admin/home-products";
@@ -18,7 +19,7 @@ import type { Merch, PageEdit } from "@/lib/content/model";
 import type { CopyIdea } from "@/lib/assistant/admin-ai";
 import { FOOTER_BLOCK, homeOrder } from "@/lib/home-sections";
 import { categoryFor } from "@/lib/product-categories";
-import { hotList, newNowParts, newNowSettings } from "@/lib/merch";
+import { hotList, NEW_NOW_LABEL, NEW_NOW_PAGE_MAX, NEW_NOW_PATH, newNowPageList, newNowPageSettings, newNowParts, newNowSettings } from "@/lib/merch";
 import { LINE_LABEL } from "@/lib/products";
 import { SEASONS, type SeasonId } from "@/lib/season";
 
@@ -218,7 +219,8 @@ export function Pages({ blocks, season: siteSeason }: { blocks: Record<string, B
   const initial = useMemo<Draft>(
     () => ({
       pages: toPages(panel, blocks),
-      merch: { seasonEdit: {}, ...panel.content.merch },
+      // the New & Now page's settings, its word boxes filled with what the page shows now
+      merch: { seasonEdit: {}, ...panel.content.merch, newNowPage: pageDraftOf(newNowPageSettings(panel.content.merch)) },
       items: panel.products.map((r) => toItem(r, panel.content.products[r.id])),
     }),
     [panel, blocks],
@@ -255,7 +257,9 @@ export function Pages({ blocks, season: siteSeason }: { blocks: Record<string, B
   const [newDraft, setNewDraft] = useState<Item | null>(null);
   const [touched, setTouched] = useState<ReadonlySet<string>>(() => new Set());
 
-  const page = pages.find((p) => p.path === path)!;
+  // the New & Now page (/catalog?new=1) has its own editor; it isn't one of the pages read for their headings
+  const nnPage = path === NEW_NOW_PATH;
+  const page = pages.find((p) => p.path === path) ?? pages[0];
   const section = page.sections.find((s) => s.id === sectionId) ?? null;
   const changes = useMemo(
     () =>
@@ -287,6 +291,15 @@ export function Pages({ blocks, season: siteSeason }: { blocks: Record<string, B
   const newNow = newNowSettings(merch);
   const newNowNow =
     home && section?.id === "new" ? newNowParts(season, newNow, merch.arrivals, catalog, hotList(season, merch.hot, catalog).map((p) => p.id)) : null;
+  // the New & Now page: its settings in this draft, and what it lists with them
+  const nnDraft = pageDraftOf(newNowPageSettings(merch));
+  const nnNow = nnPage
+    ? newNowPageList(season, merch, catalog, () => {
+        const parts = newNowParts(season, newNow, merch.arrivals, catalog, hotList(season, merch.hot, catalog).map((p) => p.id));
+        return [...parts.pinned, ...parts.smart.map((r) => r.p)];
+      })
+    : null;
+  const editNnPage = (patch: Partial<typeof nnDraft>) => setMerch((m) => ({ ...m, newNowPage: { ...pageDraftOf(newNowPageSettings(m)), ...patch } }));
   const editItem = (id: string, patch: Partial<Item>) => setItems((all) => all.map((p) => (p.id === id ? { ...p, ...patch } : p)));
 
   const startNew = () => {
@@ -308,6 +321,8 @@ export function Pages({ blocks, season: siteSeason }: { blocks: Record<string, B
       const ids = productRows.map((p) => p.id);
       if (ids.length < listDef.max) setList([...ids, newDraft.id]);
     }
+    // on the New & Now page's own list, it joins the end of it
+    if (nnPage && nnDraft.source === "pick" && nnNow && !nnNow.fallback && nnDraft.ids.length < NEW_NOW_PAGE_MAX) editNnPage({ ids: [...nnDraft.ids, newDraft.id] });
     setNewDraft(null);
   };
 
@@ -362,7 +377,8 @@ export function Pages({ blocks, season: siteSeason }: { blocks: Record<string, B
         <nav aria-label="Pages" className="mt-4 grid max-h-[62vh] gap-4 overflow-y-auto pr-1">
           {GROUPS.map((g) => {
             const items = list.filter((p) => p.group === g);
-            if (!items.length) return null;
+            const withNn = g === "Shop" && ("new & now page" + NEW_NOW_PATH).includes(query.toLowerCase());
+            if (!items.length && !withNn) return null;
             return (
               <div key={g}>
                 <p className="mb-1.5 px-2 text-[13px] font-semibold text-ink/50">{g}</p>
@@ -393,6 +409,29 @@ export function Pages({ blocks, season: siteSeason }: { blocks: Record<string, B
                       </button>
                     </li>
                   ))}
+                  {withNn && (
+                    <li>
+                      <button
+                        type="button"
+                        aria-current={nnPage ? "page" : undefined}
+                        onClick={() => {
+                          setPath(NEW_NOW_PATH);
+                          setSectionId(null);
+                          setIdeas(null);
+                        }}
+                        className={clsx(
+                          "flex min-h-11 w-full items-center gap-3 rounded-2xl px-3 text-left transition-colors duration-200",
+                          nnPage ? "bg-ink text-white" : "hover:bg-white/70",
+                        )}
+                      >
+                        <span className="size-1.5 flex-none rounded-full bg-emerald-500" />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[14px] font-medium">New &amp; Now page</span>
+                          <span className={clsx("block truncate text-[12px]", nnPage ? "text-white/60" : "text-ink/45")}>{NEW_NOW_PATH}</span>
+                        </span>
+                      </button>
+                    </li>
+                  )}
                 </ul>
               </div>
             );
@@ -402,147 +441,175 @@ export function Pages({ blocks, season: siteSeason }: { blocks: Record<string, B
 
       {/* the page and its sections */}
       <div className="grid content-start gap-4">
-        <Card i={1}>
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="min-w-0">
-              <p className="text-[12.5px] text-ink/50">{page.group}</p>
-              <h2 className="mt-0.5 text-[24px] font-light tracking-[-0.01em]">{page.name}</h2>
-              <a
-                href={page.path}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-1 inline-flex min-h-8 items-center gap-1.5 text-[13px] font-semibold text-ink/60 hover:text-ink"
-              >
-                {page.path} <AdminIcon name="up" className="size-3.5 rotate-45" />
-              </a>
-            </div>
-            <label className="flex items-center gap-3 rounded-full bg-white/70 py-2 pr-2 pl-4 text-[13px] font-semibold">
-              Published
-              <Toggle label="Published" checked={page.published} onChange={(v) => page.path !== "/" && editPage((p) => ({ ...p, published: v }))} />
-            </label>
-          </div>
-          <div className="mt-5 grid gap-4 md:grid-cols-2">
-            <Field label="Search title" value={page.title} max={70} placeholder={page.name} onChange={(v) => editPage((p) => ({ ...p, title: v }))} />
-            <Field
-              label="Search description"
-              value={page.description}
-              max={170}
-              multiline
-              placeholder={page.summary}
-              onChange={(v) => editPage((p) => ({ ...p, description: v }))}
-            />
-          </div>
-          <p className="mt-3 text-[12.5px] text-ink/50">
-            {page.path === "/"
-              ? "The home page is always published."
-              : page.published
-                ? "Leave the fields empty to keep the page's own title and description."
-                : "Unpublished: visitors get “page not found” and it leaves the sitemap."}
-          </p>
-        </Card>
-
-        {page.sections.length === 0 ? (
-          <Card i={2}>
-            <CardHead title="Sections" sub={page.unread ? "Couldn't read this page just now" : "Nothing to rewrite here"} />
-            <p className="mt-3 text-[13.5px] text-ink/60">
-              {page.unread
-                ? "The panel reads each page for its intro and headings. Reload the panel in a moment to try again."
-                : "This page has no intro or section headings the panel can rewrite. Its search title and description are above."}
-            </p>
-          </Card>
+        {nnPage && nnNow ? (
+          <NewNowPageMain
+            value={nnDraft}
+            onChange={editNnPage}
+            rows={nnNow.rows.flatMap((p) => itemOf(p.id) ?? [])}
+            why={nnNow.why}
+            fallback={nnNow.fallback}
+            candidates={items.filter((p) => p.live)}
+            head={
+              <div className="grid gap-1.5">
+                <p className="text-[12px] text-ink/55">Previewed for the season:</p>
+                <SeasonTabs value={season} onChange={setSeason} label="Preview for season" />
+              </div>
+            }
+            onOpen={setOpenId}
+            onCreate={startNew}
+            onHomeSection={() => {
+              setPath("/");
+              setSectionId("new");
+              setIdeas(null);
+            }}
+          />
         ) : (
-          <Card i={2}>
-            <CardHead
-              title="Sections"
-              sub={page.path === "/" ? "Drag to reorder; the eye shows or hides a section" : "Pick one to rewrite it; the eye shows or hides a section"}
-              right={
-                <span className="text-[13px] text-ink/50 tabular-nums">
-                  {page.sections.filter((s) => s.visible).length}/{page.sections.length} shown
-                </span>
-              }
-            />
-            <ol className="mt-4 grid gap-1.5">
-              {page.sections.map((s, i) => (
-                <li
-                  key={s.id}
-                  draggable={s.movable}
-                  onDragStart={() => setDrag(i)}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    if (drag !== null && drag !== i) {
-                      move(drag, i);
-                      setDrag(i);
-                    }
-                  }}
-                  onDragEnd={() => setDrag(null)}
-                  className={clsx(
-                    "group flex items-center gap-2 rounded-2xl py-1.5 pr-1.5 pl-2 transition-[background-color,box-shadow,opacity] duration-200",
-                    s.id === sectionId ? "bg-white shadow-[0_6px_18px_-10px_rgb(18_20_22/.35)]" : "hover:bg-white/60",
-                    drag === i && "opacity-50",
-                    !s.visible && "text-ink/40",
-                  )}
-                >
-                  <span className={clsx("text-ink/30", s.movable ? "cursor-grab active:cursor-grabbing" : "invisible")} aria-hidden="true">
-                    <AdminIcon name="grip" className="size-5 stroke-[3]" />
-                  </span>
-                  <span className="w-6 text-[12px] text-ink/40 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSectionId(s.id);
-                      setIdeas(null);
-                    }}
-                    className="flex min-h-10 min-w-0 flex-1 items-center gap-2.5 text-left"
+          <>
+            <Card i={1}>
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-[12.5px] text-ink/50">{page.group}</p>
+                  <h2 className="mt-0.5 text-[24px] font-light tracking-[-0.01em]">{page.name}</h2>
+                  <a
+                    href={page.path}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-1 inline-flex min-h-8 items-center gap-1.5 text-[13px] font-semibold text-ink/60 hover:text-ink"
                   >
-                    <span className="truncate text-[14px] font-medium">{s.label}</span>
-                    <span className="rounded-full bg-ink/[0.06] px-2 py-0.5 text-[11px] font-medium text-ink/55">{s.kind}</span>
-                  </button>
-                  <span className="flex opacity-60 transition-opacity group-hover:opacity-100">
-                    <SiteLink path={page.path} id={s.id} label={s.label} hidden={!s.visible} />
-                    {s.movable && (
-                      <>
-                        <button
-                          type="button"
-                          aria-label={`Move ${s.label} up`}
-                          disabled={i === 0}
-                          onClick={() => move(i, i - 1)}
-                          className="grid size-9 place-items-center rounded-full hover:bg-ink/[0.06] disabled:opacity-25"
-                        >
-                          <AdminIcon name="up" className="size-4" />
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Move ${s.label} down`}
-                          disabled={i === page.sections.length - 1 || !page.sections[i + 1].movable}
-                          onClick={() => move(i, i + 1)}
-                          className="grid size-9 place-items-center rounded-full hover:bg-ink/[0.06] disabled:opacity-25"
-                        >
-                          <AdminIcon name="down" className="size-4" />
-                        </button>
-                      </>
-                    )}
-                    {s.hideable && (
+                    {page.path} <AdminIcon name="up" className="size-3.5 rotate-45" />
+                  </a>
+                </div>
+                <label className="flex items-center gap-3 rounded-full bg-white/70 py-2 pr-2 pl-4 text-[13px] font-semibold">
+                  Published
+                  <Toggle label="Published" checked={page.published} onChange={(v) => page.path !== "/" && editPage((p) => ({ ...p, published: v }))} />
+                </label>
+              </div>
+              <div className="mt-5 grid gap-4 md:grid-cols-2">
+                <Field label="Search title" value={page.title} max={70} placeholder={page.name} onChange={(v) => editPage((p) => ({ ...p, title: v }))} />
+                <Field
+                  label="Search description"
+                  value={page.description}
+                  max={170}
+                  multiline
+                  placeholder={page.summary}
+                  onChange={(v) => editPage((p) => ({ ...p, description: v }))}
+                />
+              </div>
+              <p className="mt-3 text-[12.5px] text-ink/50">
+                {page.path === "/"
+                  ? "The home page is always published."
+                  : page.published
+                    ? "Leave the fields empty to keep the page's own title and description."
+                    : "Unpublished: visitors get “page not found” and it leaves the sitemap."}
+              </p>
+            </Card>
+
+            {page.sections.length === 0 ? (
+              <Card i={2}>
+                <CardHead title="Sections" sub={page.unread ? "Couldn't read this page just now" : "Nothing to rewrite here"} />
+                <p className="mt-3 text-[13.5px] text-ink/60">
+                  {page.unread
+                    ? "The panel reads each page for its intro and headings. Reload the panel in a moment to try again."
+                    : "This page has no intro or section headings the panel can rewrite. Its search title and description are above."}
+                </p>
+              </Card>
+            ) : (
+              <Card i={2}>
+                <CardHead
+                  title="Sections"
+                  sub={page.path === "/" ? "Drag to reorder; the eye shows or hides a section" : "Pick one to rewrite it; the eye shows or hides a section"}
+                  right={
+                    <span className="text-[13px] text-ink/50 tabular-nums">
+                      {page.sections.filter((s) => s.visible).length}/{page.sections.length} shown
+                    </span>
+                  }
+                />
+                <ol className="mt-4 grid gap-1.5">
+                  {page.sections.map((s, i) => (
+                    <li
+                      key={s.id}
+                      draggable={s.movable}
+                      onDragStart={() => setDrag(i)}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        if (drag !== null && drag !== i) {
+                          move(drag, i);
+                          setDrag(i);
+                        }
+                      }}
+                      onDragEnd={() => setDrag(null)}
+                      className={clsx(
+                        "group flex items-center gap-2 rounded-2xl py-1.5 pr-1.5 pl-2 transition-[background-color,box-shadow,opacity] duration-200",
+                        s.id === sectionId ? "bg-white shadow-[0_6px_18px_-10px_rgb(18_20_22/.35)]" : "hover:bg-white/60",
+                        drag === i && "opacity-50",
+                        !s.visible && "text-ink/40",
+                      )}
+                    >
+                      <span className={clsx("text-ink/30", s.movable ? "cursor-grab active:cursor-grabbing" : "invisible")} aria-hidden="true">
+                        <AdminIcon name="grip" className="size-5 stroke-[3]" />
+                      </span>
+                      <span className="w-6 text-[12px] text-ink/40 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                       <button
                         type="button"
-                        aria-label={s.visible ? `Hide ${s.label}` : `Show ${s.label}`}
-                        aria-pressed={!s.visible}
-                        onClick={() => editSection(s.id, { visible: !s.visible })}
-                        className="grid size-9 place-items-center rounded-full hover:bg-ink/[0.06]"
+                        onClick={() => {
+                          setSectionId(s.id);
+                          setIdeas(null);
+                        }}
+                        className="flex min-h-10 min-w-0 flex-1 items-center gap-2.5 text-left"
                       >
-                        <AdminIcon name={s.visible ? "eye" : "eyeOff"} className="size-4" />
+                        <span className="truncate text-[14px] font-medium">{s.label}</span>
+                        <span className="rounded-full bg-ink/[0.06] px-2 py-0.5 text-[11px] font-medium text-ink/55">{s.kind}</span>
                       </button>
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </Card>
+                      <span className="flex opacity-60 transition-opacity group-hover:opacity-100">
+                        <SiteLink path={page.path} id={s.id} label={s.label} hidden={!s.visible} />
+                        {s.movable && (
+                          <>
+                            <button
+                              type="button"
+                              aria-label={`Move ${s.label} up`}
+                              disabled={i === 0}
+                              onClick={() => move(i, i - 1)}
+                              className="grid size-9 place-items-center rounded-full hover:bg-ink/[0.06] disabled:opacity-25"
+                            >
+                              <AdminIcon name="up" className="size-4" />
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Move ${s.label} down`}
+                              disabled={i === page.sections.length - 1 || !page.sections[i + 1].movable}
+                              onClick={() => move(i, i + 1)}
+                              className="grid size-9 place-items-center rounded-full hover:bg-ink/[0.06] disabled:opacity-25"
+                            >
+                              <AdminIcon name="down" className="size-4" />
+                            </button>
+                          </>
+                        )}
+                        {s.hideable && (
+                          <button
+                            type="button"
+                            aria-label={s.visible ? `Hide ${s.label}` : `Show ${s.label}`}
+                            aria-pressed={!s.visible}
+                            onClick={() => editSection(s.id, { visible: !s.visible })}
+                            className="grid size-9 place-items-center rounded-full hover:bg-ink/[0.06]"
+                          >
+                            <AdminIcon name={s.visible ? "eye" : "eyeOff"} className="size-4" />
+                          </button>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </Card>
+            )}
+          </>
         )}
       </div>
 
       {/* the selected section's copy, with AI help */}
       <Card i={3} className="lg:col-start-2 xl:sticky xl:top-6 xl:col-start-auto xl:max-h-[calc(100dvh-3rem)] xl:self-start xl:overflow-y-auto">
-        {section ? (
+        {nnPage ? (
+          <NewNowPageWords value={nnDraft} onChange={editNnPage} navOn={newNow.nav && !(pages.find((p) => p.path === "/")?.sections.find((x) => x.id === "new")?.visible === false)} navLabel={newNow.navLabel || NEW_NOW_LABEL} />
+        ) : section ? (
           <>
             <CardHead
               title={section.label}

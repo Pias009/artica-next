@@ -81,8 +81,13 @@ export function useGlassLight(ref: RefObject<HTMLElement | null>, tilt: boolean)
       Object.assign(target, resting(), { s: 0 });
       kick();
     };
+    // While the page scrolls, mark the glass active so the light in it flows (globals.css: .glass-bar[data-active]).
+    let settle: ReturnType<typeof setTimeout> | undefined;
     const onScroll = () => {
       rect = null;
+      el.setAttribute("data-active", "");
+      clearTimeout(settle);
+      settle = setTimeout(() => el.removeAttribute("data-active"), 700);
       el.style.setProperty("--gshift", `${(-window.scrollY * REFLECT_RATE).toFixed(1)}px`);
       if (!hovering) {
         Object.assign(target, resting());
@@ -101,6 +106,7 @@ export function useGlassLight(ref: RefObject<HTMLElement | null>, tilt: boolean)
     el.addEventListener("glass:tilt", recheck);
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(settle);
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerleave", onLeave);
       el.removeEventListener("glass:tilt", recheck);

@@ -1,19 +1,50 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { redirect } from "next/navigation";
+import { LoginCard } from "./LoginCard";
 import { SignInForm } from "./SignInForm";
 import { currentAdmin } from "@/lib/admin/auth";
+import { aboutPhoto } from "@/lib/about-photos";
 
 export const metadata: Metadata = { title: "Sign in" };
 
+/** The floors behind the desk, shown one after another behind the card, each with its name. */
+const FLOORS = [
+  { slug: "hero-showroom", name: "The showroom" },
+  { slug: "hero-sewing-hall", name: "The sewing hall" },
+  { slug: "hero-production-floor", name: "The production floor" },
+  { slug: "hero-warehouse", name: "The warehouse" },
+].flatMap((f) => {
+  const p = aboutPhoto(f.slug);
+  return p ? [{ ...f, src: p.src }] : [];
+});
+
+/**
+ * Admin sign-in: the company's own floors drift past behind a pane of glass (globals.css: .login-*). Each photo
+ * fades in, slowly pushes closer, and hands over to the next; the caption under the card names the room on show.
+ */
 export default async function SignInPage() {
   if (await currentAdmin()) redirect("/admin");
   return (
-    <main className="grid min-h-screen place-items-center px-4 py-12">
-      <div className="w-full max-w-[400px] rounded-card bg-white p-7 shadow-[0_1px_2px_rgb(18_20_22/0.06),0_12px_32px_rgb(18_20_22/0.06)] sm:p-8">
-        <p className="text-xs font-bold tracking-[.14em] text-muted uppercase">Chime Long</p>
-        <h1 className="mt-1.5 font-headline text-[28px] leading-tight font-semibold tracking-[-0.015em]">Admin sign in</h1>
-        <SignInForm />
+    <main className="login-page">
+      <div aria-hidden className="login-floors">
+        {FLOORS.map((f, i) => (
+          <Image key={f.slug} src={f.src} alt="" fill priority={i === 0} sizes="100vw" className="login-floor" style={{ animationDelay: `${i * 7}s` }} />
+        ))}
+        <span className="login-wash" />
       </div>
+
+      <LoginCard>
+        <SignInForm />
+      </LoginCard>
+
+      <p className="login-caption" aria-hidden>
+        {FLOORS.map((f, i) => (
+          <span key={f.slug} style={{ animationDelay: `${i * 7}s` }}>
+            {f.name} &middot; Guangzhou
+          </span>
+        ))}
+      </p>
     </main>
   );
 }

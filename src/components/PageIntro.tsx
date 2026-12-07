@@ -15,6 +15,7 @@ export function PageIntro({
   tone = "sky",
   aside,
   children,
+  copyPath,
 }: {
   crumbs: { href?: string; label: string }[];
   eyebrow?: string;
@@ -23,6 +24,8 @@ export function PageIntro({
   tone?: "sky" | "clear";
   aside?: ReactNode;
   children?: ReactNode;
+  /** The page the admin's rewritten words are looked up for; default: the address without its query. */
+  copyPath?: string;
 }) {
   const breadcrumb = (
     <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-[14px] text-ink-2">
@@ -44,7 +47,7 @@ export function PageIntro({
   );
   // the title and line can be rewritten in the admin panel (Pages)
   const heading = (
-    <Copy as="h1" k="intro.title" className="max-w-[18ch] font-headline text-[clamp(40px,5.4vw,72px)] leading-[1.04] font-semibold tracking-[-0.02em]">
+    <Copy as="h1" k="intro.title" path={copyPath} className="max-w-[18ch] font-headline text-[clamp(40px,5.4vw,72px)] leading-[1.04] font-semibold tracking-[-0.02em]">
       {title}
     </Copy>
   );
@@ -57,7 +60,7 @@ export function PageIntro({
             {breadcrumb}
             {heading}
             {text && (
-              <Copy k="intro.sub" className="mt-5 max-w-[52ch] text-[18px] text-ink-2">
+              <Copy k="intro.sub" path={copyPath} className="mt-5 max-w-[52ch] text-[18px] text-ink-2">
                 {text}
               </Copy>
             )}
@@ -74,7 +77,7 @@ export function PageIntro({
             {(text || children) && (
               <div className="lg:pb-2">
                 {text && (
-                  <Copy k="intro.sub" className="max-w-[46ch] text-[18px] text-ink-2">
+                  <Copy k="intro.sub" path={copyPath} className="max-w-[46ch] text-[18px] text-ink-2">
                     {text}
                   </Copy>
                 )}

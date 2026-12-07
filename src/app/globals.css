@@ -1949,10 +1949,10 @@ header.floating .wrap::after {
     inset 0 -14px 18px -16px rgba(var(--color-season-rgb), 0.4),
     inset 1px 0 0 rgb(255 255 255 / 0.25),
     inset -1px 0 0 rgb(255 255 255 / 0.25),
-    /* the slab's own thickness: its lit underside edge, then the tinted side wall, leaning away from the light */
-    calc(var(--lx, 0) * -2px) 2px 0 -0.5px rgb(255 255 255 / 0.55),
-    calc(var(--lx, 0) * -3px) 4px 0 -1px rgba(var(--color-season-rgb), 0.18),
-    calc(var(--lx, 0) * -4px) 5px 1px -1.5px rgb(18 20 22 / 0.12),
+    /* the slab's own thickness: its lit underside edge, then the tinted side wall */
+    0 2px 0 -0.5px rgb(255 255 255 / 0.55),
+    0 4px 0 -1px rgba(var(--color-season-rgb), 0.18),
+    0 5px 1px -1.5px rgb(18 20 22 / 0.12),
     /* sitting above the page: a tight contact shadow, a soft lift and a coloured glow from light passing through */
     0 1px 2px rgb(18 20 22 / 0.08),
     0 12px 28px -12px rgb(18 20 22 / 0.3),
@@ -2023,7 +2023,7 @@ header.floating .wrap::after {
   inset: -40% 0;
   background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.12) 46%, rgb(255 255 255 / 0.55) 49.5%, rgb(255 255 255 / 0.12) 53%, transparent 57%);
   translate: -110% 0;
-  animation: glass-glint 9s cubic-bezier(0.45, 0, 0.2, 1) 1.2s infinite;
+  animation: glass-glint 9s cubic-bezier(0.45, 0, 0.2, 1) 1.2s 3; /* a few passes, then the glass rests */
 }
 @keyframes glass-glint {
   0% {
@@ -2114,7 +2114,12 @@ header.floating .wrap::after {
   inset: 0 -320px 0 0;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='62' viewBox='0 0 320 62'%3E%3Cpath d='M0 42 C40 32 80 32 120 42 S200 52 240 42 S300 34 320 42' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")
     repeat-x 0 0 / 320px 100%;
-  animation: glass-wave 16s linear infinite;
+  animation: glass-wave 16s linear infinite paused;
+}
+/* the water only flows while you're using the bar: pointing at it, tabbing through it, or scrolling */
+.glass-bar:is(:hover, :focus-within, [data-active]) .glass-bar__wave::before,
+.glass-bar:is(:hover, :focus-within, [data-active]) .glass-bar__wave::after {
+  animation-play-state: running;
 }
 .glass-bar__wave::after {
   opacity: 0.6;
@@ -2134,13 +2139,14 @@ header.floating .wrap::after {
 
 /*
  * The nav words (nav/WaveText.tsx): a dark ink tinted by the season instead of flat black, deepening when pointed at
- * or current. Every 9s a band of season-lit colour runs through all the words in reading order (--g); pointed at,
+ * or current. A band of season colour runs through all the words in reading order (--g), three times after the page
+ * opens and then rests (looping decoration distracts from reading); pointed at,
  * a word's letters ripple up and tip back one after another (--i), like a wave passing under them.
  */
 .glass-text {
   --nav-ink: color-mix(in oklab, #2c3038 80%, var(--color-season));
   --nav-ink-on: color-mix(in oklab, #1d2026 72%, var(--color-season));
-  --nav-glint: color-mix(in oklab, var(--color-season) 65%, #fff);
+  --nav-glint: color-mix(in oklab, var(--color-season) 90%, #fff); /* stays above 4.5:1 on the glass in every season */
   color: var(--nav-ink);
 }
 .glass-text:is(:hover, :focus-visible, [aria-current="page"], [data-open], [data-current]) {
@@ -2154,11 +2160,11 @@ header.floating .wrap::after {
   display: inline-block;
   white-space: pre;
   transform-origin: 50% 80%;
-  animation: nav-glint 9s ease-in-out calc(2.4s + var(--g) * 45ms) infinite;
+  animation: nav-glint 9s ease-in-out calc(2.4s + var(--g) * 45ms) 3;
 }
 :is(a, button):is(:hover, :focus-visible) .wave-text__letters > span {
   animation:
-    nav-glint 9s ease-in-out calc(2.4s + var(--g) * 45ms) infinite,
+    nav-glint 9s ease-in-out calc(2.4s + var(--g) * 45ms) 3,
     nav-wave 0.75s cubic-bezier(0.3, 0.7, 0.3, 1) calc(var(--i) * 32ms) both;
 }
 @keyframes nav-glint {
@@ -2201,5 +2207,415 @@ header.floating .wrap::after {
   .glass-text,
   .glass-text:hover {
     color: var(--color-ink);
+  }
+}
+
+/*
+ * Admin sign-in (app/admin/login): the company's floors crossfading behind a pane of the navbar's glass.
+ * Each photo has a 28s cycle (4 photos, 7s apart): fade in, push slowly closer, fade out as the next arrives.
+ */
+.login-page {
+  position: relative;
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  overflow: hidden;
+  padding: 48px 16px 88px;
+  background: #1a1418;
+  isolation: isolate;
+}
+.login-floors {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.login-floor {
+  object-fit: cover;
+  opacity: 0;
+  animation: login-floor 28s linear infinite both;
+}
+.login-wash {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 60% at 50% 45%, transparent, rgb(20 12 18 / 0.55)),
+    linear-gradient(160deg, rgb(122 40 100 / 0.55), rgb(28 18 26 / 0.35) 45%, rgba(var(--color-season-rgb), 0.5));
+}
+@keyframes login-floor {
+  0% {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  5%,
+  25% {
+    opacity: 1;
+  }
+  32%,
+  100% {
+    opacity: 0;
+    transform: scale(1.16);
+  }
+}
+
+.login-stage {
+  width: 100%;
+  max-width: 420px;
+  perspective: 1200px;
+  animation: login-in 0.9s var(--ease-soft) both;
+}
+@keyframes login-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+.login-card {
+  position: relative;
+  border-radius: 28px;
+  padding: 30px 28px 26px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.82) 60%, rgb(255 255 255 / 0.86));
+  -webkit-backdrop-filter: blur(26px) saturate(1.8);
+  backdrop-filter: blur(26px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 0 rgb(255 255 255 / 0.5),
+    inset 0 14px 20px -18px rgb(255 255 255 / 0.9),
+    0 2px 0 -0.5px rgb(255 255 255 / 0.45),
+    0 4px 0 -1px rgb(255 255 255 / 0.18),
+    0 30px 60px -24px rgb(10 6 10 / 0.6),
+    0 50px 100px -50px rgb(150 50 120 / 0.55);
+  transform: rotateX(var(--nrx, 0deg)) rotateY(var(--nry, 0deg));
+  will-change: transform;
+}
+@media (min-width: 640px) {
+  .login-card {
+    padding: 36px 36px 30px;
+  }
+}
+.login-card__spec,
+.login-card__rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.login-card__spec {
+  background: radial-gradient(280px 160px at var(--nsx, 30%) var(--nsy, 0%), rgb(255 255 255 / 0.8), transparent 70%);
+  mix-blend-mode: soft-light;
+  opacity: calc(0.4 + var(--shine, 0) * 0.6);
+}
+.login-card__rim {
+  padding: 1.5px;
+  background:
+    radial-gradient(200px 90px at var(--nsx, 30%) var(--nsy, 0%), rgb(255 255 255 / calc(0.5 + var(--shine, 0) * 0.5)), transparent 75%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.2) 40%, rgb(255 255 255 / 0.15) 65%, rgb(255 255 255 / 0.6));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.login-mark {
+  width: 10px;
+  height: 10px;
+  border-radius: 50% 50% 50% 0;
+  rotate: -45deg;
+  background: linear-gradient(135deg, #e0607a, var(--color-brand-deep, #7a2864));
+  box-shadow: 0 0 10px rgb(224 96 122 / 0.6);
+}
+.login-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  background: rgb(18 20 22 / 0.05);
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-ink-2, #3b3f45);
+  font-variant-numeric: tabular-nums;
+  transition: opacity 0.5s;
+}
+.login-clock__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #a3a7ad;
+}
+.login-clock__dot.is-open {
+  background: #2f9e6a;
+  box-shadow: 0 0 0 3px rgb(47 158 106 / 0.18);
+}
+.login-greet {
+  display: inline-block;
+}
+.login-greet.is-in {
+  animation: login-greet 0.6s var(--ease-soft) both;
+}
+@keyframes login-greet {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+    filter: blur(4px);
+  }
+}
+
+/* fields: an icon, a soft inset well, and a plum glow that grows in on focus */
+.login-field {
+  position: relative;
+  display: block;
+}
+.login-field__icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  translate: 0 -50%;
+  color: var(--color-muted, #7a7f86);
+  transition: color 0.25s;
+  pointer-events: none;
+}
+.login-field:focus-within .login-field__icon {
+  color: var(--color-brand, #a33d8a);
+}
+.login-input {
+  width: 100%;
+  height: 50px;
+  border-radius: 16px;
+  border: 0;
+  background: rgb(255 255 255 / 0.7);
+  padding: 0 16px 0 44px;
+  font-size: 16px;
+  color: var(--color-ink);
+  box-shadow:
+    inset 0 1px 2px rgb(18 20 22 / 0.08),
+    inset 0 0 0 1px rgb(18 20 22 / 0.1);
+  transition:
+    box-shadow 0.25s var(--ease-soft),
+    background-color 0.25s;
+  outline: none;
+}
+.login-input::placeholder {
+  color: rgb(18 20 22 / 0.35);
+}
+.login-input:hover {
+  background: rgb(255 255 255 / 0.85);
+}
+.login-input:focus-visible {
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-brand, #a33d8a),
+    0 0 0 4px rgb(163 61 138 / 0.16),
+    0 8px 20px -10px rgb(163 61 138 / 0.45);
+}
+.login-eye-slash {
+  stroke-dasharray: 23;
+  stroke-dashoffset: 23;
+  transition: stroke-dashoffset 0.3s var(--ease-soft);
+}
+.login-eye-slash.is-on {
+  stroke-dashoffset: 0;
+}
+.login-note,
+.login-error {
+  display: grid;
+  grid-template-rows: 0fr;
+  font-size: 12.5px;
+  font-weight: 600;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.3s var(--ease-soft),
+    opacity 0.3s;
+}
+.login-note.is-on,
+.login-error.is-on {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.login-note {
+  color: #9a5b00;
+}
+/* closed, they give back the grid gap they sit in, so nothing leaves a hole */
+.login-note:not(.is-on) {
+  margin-top: -6px;
+}
+.login-error:not(.is-on) {
+  margin-top: -16px;
+}
+.login-error {
+  margin-top: -4px;
+  color: var(--color-danger, #c0392b);
+}
+.login-error.is-on {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  background: rgb(192 57 43 / 0.08);
+  padding: 9px 12px;
+}
+
+/* the button: a plum lozenge with a light that sweeps across on hover and an arrow that leans forward */
+.login-submit {
+  position: relative;
+  margin-top: 4px;
+  height: 52px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #b5559f, var(--color-brand-deep, #7a2864));
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    inset 0 -2px 0 rgb(0 0 0 / 0.22),
+    0 14px 30px -12px rgb(150 50 130 / 0.8);
+  transition:
+    translate 0.25s var(--ease-soft),
+    box-shadow 0.25s var(--ease-soft),
+    filter 0.25s;
+}
+.login-submit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
+  translate: -110% 0;
+  transition: translate 0.7s var(--ease-soft);
+}
+.login-submit:hover:not(:disabled) {
+  translate: 0 -1px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    inset 0 -2px 0 rgb(0 0 0 / 0.22),
+    0 18px 36px -12px rgb(170 60 150 / 0.9);
+}
+.login-submit:hover:not(:disabled)::before {
+  translate: 110% 0;
+}
+.login-submit:active:not(:disabled) {
+  translate: 0 1px;
+}
+.login-submit:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+.login-submit:disabled {
+  cursor: progress;
+  filter: saturate(0.8) brightness(0.95);
+}
+.login-submit__label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.login-submit__arrow {
+  width: 18px;
+  height: 18px;
+  transition: translate 0.3s var(--ease-soft);
+}
+.login-submit:hover .login-submit__arrow {
+  translate: 3px 0;
+}
+.login-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgb(255 255 255 / 0.35);
+  border-top-color: #fff;
+  animation: login-spin 0.8s linear infinite;
+}
+@keyframes login-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.login-shake {
+  animation: login-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+@keyframes login-shake {
+  15%,
+  85% {
+    translate: -2px 0;
+  }
+  30%,
+  70% {
+    translate: 5px 0;
+  }
+  45%,
+  60% {
+    translate: -7px 0;
+  }
+}
+
+/* the room on show, named under the card in step with the photos */
+.login-caption {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  translate: -50% 0;
+  display: grid;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgb(255 255 255 / 0.85);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.5);
+  white-space: nowrap;
+}
+.login-caption > span {
+  grid-area: 1 / 1;
+  justify-self: center;
+  opacity: 0;
+  animation: login-caption 28s linear infinite both;
+}
+@keyframes login-caption {
+  0%,
+  2% {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  7%,
+  24% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  29%,
+  100% {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-floor,
+  .login-caption > span {
+    animation: none;
+  }
+  .login-floor:first-child,
+  .login-caption > span:first-child {
+    opacity: 1;
+  }
+  .login-stage,
+  .login-greet.is-in,
+  .login-shake {
+    animation: none;
+  }
+  .login-card {
+    transform: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .login-card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #fff;
+  }
+  .login-card__spec {
+    display: none;
   }
 }

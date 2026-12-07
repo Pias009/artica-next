@@ -18,11 +18,13 @@ import { replyEmail, replySubject } from "@/lib/leads/reply-mail";
  * checks the session itself (requireAdmin) and validates every field; Next.js also refuses calls from other origins.
  */
 
-export type SignInState = { error?: string };
+/** `email`: what was typed, handed back after a wrong try so the form keeps it (React resets the form after an action). */
+export type SignInState = { error?: string; email?: string };
 
 export async function signInAction(_prev: SignInState, form: FormData): Promise<SignInState> {
-  const result = await signIn(String(form.get("email") ?? ""), String(form.get("password") ?? "").slice(0, 200));
-  if (!result.ok) return { error: result.error };
+  const email = String(form.get("email") ?? "").slice(0, 200);
+  const result = await signIn(email, String(form.get("password") ?? "").slice(0, 200));
+  if (!result.ok) return { error: result.error, email };
   redirect("/admin");
 }
 

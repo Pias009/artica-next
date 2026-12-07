@@ -85,6 +85,13 @@ async function read(origin: string, paths: string[]) {
  * host taken from the request on a public server, so the panel can't be pointed at another site.
  */
 export function siteOrigin(host: string | null) {
+  // Production reads through the public domain: the deployment's own *.vercel.app address sits behind Vercel's
+  // Deployment Protection, which answers the panel with a login page (unless VERCEL_AUTOMATION_BYPASS_SECRET is set),
+  // and then every page shows up as "couldn't read", with only its search title and description to edit.
+  if (process.env.VERCEL_ENV === "production") {
+    const site = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+    if (site) return site;
+  }
   if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
   const name = (host ?? "").toLowerCase();
   if (/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(name)) return `http://${name}`;

@@ -6,6 +6,7 @@ import { audit, requireAdmin } from "@/lib/admin/auth";
 import { CONTENT_TAG, readContent, saveContent } from "@/lib/content/store";
 import { forgetRouting } from "@/lib/content/routing";
 import type { SiteContent } from "@/lib/content/model";
+import { NEW_NOW_PAGE_BUILT } from "@/lib/merch";
 import { HOME_SECTIONS } from "@/lib/home-sections";
 import { dbReady } from "@/lib/leads/db";
 import { setStatus } from "@/lib/leads/inquiries";
@@ -134,16 +135,59 @@ const NewNow = z.object({
   nav: z.boolean(),
   navLabel: z.string().trim().max(24, "Keep the navbar label to 24 characters."),
 });
-const Merch = z.object({ hot: ids(12), arrivals: ids(10), order: ids(500), seasonEdit: z.partialRecord(season, ids(6)).optional(), newNow: NewNow.optional() });
+/** The New & Now page (/catalog?new=1): which styles it lists and its words; "" keeps the page's own words. */
+const NewNowPage = z.object({
+  source: z.enum(["section", "new", "pick"]),
+  ids: ids(60),
+  h1: text(90),
+  text: text(300),
+  title: text(70),
+  description: text(170),
+});
+const Merch = z.object({
+  hot: ids(12),
+  arrivals: ids(10),
+  order: ids(500),
+  seasonEdit: z.partialRecord(season, ids(6)).optional(),
+  newNow: NewNow.optional(),
+  newNowPage: NewNowPage.partial().optional(),
+});
+
+/** The page's settings with only what differs from the page as built: nothing at all when it's all as built. */
+function compactPage(p: Partial<z.infer<typeof NewNowPage>> | undefined): SiteContent["merch"]["newNowPage"] {
+  if (!p) return undefined;
+  // the panel's boxes start with the words showing now: words left as the page's own aren't stored
+  const flat = (t: string) => t.replace(/\s+/g, " ").trim();
+  const word = (k: keyof typeof NEW_NOW_PAGE_BUILT) => (p[k] && flat(p[k]) !== flat(NEW_NOW_PAGE_BUILT[k]) ? { [k]: p[k] } : {});
+  const own = {
+    ...(p.source && p.source !== "section" && { source: p.source }),
+    ...(p.ids?.length && { ids: [...new Set(p.ids)] }),
+    ...word("h1"),
+    ...word("text"),
+    ...word("title"),
+    ...word("description"),
+  };
+  return Object.keys(own).length ? own : undefined;
+}
 
 /**
- * The home page's Hot products, New & Now (its list and smart settings) and each season's edit, and the featured order (Pages → Home, Products →
- * Arrange). A season's edit left empty goes back to the season's own picks.
+ * The home page's Hot products, New & Now (its list and smart settings) and each season's edit, the New & Now page (its
+ * styles and words), and the featured order (Pages → Home, Pages → New & Now page, Products → Arrange). A season's edit left empty goes back to the season's own picks.
  */
 export async function saveMerchAction(merch: unknown) {
   return save(Merch, merch, "arrangement", (v) => {
     const seasonEdit = Object.fromEntries(Object.entries(v.seasonEdit ?? {}).flatMap(([s, list]) => (list?.length ? [[s, [...new Set(list)]]] : [])));
-    return { merch: { hot: [...new Set(v.hot)], arrivals: [...new Set(v.arrivals)], order: [...new Set(v.order)], seasonEdit, ...(v.newNow && { newNow: v.newNow }) } };
+    const newNowPage = compactPage(v.newNowPage);
+    return {
+      merch: {
+        hot: [...new Set(v.hot)],
+        arrivals: [...new Set(v.arrivals)],
+        order: [...new Set(v.order)],
+        seasonEdit,
+        ...(v.newNow && { newNow: v.newNow }),
+        ...(newNowPage && { newNowPage }),
+      },
+    };
   });
 }
 
