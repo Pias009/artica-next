@@ -11,6 +11,9 @@ import { Logo } from "./Logo";
 import { LinePeek } from "./nav/LinePeek";
 import { inMore, NavMore } from "./nav/NavMore";
 import { SeasonGraphics } from "./nav/SeasonGraphics";
+import { GlassRefraction } from "./nav/GlassRefraction";
+import { useGlassLight } from "./nav/useGlassLight";
+import { WaveText } from "./nav/WaveText";
 import { useSeason } from "@/hooks/useSeason";
 import { NavSearch } from "./nav/NavSearch";
 import { SeasonSwitcher } from "./season/SeasonSwitcher";
@@ -77,28 +80,14 @@ const restingMark = (nav: HTMLElement | null) => {
   return a ? markAt(a) : null;
 };
 
-/** Tilt the floating bar a touch toward the pointer and move its sheen with it (mouse only, never under reduced motion). */
-const TILT = ["--nrx", "--nry", "--nsx", "--nsy"];
-function tiltBar(e: PointerEvent<HTMLElement>) {
-  if (e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const el = e.currentTarget;
-  const r = el.getBoundingClientRect();
-  const px = (e.clientX - r.left) / r.width - 0.5;
-  const py = (e.clientY - r.top) / r.height - 0.5;
-  el.style.setProperty("--nrx", `${(-py * 3).toFixed(2)}deg`);
-  el.style.setProperty("--nry", `${(px * 2.4).toFixed(2)}deg`);
-  el.style.setProperty("--nsx", `${((px + 0.5) * 100).toFixed(1)}%`);
-  el.style.setProperty("--nsy", `${((py + 0.5) * 100).toFixed(1)}%`);
-}
-function untiltBar(e: PointerEvent<HTMLElement>) {
-  for (const v of TILT) e.currentTarget.style.removeProperty(v);
-}
+/** Corner radius of the floating glass capsule, px (the refraction map is drawn to match). */
+const BAR_RADIUS = 32;
 
 const isTyping = (el: Element | null) => el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
 
 /** Every main-nav control looks the same: plain text that the glass pill slides under, rising in once on first load. */
 const NAV_LINK =
-  "relative z-[1] inline-flex h-11 items-center gap-1.5 rounded-full px-3.5 whitespace-nowrap animate-rise-in transition-[color,translate] duration-300 ease-soft hover:-translate-y-px hover:text-ink focus-visible:text-ink aria-[current=page]:text-ink motion-reduce:animate-none xl:px-4 font-semibold text-ink";
+  "relative z-[1] inline-flex h-11 items-center gap-1.5 rounded-full px-3.5 whitespace-nowrap animate-rise-in transition-[color,translate] duration-300 ease-soft hover:-translate-y-px motion-reduce:animate-none xl:px-4 font-bold glass-text";
 
 function Chevron({ open }: { open: boolean }) {
   return (
@@ -126,6 +115,7 @@ export function Header() {
   const [panel, setPanel] = useState<Panel>(null);
   const headerRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const searchBtn = useRef<HTMLButtonElement>(null);
   const moreBtn = useRef<HTMLButtonElement>(null);
   /** Where the Company dropdown hangs from: the trigger's centre, in header coordinates. */
@@ -281,6 +271,7 @@ export function Header() {
 
   const floating = scrolled && !menuOpen;
   const tucked = hidden && !menuOpen && !panel;
+  useGlassLight(barRef, floating);
 
   return (
     <>
@@ -320,25 +311,21 @@ export function Header() {
           The bar: a full-width band of ink at the top of the page, lit along its foot by a thin plum glow; once you scroll it
           lifts into a floating smoked-glass capsule that leans a touch toward the pointer with a soft light following it.
         */}
+        <GlassRefraction target={barRef} active={floating} radius={BAR_RADIUS} />
         <div
-          onPointerMove={floating ? tiltBar : undefined}
-          onPointerLeave={untiltBar}
+          ref={barRef}
+          data-floating={floating || undefined}
           className={clsx(
-            "group/bar relative mx-auto overflow-hidden backdrop-blur-2xl backdrop-saturate-[2.2] transition-[max-width,border-radius,background-color,box-shadow,transform] duration-700 ease-soft [transform:rotateX(var(--nrx,0deg))_rotateY(var(--nry,0deg))_translateZ(0)] perspective-[1000px]",
-            floating
-              ? "max-w-[min(1240px,calc(100%-24px))] rounded-[32px] bg-gradient-to-b from-[rgba(255,255,255,0.15)] via-[rgba(255,255,255,0.08)] to-[rgba(255,255,255,0.02)] border border-white/[0.2] shadow-[inset_0_2px_8px_rgba(255,255,255,.25),inset_0_-2px_8px_rgba(0,0,0,.1),0_0_0_1px_rgba(255,255,255,.12),0_8px_16px_-6px_rgba(var(--color-season-rgb,152,64,128)_/_0.4),0_20px_48px_-20px_rgba(0,0,0,.35),0_40px_80px_-40px_rgba(var(--color-season-rgb,152,64,128)_/_0.6)]"
-              : "max-w-[2400px] rounded-none bg-gradient-to-b from-[rgba(255,255,255,0.12)] via-[rgba(255,255,255,0.05)] to-[rgba(255,255,255,0.01)] border-b border-white/[0.15]",
+            "glass-bar group/bar relative mx-auto transition-[max-width,border-radius,background-color,box-shadow] duration-700 ease-soft [transform:rotateX(var(--nrx,0deg))_rotateY(var(--nry,0deg))_translateZ(0)] will-change-transform",
+            floating ? "max-w-[min(1240px,calc(100%-24px))] rounded-[32px]" : "max-w-[2400px] rounded-none",
           )}
         >
-          {/* the sheen that follows the pointer across the glass */}
-          <span
-            aria-hidden
-            className={clsx(
-              "pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500",
-              floating && "group-hover/bar:opacity-100",
-            )}
-            style={{ background: "radial-gradient(300px 160px at var(--nsx,50%) var(--nsy,0%), rgb(var(--color-season-rgb,152,64,128) / 0.35), transparent 60%), radial-gradient(200px 100px at var(--nsx,50%) var(--nsy,-20%), rgba(255,255,255,0.45), transparent 50%)" }}
-          />
+          {/* the glass: reflected window light, the light falling on it, a passing glint and its bright rim */}
+          <span aria-hidden className="glass-bar__layer glass-bar__env" />
+          <span aria-hidden className="glass-bar__layer glass-bar__wave" />
+          <span aria-hidden className="glass-bar__layer glass-bar__spec" />
+          {floating && <span aria-hidden className="glass-bar__layer glass-bar__glint" />}
+          <span aria-hidden className={clsx("glass-bar__layer glass-bar__rim transition-opacity duration-500", floating ? "opacity-100" : "opacity-0")} />
           {/* a thin plum light along the foot of the docked bar */}
           <span
             aria-hidden
@@ -383,7 +370,7 @@ export function Header() {
               <span
                 aria-hidden
                 className={clsx(
-                  "pointer-events-none absolute top-1/2 h-11 -translate-y-1/2 rounded-full bg-[linear-gradient(180deg,rgb(255_255_255/.13),rgb(255_255_255/.05))] shadow-[inset_0_1px_0_rgb(255_255_255/.14),0_0_0_1px_rgb(255_255_255/.06)] transition-[left,width,opacity,scale] duration-400 ease-[cubic-bezier(.34,1.4,.5,1)]",
+                  "glass-pill pointer-events-none absolute top-1/2 h-11 -translate-y-1/2 rounded-full transition-[left,width,opacity,scale] duration-400 ease-[cubic-bezier(.34,1.4,.5,1)]",
                   mark.on ? "scale-100 opacity-100" : "scale-90 opacity-0",
                 )}
                 style={{ left: mark.left, width: mark.width }}
@@ -391,6 +378,7 @@ export function Header() {
                 <span className="absolute bottom-1 left-1/2 h-[3px] w-4 -translate-x-1/2 rounded-full bg-[#e7a6d9] shadow-[0_0_10px_2px_rgb(214_120_190/.75)]" />
               </span>
               {nav.map((n, i) => {
+                const before = nav.slice(0, i).reduce((sum, m) => sum + m.label.length, 0);
                 const active = n.href === "/catalog" ? pathname === "/catalog" : pathname === n.href;
                 const open = !!n.line && openLine === n.line;
                 return (
@@ -412,7 +400,7 @@ export function Header() {
                           <span className="size-1.5 rounded-full bg-[#e7a6d9]" />
                         </span>
                       )}
-                      {n.label}
+                      <WaveText text={n.label} start={before} />
                       {n.line && <Chevron open={open} />}
                     </Link>
                   </Fragment>
@@ -438,7 +426,7 @@ export function Header() {
                 className={clsx(NAV_LINK, "max-lg:hidden!")}
                 style={{ animationDelay: `${nav.length * 40}ms` }}
               >
-                Company
+                <WaveText text="Company" start={nav.reduce((sum, m) => sum + m.label.length, 0)} />
                 <Chevron open={moreOpen} />
               </button>
             </nav>

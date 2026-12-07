@@ -1920,3 +1920,286 @@ header.floating .wrap::after {
     opacity: 0.3;
   }
 }
+
+/*
+ * The navbar glass (components/Header.tsx; nav/useGlassLight.ts lights it, nav/GlassRefraction.tsx bends it).
+ * Built as a slab of real glass: a frosted body, a bevelled edge that catches the light along the top and lets it
+ * through along the foot, a rim that brightens where the light is, window reflections that slide as the page
+ * scrolls, a highlight under the pointer and, now and then, a glint crossing the face. In Chromium the curved edge
+ * also refracts the page behind it ([data-refract]). JS feeds the light: --nsx/--nsy (where), --shine (pointer on
+ * the glass), --gshift (reflection slide) and --nrx/--nry (tilt).
+ */
+.glass-bar {
+  -webkit-backdrop-filter: blur(22px) saturate(1.9);
+  backdrop-filter: blur(22px) saturate(1.9);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.07) 55%, rgb(255 255 255 / 0.03));
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.35);
+}
+.glass-bar[data-floating] {
+  background:
+    /* the body of the glass: clearer in the middle, denser where it curves away at the top and foot */
+    linear-gradient(180deg, rgb(255 255 255 / 0.4) 0%, rgb(255 255 255 / 0.14) 38%, rgb(255 255 255 / 0.08) 62%, rgb(255 255 255 / 0.2) 100%),
+    /* a breath of the season colour trapped in the slab */
+    linear-gradient(180deg, transparent 40%, rgba(var(--color-season-rgb), 0.06));
+  box-shadow:
+    /* the bevel: a lit top edge, a softer one at the foot where light exits, and the thickness between */
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 -1px 0 rgb(255 255 255 / 0.4),
+    inset 0 12px 16px -14px rgb(255 255 255 / 0.85),
+    inset 0 -14px 18px -16px rgba(var(--color-season-rgb), 0.4),
+    inset 1px 0 0 rgb(255 255 255 / 0.25),
+    inset -1px 0 0 rgb(255 255 255 / 0.25),
+    /* the slab's own thickness: its lit underside edge, then the tinted side wall, leaning away from the light */
+    calc(var(--lx, 0) * -2px) 2px 0 -0.5px rgb(255 255 255 / 0.55),
+    calc(var(--lx, 0) * -3px) 4px 0 -1px rgba(var(--color-season-rgb), 0.18),
+    calc(var(--lx, 0) * -4px) 5px 1px -1.5px rgb(18 20 22 / 0.12),
+    /* sitting above the page: a tight contact shadow, a soft lift and a coloured glow from light passing through */
+    0 1px 2px rgb(18 20 22 / 0.08),
+    0 12px 28px -12px rgb(18 20 22 / 0.3),
+    0 34px 60px -32px rgba(var(--color-season-rgb), 0.6);
+}
+/* Chromium: thinner frost so the bend at the edge shows (the url() filter only exists while data-refract is set). */
+.glass-bar[data-floating][data-refract] {
+  -webkit-backdrop-filter: blur(9px) url(#nav-glass-refract) saturate(1.9) brightness(1.05);
+  backdrop-filter: blur(9px) url(#nav-glass-refract) saturate(1.9) brightness(1.05);
+}
+
+.glass-bar__layer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+/* Window light reflected off the face: two soft diagonal panes, repeating, slid by scrolling and the pointer. */
+.glass-bar__env {
+  background: repeating-linear-gradient(
+    112deg,
+    transparent 0 140px,
+    rgb(255 255 255 / 0.32) 170px,
+    rgb(255 255 255 / 0.1) 200px,
+    transparent 215px 290px,
+    rgb(255 255 255 / 0.18) 300px,
+    transparent 318px 560px
+  );
+  background-position: calc(var(--gshift, 0px) + (var(--nsx, 50%) - 50%) * -0.6) 0;
+  mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.55) 45%, rgb(0 0 0 / 0.15) 100%);
+  mix-blend-mode: soft-light;
+  opacity: 0.9;
+}
+.glass-bar:not([data-floating]) .glass-bar__env {
+  opacity: 0.45;
+}
+/* The light itself: a hot spot and a wider warm bloom where it falls, strongest when the pointer is on the glass. */
+.glass-bar__spec {
+  background:
+    radial-gradient(220px 90px at var(--nsx, 40%) var(--nsy, -10%), rgb(255 255 255 / 0.7), transparent 70%),
+    radial-gradient(520px 200px at var(--nsx, 40%) var(--nsy, -10%), rgba(var(--color-season-rgb), 0.18), transparent 70%);
+  mix-blend-mode: screen;
+  opacity: calc(0.28 + var(--shine, 0) * 0.72);
+}
+/* The rim: a hairline ring, white along the top, faint along the foot, flaring where the light is, with a hint of
+   colour fringing at the ends as real glass edges split light. */
+.glass-bar__rim {
+  padding: 1.5px;
+  background:
+    radial-gradient(180px 70px at var(--nsx, 40%) var(--nsy, 0%), rgb(255 255 255 / calc(0.4 + var(--shine, 0) * 0.6)), transparent 75%),
+    linear-gradient(90deg, rgb(255 190 230 / 0.55), transparent 9%, transparent 91%, rgb(180 225 255 / 0.55)),
+    linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.18) 40%, rgb(255 255 255 / 0.1) 60%, rgb(255 255 255 / 0.55));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+/* Now and then a glint runs across the face, as if the glass turned in the light. */
+.glass-bar__glint {
+  overflow: hidden;
+}
+.glass-bar__glint::before {
+  content: "";
+  position: absolute;
+  inset: -40% 0;
+  background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.12) 46%, rgb(255 255 255 / 0.55) 49.5%, rgb(255 255 255 / 0.12) 53%, transparent 57%);
+  translate: -110% 0;
+  animation: glass-glint 9s cubic-bezier(0.45, 0, 0.2, 1) 1.2s infinite;
+}
+@keyframes glass-glint {
+  0% {
+    translate: -110% 0;
+  }
+  22%,
+  100% {
+    translate: 110% 0;
+  }
+}
+/* the raised pill under the pointed-at nav link: a smaller lens of the same glass */
+.glass-pill {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.18) 55%, rgb(255 255 255 / 0.3));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 0 rgb(255 255 255 / 0.5),
+    inset 0 -6px 10px -6px rgba(var(--color-season-rgb), 0.25),
+    0 0 0 1px rgb(255 255 255 / 0.35),
+    0 6px 14px -8px rgb(18 20 22 / 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-bar__glint::before {
+    animation: none;
+    display: none;
+  }
+}
+/* Asked for less see-through UI: a solid, readable bar with only the bevel left. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-bar,
+  .glass-bar[data-floating] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(255 255 255 / 0.97);
+  }
+  .glass-bar__env,
+  .glass-bar__spec,
+  .glass-bar__glint {
+    display: none;
+  }
+}
+
+/*
+ * Nav words standing up off the glass: a stacked edge and a soft cast shadow that fall away from the light, so they
+ * swing as the pointer moves and the page scrolls (--lx/--ly from nav/useGlassLight.ts), plus a bright lip where
+ * the light catches the letters' top. Pointed at, a word rises: its shadow lengthens and softens.
+ */
+.glass-text {
+  --tx: calc(var(--lx, -0.08) * -1.4px);
+  --ty: calc(0.8px + (var(--ly, -0.62) + 0.5) * -1px);
+  --lift: 1;
+  text-shadow:
+    0 -0.5px 0 rgb(255 255 255 / 0.9),
+    calc(var(--tx) * 0.5) calc(var(--ty) * 0.5) 0 rgb(18 20 22 / 0.14),
+    var(--tx) var(--ty) 0 rgb(18 20 22 / 0.08),
+    calc(var(--tx) * 1.6 * var(--lift)) calc((var(--ty) * 1.4 + 0.6px) * var(--lift)) calc(2.5px * var(--lift)) rgb(18 20 22 / 0.16),
+    calc(var(--tx) * 3 * var(--lift)) calc((var(--ty) * 2 + 2px) * var(--lift)) calc(7px * var(--lift)) rgba(var(--color-season-rgb), 0.12);
+  transition:
+    --lift 0.4s var(--ease-soft),
+    color 0.3s,
+    translate 0.3s var(--ease-soft);
+}
+.glass-text:is(:hover, :focus-visible, [aria-current="page"], [data-open], [data-current]) {
+  --lift: 1.6;
+}
+@property --lift {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass-text {
+    text-shadow: none;
+  }
+}
+
+/* Light moving through the glass like water: two soft wave lines drifting along the lower half of the slab. */
+.glass-bar__wave {
+  overflow: hidden;
+  opacity: 0.55;
+  mix-blend-mode: soft-light;
+  mask-image: linear-gradient(180deg, transparent 30%, #000 70%, rgb(0 0 0 / 0.6));
+}
+.glass-bar__wave::before,
+.glass-bar__wave::after {
+  content: "";
+  position: absolute;
+  inset: 0 -320px 0 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='62' viewBox='0 0 320 62'%3E%3Cpath d='M0 42 C40 32 80 32 120 42 S200 52 240 42 S300 34 320 42' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")
+    repeat-x 0 0 / 320px 100%;
+  animation: glass-wave 16s linear infinite;
+}
+.glass-bar__wave::after {
+  opacity: 0.6;
+  translate: 0 7px;
+  scale: 1 -1;
+  animation-duration: 23s;
+  animation-direction: reverse;
+}
+.glass-bar:not([data-floating]) .glass-bar__wave {
+  opacity: 0.3;
+}
+@keyframes glass-wave {
+  to {
+    transform: translateX(-320px);
+  }
+}
+
+/*
+ * The nav words (nav/WaveText.tsx): a dark ink tinted by the season instead of flat black, deepening when pointed at
+ * or current. Every 9s a band of season-lit colour runs through all the words in reading order (--g); pointed at,
+ * a word's letters ripple up and tip back one after another (--i), like a wave passing under them.
+ */
+.glass-text {
+  --nav-ink: color-mix(in oklab, #2c3038 80%, var(--color-season));
+  --nav-ink-on: color-mix(in oklab, #1d2026 72%, var(--color-season));
+  --nav-glint: color-mix(in oklab, var(--color-season) 65%, #fff);
+  color: var(--nav-ink);
+}
+.glass-text:is(:hover, :focus-visible, [aria-current="page"], [data-open], [data-current]) {
+  color: var(--nav-ink-on);
+}
+.wave-text__letters {
+  display: inline-flex;
+  perspective: 300px;
+}
+.wave-text__letters > span {
+  display: inline-block;
+  white-space: pre;
+  transform-origin: 50% 80%;
+  animation: nav-glint 9s ease-in-out calc(2.4s + var(--g) * 45ms) infinite;
+}
+:is(a, button):is(:hover, :focus-visible) .wave-text__letters > span {
+  animation:
+    nav-glint 9s ease-in-out calc(2.4s + var(--g) * 45ms) infinite,
+    nav-wave 0.75s cubic-bezier(0.3, 0.7, 0.3, 1) calc(var(--i) * 32ms) both;
+}
+@keyframes nav-glint {
+  0%,
+  9%,
+  100% {
+    color: inherit;
+  }
+  4% {
+    color: var(--nav-glint);
+  }
+}
+@keyframes nav-wave {
+  0% {
+    translate: 0 0;
+    rotate: x 0deg;
+  }
+  35% {
+    translate: 0 -4px;
+    rotate: x 28deg;
+  }
+  70% {
+    translate: 0 1px;
+    rotate: x -8deg;
+  }
+  100% {
+    translate: 0 0;
+    rotate: x 0deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wave-text__letters > span,
+  :is(a, button):is(:hover, :focus-visible) .wave-text__letters > span,
+  .glass-bar__wave::before,
+  .glass-bar__wave::after {
+    animation: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .glass-text,
+  .glass-text:hover {
+    color: var(--color-ink);
+  }
+}
