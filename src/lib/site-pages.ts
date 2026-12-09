@@ -36,3 +36,15 @@ export const SITE_PAGES: Page[] = [
   { path: "/terms", name: "Terms of trade", summary: "Terms for quotes, samples, orders, inspection, delivery and claims.", section: "Legal", priority: 0.2, changeFrequency: "yearly" },
   { path: "/privacy", name: "Privacy policy", summary: "What we collect from inquiries and sign-ups, and your rights.", section: "Legal", priority: 0.2, changeFrequency: "yearly" },
 ];
+
+/**
+ * Pages kept out of the sitemap and llms.txt (not for search) whose words the admin panel still edits, listed in
+ * Pages beside the others.
+ */
+export const UNLISTED_PAGES: Pick<Page, "path" | "name" | "summary" | "section">[] = [
+  { path: "/inquiry", name: "Inquiry list", summary: "The buyer's list of styles and cases, sent for the line sheet and pricing.", section: "Shop" },
+  { path: "/assistant", name: "Kai, the trade assistant", summary: "The AI assistant's own page: what it helps with, and its chat.", section: "Buyer tools" },
+];
+
+/** Every page the admin panel's Pages view lists and saves edits for. */
+export const EDITABLE_PAGES = [...SITE_PAGES, ...UNLISTED_PAGES];

@@ -6,6 +6,10 @@ import Link from "next/link";
 import { startTransition, useActionState, useEffect, useId, useRef, useState, useTransition } from "react";
 import { Icon } from "../Icon";
 import { SHIP_TO } from "./InquiryForm";
+import { useSectionData } from "../ui/SectionData";
+import { SectionScope } from "../ui/SectionScope";
+import { SectionText } from "../ui/SectionText";
+import { Txt, TxtCatalog } from "../ui/Txt";
 import { addRequestInfo, sendInquiry, type SendResult } from "@/app/actions";
 import { tagEvent } from "@/lib/marketing/tags";
 import { byId, MOQ_PAIRS, PACK, products } from "@/lib/products";
@@ -20,18 +24,62 @@ const VOLUMES = ["Under 1,000 pairs", "1,000–5,000 pairs", "5,000–20,000 pai
 /**
  * "Get your inquiry by email" (/send-inquiry): one line, a box with the inquiry's data (the styles on the buyer's list,
  * or the range when the list is empty) and a box for the email it goes to (sendInquiry in app/actions.ts).
+ * Its words are the admin panel's to change (Pages → Get your inquiry by email): the headline ("intro"), the inquiry box
+ * ("list") and the email box ("email"), with the words that only show in some states listed unseen (TxtCatalog).
  */
+const PATH = "/send-inquiry";
+
+/** The email box's words: what the page says until the admin rewrites them (also the small "Ask inquiry" box's). */
+const EMAIL_WORDS: [k: string, label: string, text: string][] = [
+  ["field", "Email field: label", "Your email"],
+  ["placeholder", "Email field: example address", "yourname@gmail.com"],
+  ["hint", "Email field: hint under it", "Gmail, Outlook or a work address."],
+  ["cta", "Button: send", "Send me the details"],
+  ["busy", "Button while sending", "Sending…"],
+  ["fine-print", "Small print under the button", "Free · no payment · no spam."],
+  ["privacy", "Privacy link", "Privacy"],
+  ["done-title", "After sending: heading", "Thanks. Your request is in."],
+  ["done-text", "After sending: before the email address", "Our trade desk is preparing the details of your inquiry (prices, lead time and terms) and will email them to"],
+  ["done-text-2", "After sending: after the email address", "within one working day. A receipt is on its way now."],
+  ["done-ref", "After sending: reference label", "Your reference"],
+  ["done-spam", "After sending: spam note", "No receipt in a few minutes? Check the spam or Promotions folder."],
+  ["done-back", "After sending: back button", "Back to the range"],
+  ["done-again", "After sending: another email", "Send to another email"],
+  ["more-title", "Second step: heading", "Want faster pricing? Tell us a little more"],
+  ["more-text", "Second step: text", "Optional. Helps the desk quote the right tier."],
+  ["more-name", "Second step: name field", "Name or company"],
+  ["more-country", "Second step: country field", "Ships to"],
+  ["more-country-none", "Second step: country, nothing chosen", "Choose a country"],
+  ["more-volume", "Second step: volume field", "Volume"],
+  ["more-volume-none", "Second step: volume, nothing chosen", "Choose a range"],
+  ["more-send", "Second step: send button", "Send"],
+  ["more-skip", "Second step: skip", "Skip"],
+  ["more-done", "Second step: thanks", "Thanks, that helps."],
+];
+const EMAIL_DEFAULT = Object.fromEntries(EMAIL_WORDS.map(([k, , t]) => [k, t]));
+/** The email box's words, the admin's where written (outside the page, e.g. in the small box, the built-in ones). */
+function useEmailWords() {
+  const { text } = useSectionData();
+  return (k: string) => text(k, EMAIL_DEFAULT[k] ?? "");
+}
 export function SendInquiry() {
   const [round, setRound] = useState(0);
   const lines = useInquiry((s) => s.lines).filter((l) => byId[l.id]);
   return (
     <div className="pt-[clamp(28px,4vw,56px)]">
-      <h1 className="max-w-[40ch] font-headline text-[clamp(28px,3vw,42px)] leading-[1.08] font-semibold tracking-[-0.02em]">
-        Add your email here. <em>We&rsquo;ll send you the details of your inquiry.</em>
-      </h1>
+      <SectionScope id="intro" path={PATH}>
+        <SectionText as="h1" part="title" className="max-w-[40ch] font-headline text-[clamp(28px,3vw,42px)] leading-[1.08] font-semibold tracking-[-0.02em]">
+          Add your email here. <em>We&rsquo;ll send you the details of your inquiry.</em>
+        </SectionText>
+      </SectionScope>
       <div className="mt-[clamp(24px,3vw,40px)] grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-5">
-        <DataBox lines={lines} />
-        <EmailBox key={round} lines={lines} onAgain={() => setRound((r) => r + 1)} />
+        <SectionScope id="list" path={PATH}>
+          <DataBox lines={lines} />
+        </SectionScope>
+        <SectionScope id="email" path={PATH}>
+          <EmailBox key={round} lines={lines} onAgain={() => setRound((r) => r + 1)} />
+          <TxtCatalog items={EMAIL_WORDS} />
+        </SectionScope>
       </div>
     </div>
   );
@@ -40,14 +88,15 @@ export function SendInquiry() {
 /** The data that goes out: the buyer's styles with cases and pairs, or the full line sheet when nothing is picked yet. */
 function DataBox({ lines }: { lines: Line[] }) {
   const cases = lines.reduce((a, l) => a + l.cases, 0);
+  const { text } = useSectionData();
   return (
     <section aria-labelledby="inq-data" className="flex min-w-0 flex-col rounded-shell bg-white p-[clamp(20px,3vw,32px)] ring-1 ring-ink/6">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="inq-data" className="text-[18px] font-semibold tracking-[-0.01em]">
-          {lines.length ? "Your inquiry" : "The full line sheet"}
+          {lines.length ? text("title-list", "Your inquiry") : text("title-empty", "The full line sheet")}
         </h2>
         <Link href={lines.length ? "/inquiry" : "/catalog"} className="text-[13px] font-semibold text-ink-2 underline hover:text-ink">
-          {lines.length ? "Edit list" : "Pick styles first"}
+          {lines.length ? text("link-list", "Edit list") : text("link-empty", "Pick styles first")}
         </Link>
       </div>
 
@@ -102,16 +151,28 @@ function DataBox({ lines }: { lines: Line[] }) {
       )}
 
       <div className="mt-auto pt-5">
-        <p className="text-[12.5px] font-semibold text-ink-2">We email you</p>
+        <Txt as="p" k="sends" label="Label over what we email" className="text-[12.5px] font-semibold text-ink-2">
+          We email you
+        </Txt>
         <ul className="mt-2 flex flex-wrap gap-1.5">
-          {SENDS.map((s) => (
+          {SENDS.map((s, i) => (
             <li key={s} className="flex items-center gap-1.5 rounded-full bg-chip px-3 py-1.5 text-[12.5px] font-semibold text-ink-2">
               <Icon name="check" className="size-3.5 text-brand" />
-              {s}
+              <Txt k={`send-${i + 1}`} label={`What we email ${i + 1}`}>
+                {s}
+              </Txt>
             </li>
           ))}
         </ul>
       </div>
+      <TxtCatalog
+        items={[
+          ["title-list", "Heading with styles on the list", "Your inquiry"],
+          ["title-empty", "Heading with nothing on the list", "The full line sheet"],
+          ["link-list", "Link with styles on the list", "Edit list"],
+          ["link-empty", "Link with nothing on the list", "Pick styles first"],
+        ]}
+      />
     </section>
   );
 }
@@ -140,6 +201,7 @@ export function EmailForm({ lines, onAgain, compact = false }: { lines: Line[]; 
   // the key as sent, for the optional second step (it proves to the server that it's the same visitor)
   const [sentKey, setSentKey] = useState("");
   const error = state.status === "error" ? state.error : null;
+  const w = useEmailWords();
 
   useEffect(() => {
     if (state.status === "success") tagEvent("lead");
@@ -152,26 +214,26 @@ export function EmailForm({ lines, onAgain, compact = false }: { lines: Line[]; 
         <span className={clsx("grid place-items-center rounded-full bg-white text-ink", compact ? "size-10" : "size-12")}>
           <Icon name="check" className={compact ? "size-5" : "size-6"} />
         </span>
-        <p className={clsx("font-headline leading-tight font-semibold", compact ? "mt-3 text-[20px]" : "mt-5 text-[26px]")}>Thanks. Your request is in.</p>
+        <p className={clsx("font-headline leading-tight font-semibold", compact ? "mt-3 text-[20px]" : "mt-5 text-[26px]")}>{w("done-title")}</p>
         <p className={clsx("mt-2 text-white/75", compact ? "text-[14px]" : "text-[15px]")}>
-          Our trade desk is preparing the details of your inquiry (prices, lead time and terms) and will email them to <strong className="font-semibold text-white [overflow-wrap:anywhere]">{state.email}</strong> within one working day. A receipt is on its way now.
+          {w("done-text")} <strong className="font-semibold text-white [overflow-wrap:anywhere]">{state.email}</strong> {w("done-text-2")}
         </p>
         {state.ref && (
           <p className="mt-2 text-[13px] text-white/60">
-            Your reference <span className="font-semibold text-white tabular-nums">{state.ref}</span>
+            {w("done-ref")} <span className="font-semibold text-white tabular-nums">{state.ref}</span>
           </p>
         )}
-        <p className="mt-2 text-[12.5px] text-white/60">No receipt in a few minutes? Check the spam or Promotions folder.</p>
+        <p className="mt-2 text-[12.5px] text-white/60">{w("done-spam")}</p>
         {state.demo && <p className="mt-2 text-[12px] text-white/60">Demo mode: email delivery isn&rsquo;t connected yet, so nothing was sent.</p>}
         {state.ref && sentKey && <MoreInfo inquiryRef={state.ref} sentKey={sentKey} compact={compact} />}
         <div className={clsx("flex flex-wrap gap-2", compact ? "mt-4" : "mt-6")}>
           {!compact && (
             <Link href="/catalog" className="btn h-11! bg-white text-[14px]! text-ink hover:bg-white/90">
-              Back to the range <Icon name="arrow" className="size-4" />
+              {w("done-back")} <Icon name="arrow" className="size-4" />
             </Link>
           )}
           <button type="button" onClick={onAgain} className="btn h-11! text-[14px]! text-white ring-1 ring-white/25 hover:bg-white/10">
-            Send to another email
+            {w("done-again")}
           </button>
         </div>
       </div>
@@ -196,7 +258,7 @@ export function EmailForm({ lines, onAgain, compact = false }: { lines: Line[]; 
       {/* for spam bots only: hidden from people and from screen readers, never focused */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] size-px opacity-0" />
       <label htmlFor={`${uid}-email`} className={clsx("flex items-center gap-2 font-semibold", compact ? "text-[14px]" : "text-[15px]")}>
-        <Icon name="mail" className="size-4" /> Your email
+        <Icon name="mail" className="size-4" /> {w("field")}
       </label>
       <input
         ref={inputRef}
@@ -206,23 +268,23 @@ export function EmailForm({ lines, onAgain, compact = false }: { lines: Line[]; 
         inputMode="email"
         required
         autoComplete="email"
-        placeholder="yourname@gmail.com"
+        placeholder={w("placeholder")}
         aria-invalid={!!error}
         aria-describedby={`${uid}-hint`}
         data-autofocus
         className={clsx("field text-[16px] text-ink", compact ? "mt-2 h-12" : "mt-3 h-[56px]")}
       />
       <p id={`${uid}-hint`} role={error ? "alert" : undefined} className={error ? "mt-2 text-[13px] font-medium text-[#ffb4a2]" : "mt-2 text-[13px] text-white/60"}>
-        {error ?? "Gmail, Outlook or a work address."}
+        {error ?? w("hint")}
       </p>
       <button type="submit" disabled={pending} className={clsx("btn w-full bg-white text-ink hover:bg-white/90", compact ? "mt-3 h-12" : "mt-5 h-[54px]")}>
-        {pending ? "Sending…" : "Send me the details"}
+        {pending ? w("busy") : w("cta")}
         <Icon name="arrow" />
       </button>
       <p className="mt-3 text-center text-[12px] text-white/55">
-        Free · no payment · no spam.{" "}
+        {w("fine-print")}{" "}
         <Link href="/privacy" className="underline hover:text-white">
-          Privacy
+          {w("privacy")}
         </Link>
       </p>
     </form>
@@ -238,12 +300,13 @@ function MoreInfo({ inquiryRef, sentKey, compact }: { inquiryRef: string; sentKe
   const [phase, setPhase] = useState<"form" | "done" | "skipped">("form");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const w = useEmailWords();
 
   if (phase === "skipped") return null;
   if (phase === "done")
     return (
       <p className="mt-3 flex items-center gap-2 text-[13.5px] font-semibold text-white">
-        <Icon name="check" className="size-4" /> Thanks, that helps.
+        <Icon name="check" className="size-4" /> {w("more-done")}
       </p>
     );
 
@@ -268,22 +331,22 @@ function MoreInfo({ inquiryRef, sentKey, compact }: { inquiryRef: string; sentKe
       }}
     >
       <p id={`${uid}-title`} className={clsx("font-semibold text-white", compact ? "text-[14px]" : "text-[15px]")}>
-        Want faster pricing? Tell us a little more
+        {w("more-title")}
       </p>
-      <p className="mt-0.5 text-[12.5px] text-white/60">Optional. Helps the desk quote the right tier.</p>
+      <p className="mt-0.5 text-[12.5px] text-white/60">{w("more-text")}</p>
       <div className={clsx("mt-3 grid gap-2.5", !compact && "sm:grid-cols-2")}>
         <div className={clsx(!compact && "sm:col-span-2")}>
           <label htmlFor={`${uid}-name`} className={label}>
-            Name or company
+            {w("more-name")}
           </label>
           <input id={`${uid}-name`} name="name" autoComplete="organization" maxLength={200} className={input} />
         </div>
         <div>
           <label htmlFor={`${uid}-country`} className={label}>
-            Ships to
+            {w("more-country")}
           </label>
           <select id={`${uid}-country`} name="country" autoComplete="country-name" defaultValue="" className={input}>
-            <option value="">Choose a country</option>
+            <option value="">{w("more-country-none")}</option>
             {SHIP_TO.map((c) => (
               <option key={c}>{c}</option>
             ))}
@@ -291,10 +354,10 @@ function MoreInfo({ inquiryRef, sentKey, compact }: { inquiryRef: string; sentKe
         </div>
         <div>
           <label htmlFor={`${uid}-volume`} className={label}>
-            Volume
+            {w("more-volume")}
           </label>
           <select id={`${uid}-volume`} name="volume" defaultValue="" className={input}>
-            <option value="">Choose a range</option>
+            <option value="">{w("more-volume-none")}</option>
             {VOLUMES.map((v) => (
               <option key={v}>{v}</option>
             ))}
@@ -308,10 +371,10 @@ function MoreInfo({ inquiryRef, sentKey, compact }: { inquiryRef: string; sentKe
       )}
       <div className="mt-3 flex items-center gap-4">
         <button type="submit" disabled={pending} className="btn h-10! bg-white px-5! text-[14px]! text-ink hover:bg-white/90">
-          {pending ? "Sending…" : "Send"}
+          {pending ? w("busy") : w("more-send")}
         </button>
         <button type="button" onClick={() => setPhase("skipped")} className="text-[13px] font-semibold text-white/70 underline hover:text-white">
-          Skip
+          {w("more-skip")}
         </button>
       </div>
     </form>

@@ -3,6 +3,8 @@
 import clsx from "clsx";
 import { useId, useState } from "react";
 import { Icon } from "../Icon";
+import { TxtCatalog } from "../ui/Txt";
+import { useSectionData } from "../ui/SectionData";
 import { CONTAINERS, LCL_MAX_CASES, load } from "@/lib/buyer-desk";
 import { MOQ_CASES, PACK, STEP_CASES } from "@/lib/products";
 import { useInquiry, useUI } from "@/lib/store";
@@ -12,6 +14,22 @@ const DEFAULT_CASES = MOQ_CASES * 4;
 const clamp = (n: number) => Math.min(MAX_CASES, Math.max(MOQ_CASES, Math.round(n / STEP_CASES) * STEP_CASES));
 const n0 = (n: number) => Math.round(n).toLocaleString("en-US");
 
+/** The planner's fixed words; editable in Admin → Pages → Container planner ("planner"). Sentences with figures are worked out. */
+const PLANNER_WORDS: [k: string, label: string, text: string][] = [
+  ["cases", "Cases field label", "Cases in your order"],
+  ["each", "After the case size", "pairs each"],
+  ["use-list", "Button: use the inquiry list", "Use my inquiry list"],
+  ["pairs", "Figure: pairs", "Pairs"],
+  ["pallets", "Figure: pallets", "Pallets"],
+  ["volume", "Figure: volume", "Volume"],
+  ["weight", "Figure: weight", "Gross weight"],
+  ["full", "When a container is full", "A full container: the lowest freight cost per pair."],
+  ["best", "Tag on the best container", "Best fit"],
+  ["send", "Button", "Send this plan with an inquiry"],
+  ["note", "Small print", "Indicative loads; your quote confirms the exact fit."],
+];
+const PLANNER_DEFAULT = Object.fromEntries(PLANNER_WORDS.map(([k, , t]) => [k, t]));
+
 /** Cases to pairs, pallets, volume and the container that fits, starting from the buyer's inquiry list. */
 export function ContainerPlanner() {
   const uid = useId();
@@ -20,6 +38,8 @@ export function ContainerPlanner() {
   const [picked, setPicked] = useState<number | null>(null);
   // what's being typed: kept as-is until blur or Enter, so "300" isn't clamped to 25 at its first digit
   const [draft, setDraft] = useState<string | null>(null);
+  const { text } = useSectionData();
+  const w = (k: string) => text(k, PLANNER_DEFAULT[k]);
 
   const cases = picked ?? (listCases ? clamp(listCases) : DEFAULT_CASES);
   const commit = () => {
@@ -39,9 +59,10 @@ export function ContainerPlanner() {
 
   return (
     <div data-deco="card" className="grid gap-8 rounded-shell bg-tile p-[clamp(20px,4vw,48px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-14">
+      <TxtCatalog items={PLANNER_WORDS} />
       <div>
         <label htmlFor={`${uid}-cases`} className="text-[15px] font-semibold">
-          Cases in your order <span className="font-normal text-muted">· {PACK} pairs each</span>
+          {w("cases")} <span className="font-normal text-muted">· {PACK} {w("each")}</span>
         </label>
         <div className="mt-3 flex items-center gap-3">
           <input
@@ -65,7 +86,7 @@ export function ContainerPlanner() {
         </p>
         <input
           type="range"
-          aria-label="Cases in your order"
+          aria-label={w("cases")}
           min={MOQ_CASES}
           max={MAX_CASES}
           step={STEP_CASES}
@@ -85,16 +106,16 @@ export function ContainerPlanner() {
             }}
             className="mt-1 inline-flex min-h-11 items-center text-[14px] font-semibold text-brand hover:underline"
           >
-            Use my inquiry list ({n0(listCases)} cases)
+            {w("use-list")} ({n0(listCases)} cases)
           </button>
         )}
 
         <dl className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
           {[
-            ["Pairs", n0(l.pairs)],
-            ["Pallets", n0(l.pallets)],
-            ["Volume", `${l.cbm.toFixed(1)} m³`],
-            ["Gross weight", `${n0(l.kg)} kg`],
+            [w("pairs"), n0(l.pairs)],
+            [w("pallets"), n0(l.pallets)],
+            [w("volume"), `${l.cbm.toFixed(1)} m³`],
+            [w("weight"), `${n0(l.kg)} kg`],
           ].map(([k, v]) => (
             <div key={k} className="rounded-ph bg-white px-4 py-3">
               <dt className="text-[13px] text-muted">{k}</dt>
@@ -113,7 +134,7 @@ export function ContainerPlanner() {
             ? `Below ${LCL_MAX_CASES} cases a shared container usually costs less than a whole one.`
             : room > 0
               ? `Room for about ${n0(room)} more cases (${n0(room * PACK)} pairs) at the same freight cost.`
-              : "A full container: the lowest freight cost per pair."}
+              : w("full")}
         </p>
 
         <ul className="mt-7 grid gap-4">
@@ -124,7 +145,7 @@ export function ContainerPlanner() {
               <li key={c.id}>
                 <div className="flex items-baseline justify-between gap-3 text-[14px]">
                   <span className={clsx(best ? "font-semibold" : "text-ink-2")}>
-                    {c.name} {best && <span className="ml-1 text-[12px] font-semibold text-brand">Best fit</span>}
+                    {c.name} {best && <span className="ml-1 text-[12px] font-semibold text-brand">{w("best")}</span>}
                   </span>
                   <span className="text-muted tabular-nums">
                     {cases > c.cases ? `${Math.ceil(cases / c.cases)} needed` : `${Math.round(fill * 100)}% of ${n0(c.cases)} cases`}
@@ -142,9 +163,9 @@ export function ContainerPlanner() {
         </ul>
 
         <button type="button" onClick={send} className="btn btn-dark mt-8">
-          Send this plan with an inquiry <Icon name="arrow" />
+          {w("send")} <Icon name="arrow" />
         </button>
-        <p className="mt-3 text-[13px] text-muted">Indicative loads; your quote confirms the exact fit.</p>
+        <p className="mt-3 text-[13px] text-muted">{w("note")}</p>
       </div>
     </div>
   );

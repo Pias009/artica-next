@@ -6,6 +6,8 @@ import clsx from "clsx";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Icon } from "../Icon";
+import { TxtCatalog } from "../ui/Txt";
+import { useSectionData } from "../ui/SectionData";
 import { forget, kaiChat, MODES, save, saved, useKai, type KaiMode } from "./kai";
 import "./kai.css";
 import { DraftCard, KaiCards } from "./KaiCards";
@@ -41,8 +43,26 @@ const textOf = (m: KaiMessage) => m.parts.flatMap((p) => (p.type === "text" ? [p
  * A conversation with Kai at one desk: used in the pop-up panel and, wider, on /assistant. Give it `key={mode}` so
  * switching desks starts that desk's own conversation.
  */
+/** Kai's fixed words; editable in Admin → Pages → Kai ("chat" section). The floating chat keeps these defaults. */
+const KAI_WORDS: [k: string, label: string, text: string][] = [
+  ["hello", "Welcome: greeting before the name", "Hi, I’m"],
+  ["intro", "Welcome: line under the greeting", "I help buyers pick what will sell in their market, and get pricing fast."],
+  ...STARTERS.map((q, i): [string, string, string] => [`ask-${i + 1}`, `Suggested question ${i + 1}`, q]),
+  ["plan-title", "Planning desk: heading", "The planning desk."],
+  ["plan-intro", "Planning desk: line under the heading", "Tell me where you sell and your budget. I'll work out the season you can still catch, what to order, and what it costs landed."],
+  ...PLAN_STARTERS.map((q, i): [string, string, string] => [`plan-ask-${i + 1}`, `Planning desk: suggested question ${i + 1}`, q]),
+  ["disclaimer", "Note under the box (after the name)", "is an AI assistant and can make mistakes; the trade desk confirms prices and orders."],
+  ["privacy", "Privacy link", "Privacy"],
+];
+const KAI_DEFAULT = Object.fromEntries(KAI_WORDS.map(([k, , t]) => [k, t]));
+const useKaiWords = () => {
+  const { text } = useSectionData();
+  return (k: string) => text(k, KAI_DEFAULT[k]);
+};
+
 export function KaiChat({ mode = "trade", wide = false, autoFocus = false }: { mode?: KaiMode; wide?: boolean; autoFocus?: boolean }) {
   const [chat] = useState(() => kaiChat(mode));
+  const w = useKaiWords();
   const { messages, sendMessage, status, stop, error, setMessages, clearError } = useChat<KaiMessage>({ chat });
   const [input, setInput] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
@@ -218,7 +238,10 @@ export function KaiChat({ mode = "trade", wide = false, autoFocus = false }: { m
         </div>
         <div className="mt-1.5 flex items-center justify-between gap-2 px-1 text-[12px] leading-snug text-ink-2">
           <span>
-            {ASSISTANT.name} is an AI assistant and can make mistakes; the trade desk confirms prices and orders. <Link href="/privacy" className="underline">Privacy</Link>
+            {ASSISTANT.name} {w("disclaimer")}{" "}
+            <Link href="/privacy" className="underline">
+              {w("privacy")}
+            </Link>
           </span>
           <span className="flex shrink-0 items-center">
             {voiceable && (
@@ -257,21 +280,22 @@ export function KaiChat({ mode = "trade", wide = false, autoFocus = false }: { m
 
 function Welcome({ mode, onPick, wide }: { mode: KaiMode; onPick: (q: string) => void; wide: boolean }) {
   const plan = mode === "plan";
+  const w = useKaiWords();
+  const starters = (plan ? PLAN_STARTERS : STARTERS).map((_, i) => w(`${plan ? "plan-ask" : "ask"}-${i + 1}`));
   return (
     <div className={clsx("grid gap-5", wide ? "mx-auto max-w-[600px] pt-[8vh] text-center" : "pt-2")}>
+      <TxtCatalog items={KAI_WORDS} />
       <div className={clsx("kai-rise flex items-center gap-3.5", wide && "flex-col")}>
         <KaiAvatar className={wide ? "size-20 text-[34px]" : "size-12 text-[20px]"} />
         <div>
-          <p className={clsx("font-headline font-semibold tracking-[-0.01em]", wide ? "text-[28px]" : "text-[19px]")}>{plan ? "The planning desk." : <>Hi, I&rsquo;m {ASSISTANT.name}.</>}</p>
+          <p className={clsx("font-headline font-semibold tracking-[-0.01em]", wide ? "text-[28px]" : "text-[19px]")}>{plan ? w("plan-title") : <>{w("hello")} {ASSISTANT.name}.</>}</p>
           <p className="text-[14px] text-ink-2">
-            {plan
-              ? "Tell me where you sell and your budget. I'll work out the season you can still catch, what to order, and what it costs landed."
-              : "I help buyers pick what will sell in their market, and get pricing fast."}
+            {plan ? w("plan-intro") : w("intro")}
           </p>
         </div>
       </div>
       <ul className={clsx("flex flex-wrap gap-2", wide && "justify-center")}>
-        {(plan ? PLAN_STARTERS : STARTERS).map((q, i) => (
+        {starters.map((q, i) => (
           <li key={q} className="kai-rise" style={{ "--i": i + 1 } as CSSProperties}>
             <button type="button" onClick={() => onPick(q)} className="kai-pane kai-tilt min-h-11 rounded-full px-4 py-2 text-left text-[14px] font-medium md:min-h-9 md:text-[13px]">
               {q}

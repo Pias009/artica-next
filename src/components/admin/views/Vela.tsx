@@ -1,30 +1,37 @@
 "use client";
 
 import clsx from "clsx";
+import NextLink from "next/link";
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ago } from "../panel-data";
 import { AdminIcon, Card, CardHead, flash, Shimmer, useStream } from "../ui";
 import { Orb, type OrbState } from "./vela/Orb";
 import { STATUS, TeamGlyph, TeamSheet, TeamsChart } from "./vela/Teams";
 import { chime, hush, speak } from "./vela/voice";
-import { velaAskAction, velaInsightsAction, velaTeamAction } from "@/app/admin/vela-actions";
+import { velaAskAction, velaInsightsAction, velaTaskAction, velaTeamAction } from "@/app/admin/vela-actions";
 import type { VelaInsights } from "@/lib/vela/insights";
+import type { Change } from "@/lib/vela/snapshots";
+import type { Link } from "@/lib/vela/tools";
+import type { Task, WorkQueue } from "@/lib/vela/work";
 import { AGENT, DEPARTMENTS, parseTeamToggle, routeQuestion, TEAMS, TEAM_BY_ID, type TeamId } from "@/lib/vela/teams";
 
 /*
  * Vela's HQ: the admin's AI chief of staff, alive in the panel. She greets the admin, briefs them from her 11 teams'
- * live figures (refreshed every 45 seconds), answers questions from the right team's point of view, reads her replies
- * aloud if the admin wants, and switches teams on or off when told ("pause the seasons team"). Everything she says
- * comes from lib/vela (server actions in app/admin/vela-actions.ts).
+ * live figures (refreshed every 45 seconds), keeps today's work list (tick off or snooze each task), answers questions
+ * from the right team's point of view after looking up the detail (real refs, styles), links to what she read, reads
+ * her replies aloud if the admin wants, and switches teams on or off when told ("pause the seasons team"). Everything
+ * she says comes from lib/vela (server actions in app/admin/vela-actions.ts).
  */
 
-type Msg = { id: string; from: "vela" | "you"; text: string; at: number; team?: TeamId; live?: string; model?: string };
+type Msg = { id: string; from: "vela" | "you"; text: string; at: number; team?: TeamId; live?: string; model?: string; links?: Link[]; used?: string[] };
 
 const REFRESH_MS = 45_000;
 const VOICE_KEY = "vela-voice";
 const QUICK = [
   { label: "Today's briefing", prompt: "Give me today's briefing: what changed and what needs my attention first?" },
-  { label: "Who needs a reply?", prompt: "Which inquiries need a reply or a follow-up right now?" },
+  { label: "Who needs a reply?", prompt: "Which inquiries need a reply or a follow-up right now? Name them." },
+  { label: "Draft a reply", prompt: "Draft a reply to the inquiry that has waited longest for an answer." },
+  { label: "Best styles", prompt: "Which styles are buyers asking about most, which are rising, and which get looked at but never asked for?" },
   { label: "Any bugs?", prompt: "Are there any bugs, errors or slow pages on the website?" },
   { label: "Grow inquiries", prompt: "Across all teams, what are the three best things to do this week to get more inquiries?" },
 ];
@@ -35,14 +42,35 @@ const partOfDay = () => {
   return h < 12 ? "morning" : h < 18 ? "afternoon" : "evening";
 };
 
-/** A briefing straight from the teams' findings, for "Brief me" (no model call). */
-function briefing(i: VelaInsights, paused: TeamId[]) {
+const TIER = { 1: "Now", 2: "Today", 3: "This week" } as const;
+
+/** "+3", "−1.5": a change in a figure. */
+const signed = (c: Change) => `${c.delta > 0 ? "+" : "−"}${Math.abs(Math.round(c.delta * 10) / 10).toLocaleString("en-US")}`;
+
+/** A briefing straight from the work list, the teams' findings and the changes, for "Brief me" (no model call). */
+function briefing(i: VelaInsights, paused: TeamId[], q: WorkQueue) {
   const live = TEAMS.filter((t) => !paused.includes(t.id));
   if (!live.length) return "Every team is switched off. Turn a team on and I'll brief you.";
   const att = live.filter((t) => i.teams[t.id].status === "attention");
-  const lead = att.length ? `${att.length} of ${live.length} active teams need you.` : `All ${live.length} active teams are on track.`;
-  const items = att.slice(0, 3).map((t) => `- **${t.short}:** ${i.teams[t.id].headline}.`);
-  return `Here's today's briefing. ${lead}${items.length ? `\n\n${items.join("\n")}` : ""}\n\nWhat would you like to look at first?`;
+  const now = q.tasks.filter((t) => t.priority === 1);
+  const lead = q.tasks.length
+    ? `${q.tasks.length} task${q.tasks.length === 1 ? "" : "s"} on today's list${now.length ? `, **${now.length}** to do first` : ""}.`
+    : att.length
+      ? `${att.length} of ${live.length} active teams need you.`
+      : `All ${live.length} active teams are on track and the work list is clear.`;
+  const items = q.tasks.length
+    ? q.tasks.slice(0, 3).map((t) => `- **${t.title}:** ${t.why}.`)
+    : att.slice(0, 3).map((t) => `- **${t.short}:** ${i.teams[t.id].headline}.`);
+  const moved = i.changes.sinceYesterday.slice(0, 3).map((c) => `${c.label} ${c.then} → ${c.now}`);
+  return [
+    `Here's today's briefing. ${lead}`,
+    items.join("\n"),
+    moved.length ? `Since yesterday: ${moved.join(", ")}.` : "",
+    q.doneToday ? `You've ticked off ${q.doneToday} in the last day.` : "",
+    "What would you like to look at first?",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 }
 
 /** Replies use **bold** and "- " bullets; render those, as text (never HTML). */
@@ -77,9 +105,13 @@ function Typed({ text, onDone }: { text: string; onDone: () => void }) {
   return <>{rich(busy || shown ? shown : "")}</>;
 }
 
-export function Vela({ initial, admin }: { initial: { insights: VelaInsights; paused: TeamId[] }; admin: string }) {
+export function Vela({ initial, admin }: { initial: { insights: VelaInsights; paused: TeamId[]; queue: WorkQueue }; admin: string }) {
   const [insights, setInsights] = useState(initial.insights);
   const [paused, setPaused] = useState(initial.paused);
+  const [work, setWork] = useState(initial.queue);
+  const [allTasks, setAllTasks] = useState(false);
+  const [ticking, setTicking] = useState<string | null>(null);
+  const [undo, setUndo] = useState<{ task: Task; state: "done" | "snoozed" } | null>(null);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [typed, setTyped] = useState<Set<string>>(() => new Set());
   const [input, setInput] = useState("");
@@ -107,8 +139,9 @@ export function Vela({ initial, admin }: { initial: { insights: VelaInsights; pa
       setNow(Date.now());
       const live = TEAMS.filter((t) => !initial.paused.includes(t.id));
       const att = live.filter((t) => initial.insights.teams[t.id].status === "attention").length;
+      const first = initial.queue.tasks.filter((t) => t.priority === 1).length;
       say(
-        `Good ${partOfDay()}, ${admin}. ${live.length} of ${TEAMS.length} teams are on duty${att ? `, and ${att} ${att === 1 ? "has something" : "have things"} for you` : " and everything is on track"}. How are you doing today?`,
+        `Good ${partOfDay()}, ${admin}. ${live.length} of ${TEAMS.length} teams are on duty${first ? `, and ${first} ${first === 1 ? "thing needs" : "things need"} you first` : att ? `, and ${att} ${att === 1 ? "has something" : "have things"} for you` : " and everything is on track"}. How are you doing today?`,
       );
     });
     return () => cancelAnimationFrame(id);
@@ -131,6 +164,7 @@ export function Vela({ initial, admin }: { initial: { insights: VelaInsights; pa
       const r = await velaInsightsAction();
       setInsights(r.insights);
       setPaused(r.paused);
+      setWork(r.queue);
     } catch {
       // the next round tries again
     } finally {
@@ -205,7 +239,7 @@ export function Vela({ initial, admin }: { initial: { insights: VelaInsights; pa
     try {
       const r = await velaAskAction({ message: text, history, team, greeting });
       if (r.ok) {
-        say(r.text, { team: r.team, live: r.live, model: r.model });
+        say(r.text, { team: r.team, live: r.live, model: r.model, links: r.links, used: r.used });
         voiceOut(r.text);
       } else say(r.error);
     } catch {
@@ -219,24 +253,54 @@ export function Vela({ initial, admin }: { initial: { insights: VelaInsights; pa
 
   const briefMe = () => {
     stage.current = "open";
-    const text = briefing(insights, paused);
+    const text = briefing(insights, paused, work);
     say(text);
     voiceOut(text);
+  };
+
+  // tick off or snooze: gone from the list at once, back if the save fails
+  const tick = async (t: Task, state: "done" | "snoozed") => {
+    setTicking(t.id);
+    const before = work;
+    setWork((w) => ({ ...w, tasks: w.tasks.filter((x) => x.id !== t.id), hidden: w.hidden + 1, doneToday: w.doneToday + (state === "done" ? 1 : 0) }));
+    const r = await velaTaskAction(t.id, state).catch(() => ({ ok: false as const, error: "Couldn't reach the server." }));
+    setTicking(null);
+    if (!r.ok) {
+      setWork(before);
+      flash(r.error);
+      return;
+    }
+    setUndo({ task: t, state });
+  };
+  const putBack = async () => {
+    if (!undo) return;
+    const { task: t, state } = undo;
+    setUndo(null);
+    const r = await velaTaskAction(t.id, "open").catch(() => null);
+    if (!r?.ok) return flash("Couldn't put it back. Try again.");
+    setWork((w) => ({
+      ...w,
+      tasks: [...w.tasks, t].sort((a, b) => a.priority - b.priority),
+      hidden: Math.max(0, w.hidden - 1),
+      doneToday: Math.max(0, w.doneToday - (state === "done" ? 1 : 0)),
+    }));
   };
 
   const orb: OrbState = busy ? "thinking" : speaking ? "speaking" : "idle";
   const live = TEAMS.filter((t) => !paused.includes(t.id));
   const queue = live.filter((t) => insights.teams[t.id].status === "attention");
   const o = insights.overview;
+  const moved = (key: Change["key"]) => insights.changes.sinceYesterday.find((c) => c.key === key);
+  const tasks = allTasks ? work.tasks : work.tasks.slice(0, 6);
   const lastVela = [...msgs].reverse().find((m) => m.from === "vela");
-  const figures = [
-    { label: "Inquiries · 30 d", value: o.inquiries30.toLocaleString("en-US") },
-    { label: "Waiting", value: String(o.waiting), warn: o.waiting > 0 },
-    { label: "Overdue", value: String(o.overdue), bad: o.overdue > 0 },
-    { label: "Median reply", value: o.medianReplyHours != null ? `${o.medianReplyHours.toFixed(1)} h` : "—" },
+  const figures: { label: string; value: string; warn?: boolean; bad?: boolean; change?: Change }[] = [
+    { label: "Inquiries · 30 d", value: o.inquiries30.toLocaleString("en-US"), change: moved("inquiries30") },
+    { label: "Waiting", value: String(o.waiting), warn: o.waiting > 0, change: moved("waiting") },
+    { label: "Overdue", value: String(o.overdue), bad: o.overdue > 0, change: moved("overdue") },
+    { label: "Median reply", value: o.medianReplyHours != null ? `${o.medianReplyHours.toFixed(1)} h` : "—", change: moved("medianReplyHours") },
     { label: "Win rate · 90 d", value: o.winRate90 ?? "—" },
-    { label: "Visits · 7 d", value: o.visits7.toLocaleString("en-US") },
-    { label: "JS errors · 7 d", value: String(o.jsErrors7), bad: o.jsErrors7 > 0 },
+    { label: "Visits · 7 d", value: o.visits7.toLocaleString("en-US"), change: moved("visits7") },
+    { label: "JS errors · 7 d", value: String(o.jsErrors7), bad: o.jsErrors7 > 0, change: moved("jsErrors7") },
   ];
 
   return (
@@ -269,7 +333,18 @@ export function Vela({ initial, admin }: { initial: { insights: VelaInsights; pa
               {figures.map((f) => (
                 <div key={f.label} className="rounded-2xl bg-white/[0.08] px-3.5 py-2 ring-1 ring-white/10">
                   <dt className="text-[11px] text-white/50">{f.label}</dt>
-                  <dd className={clsx("text-[17px] font-semibold tabular-nums", f.bad ? "text-[#ff9b8f]" : f.warn ? "text-[#f2c56b]" : "text-white")}>{f.value}</dd>
+                  <dd className={clsx("text-[17px] font-semibold tabular-nums", f.bad ? "text-[#ff9b8f]" : f.warn ? "text-[#f2c56b]" : "text-white")}>
+                    {f.value}
+                    {f.change && (
+                      <span
+                        title={`Yesterday: ${f.change.then}`}
+                        className={clsx("ml-1.5 text-[11.5px] font-semibold", f.change.better === true ? "text-[#7fd1a4]" : f.change.better === false ? "text-[#ff9b8f]" : "text-white/50")}
+                      >
+                        {signed(f.change)}
+                        <span className="sr-only"> since yesterday</span>
+                      </span>
+                    )}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -311,6 +386,19 @@ export function Vela({ initial, admin }: { initial: { insights: VelaInsights; pa
                   <div className="rounded-3xl rounded-bl-lg bg-white px-4 py-3 text-[14px] leading-relaxed shadow-[0_1px_2px_rgb(18_20_22/.06)] ring-1 ring-ink/5">
                     {m === lastVela && !typed.has(m.id) ? <Typed text={m.text} onDone={() => setTyped((s) => new Set(s).add(m.id))} /> : rich(m.text)}
                   </div>
+                  {!!m.links?.length && (
+                    <div className="mt-2 flex flex-wrap gap-1.5 px-1">
+                      {m.links.map((l) => (
+                        <NextLink
+                          key={l.href}
+                          href={l.href}
+                          className="inline-flex min-h-8 max-w-full items-center gap-1 truncate rounded-full bg-white px-3 text-[12px] font-semibold text-ink/75 ring-1 ring-ink/10 transition-colors hover:bg-ink hover:text-white"
+                        >
+                          {l.label} <span aria-hidden="true">→</span>
+                        </NextLink>
+                      ))}
+                    </div>
+                  )}
                   {(m.team || m.live) && (
                     <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 px-2 text-[11.5px] text-ink/45">
                       {m.team && (
@@ -319,6 +407,7 @@ export function Vela({ initial, admin }: { initial: { insights: VelaInsights; pa
                         </span>
                       )}
                       {m.model && <span>· {m.model}</span>}
+                      {!!m.used?.length && <span>· Checked {m.used.join(", ")}</span>}
                       {m.live && <span className="basis-full">{m.live}</span>}
                     </p>
                   )}
@@ -389,27 +478,85 @@ export function Vela({ initial, admin }: { initial: { insights: VelaInsights; pa
       {/* what needs the admin */}
       <div className="grid content-start gap-4 lg:col-span-5">
         <Card i={2} tone="dark">
-          <CardHead dark title="Priority queue" sub="Active teams that need you, most urgent department first" />
-          {queue.length ? (
+          <CardHead
+            dark
+            title="Today's work"
+            sub={
+              work.tasks.length
+                ? `${work.tasks.length} open${work.doneToday ? ` · ${work.doneToday} done in the last day` : ""}${work.hidden ? ` · ${work.hidden} put aside` : ""}`
+                : "Built from the live data; tasks clear themselves once handled"
+            }
+          />
+          {undo && (
+            <p className="mt-3 flex items-center justify-between gap-2 rounded-2xl bg-[#7fd1a4]/15 px-3 py-2 text-[12.5px] text-white/80" role="status">
+              <span className="min-w-0 truncate">
+                {undo.state === "done" ? "Ticked off" : "Snoozed"}: {undo.task.title}
+              </span>
+              <button type="button" onClick={() => void putBack()} className="min-h-8 flex-none rounded-full px-2.5 font-semibold text-white hover:bg-white/10">
+                Undo
+              </button>
+            </p>
+          )}
+          {tasks.length ? (
             <ol className="mt-4 grid gap-2">
-              {queue.map((t) => (
-                <li key={t.id}>
-                  <button type="button" onClick={() => setOpen(t.id)} className="flex w-full items-start gap-3 rounded-2xl bg-white/[0.07] p-3 text-left transition-colors hover:bg-white/[0.13]">
-                    <span className="grid size-9 flex-none place-items-center rounded-xl bg-white/10">
-                      <TeamGlyph id={t.id} className="size-4.5" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-[12px] font-semibold text-[#f2c56b]">
-                        {t.code} · {t.short}
-                      </span>
-                      <span className="block text-[13.5px] leading-snug text-white/85">{insights.teams[t.id].headline}</span>
-                    </span>
-                  </button>
+              {tasks.map((t, k) => (
+                <li key={t.id} className="rounded-2xl bg-white/[0.07] p-3">
+                  {(k === 0 || tasks[k - 1].priority !== t.priority) && (
+                    <p className={clsx("mb-2 text-[11px] font-semibold tracking-wide uppercase", t.priority === 1 ? "text-[#ff9b8f]" : t.priority === 2 ? "text-[#f2c56b]" : "text-white/45")}>{TIER[t.priority]}</p>
+                  )}
+                  <div className="flex items-start gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setOpen(t.team)}
+                      aria-label={`${TEAM_BY_ID[t.team].name} team report`}
+                      className="grid size-9 flex-none place-items-center rounded-xl bg-white/10 transition-colors hover:bg-white/20"
+                    >
+                      <TeamGlyph id={t.team} className="size-4.5" />
+                    </button>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[13.5px] leading-snug font-semibold text-white/90">{t.title}</p>
+                      <p className="mt-0.5 text-[12.5px] leading-snug text-white/60">{t.why}</p>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {t.href ? (
+                          <NextLink href={t.href} className="inline-flex min-h-8 items-center rounded-full bg-white px-3 text-[12px] font-semibold text-ink">
+                            {t.action} <span aria-hidden="true">&nbsp;→</span>
+                          </NextLink>
+                        ) : (
+                          <button type="button" onClick={() => setOpen(t.team)} className="min-h-8 rounded-full bg-white px-3 text-[12px] font-semibold text-ink">
+                            {t.action}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          disabled={ticking === t.id}
+                          onClick={() => void tick(t, "done")}
+                          className="min-h-8 rounded-full bg-white/10 px-3 text-[12px] font-semibold text-white/85 hover:bg-white/20 disabled:opacity-50"
+                        >
+                          Done
+                        </button>
+                        <button
+                          type="button"
+                          disabled={ticking === t.id}
+                          onClick={() => void tick(t, "snoozed")}
+                          className="min-h-8 rounded-full px-3 text-[12px] font-semibold text-white/55 hover:text-white disabled:opacity-50"
+                        >
+                          Tomorrow
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 </li>
               ))}
             </ol>
           ) : (
-            <p className="mt-4 rounded-2xl bg-white/[0.07] p-4 text-[13.5px] text-white/75">Nothing urgent. Every active team is on track or still gathering data.</p>
+            <p className="mt-4 rounded-2xl bg-white/[0.07] p-4 text-[13.5px] text-white/75">
+              {queue.length ? `Nothing concrete to do right now; ${queue.length} team${queue.length === 1 ? " has" : "s have"} notes in their reports.` : "Nothing to do right now. Every active team is on track or still gathering data."}
+            </p>
+          )}
+          {work.tasks.length > 6 && (
+            <button type="button" onClick={() => setAllTasks((v) => !v)} className="mt-3 min-h-9 rounded-full px-1 text-[12.5px] font-semibold text-white/65 hover:text-white">
+              {allTasks ? "Show fewer" : `Show all ${work.tasks.length}`}
+            </button>
           )}
         </Card>
 

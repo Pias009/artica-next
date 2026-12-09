@@ -97,7 +97,7 @@ export default function PrivacyPage() {
   return (
     <>
       <PageIntro crumbs={[{ href: "/", label: "Home" }, { label: "Privacy policy" }]} title="Privacy policy." text="What we collect, why, and what you can ask us to do with it." />
-      <LegalText updated="November 10, 2026" sections={SECTIONS} />
+      <LegalText updated="November 10, 2026" sections={SECTIONS} path="/privacy" />
     </>
   );
 }

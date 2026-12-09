@@ -1,10 +1,17 @@
 "use client";
 
-import { Txt } from "../ui/Txt";
+import { Txt, TxtCatalog } from "../ui/Txt";
+import { EditableImage, useSectionData } from "../ui/SectionData";
 import clsx from "clsx";
-import Image from "next/image";
 import { backPlan, fmtDate, nextPlan, SEASONS } from "@/lib/buyer-desk";
 import { useToday } from "@/lib/useToday";
+
+/** The step names, shared by every card; editable in Admin → Pages (the seasons section). */
+const STEP_WORDS: [k: string, label: string, text: string][] = backPlan(new Date(0)).map((m) => [`step-${m.key}`, `Step name: ${m.label}`, m.label]);
+const useSteps = () => {
+  const { text } = useSectionData();
+  return (reorder: boolean | undefined) => backPlan(new Date(0), reorder).map((m) => ({ ...m, label: text(`step-${m.key}`, m.label) }));
+};
 
 /** Under this many days to the bulk order date, the card says so. */
 const SOON_DAYS = 30;
@@ -16,19 +23,32 @@ const SOON_DAYS = 30;
  */
 export function SeasonCards({ className, dates = true }: { className?: string; dates?: boolean }) {
   const today = useToday();
+  const named = useSteps();
+  const { text } = useSectionData();
   if (!dates) return <SeasonSteps className={className} />;
   return (
     <ul className={clsx("grid gap-3.5 md:grid-cols-3", className)}>
+      <li hidden>
+        <TxtCatalog
+          items={[
+            ...STEP_WORDS,
+          ["today", "Order date is today", "Today"],
+          ["days-left", "After the day count", "days from today"],
+            ["closing", "When under 30 days", ", closing soon"],
+          ]}
+        />
+      </li>
       {SEASONS.map((s) => {
         const p = today ? nextPlan(s, today) : null;
         // the labels alone, so the server and the first paint show the steps before the dates arrive
-        const steps = p?.plan ?? backPlan(new Date(0), s.reorder);
+        const labels = named(s.reorder);
+        const steps = (p?.plan ?? labels).map((m, i) => ({ ...m, label: labels[i].label }));
         const soon = !!p && p.daysLeft <= SOON_DAYS;
         return (
           <li key={s.id} data-deco="card" className="flex flex-col overflow-hidden rounded-card bg-tile">
             {/* the season in one picture, with its name set on the photo */}
             <div className="relative aspect-[16/9] overflow-hidden bg-photo">
-              <Image src={s.image} alt="" fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" />
+              <EditableImage k={`${s.id}-photo`} label={`${s.name}: photo`} src={s.image} alt="" fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" />
               <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/55 to-transparent" />
               <Txt as="p" k={`${s.id}.name`} label={`${s.name}: name`} className="absolute bottom-4 left-6 text-[17px] font-semibold text-white">{s.name}</Txt>
             </div>
@@ -40,7 +60,7 @@ export function SeasonCards({ className, dates = true }: { className?: string; d
               </p>
               {/* a non-breaking space holds the line until the dates arrive, so the card doesn't jump */}
               <p className={clsx("mt-2 text-[14px] tabular-nums", soon ? "font-semibold text-brand" : "text-ink-2")}>
-                {p ? (p.daysLeft === 0 ? "Today" : `${p.daysLeft} days from today${soon ? ", closing soon" : ""}`) : <>&nbsp;</>}
+                {p ? (p.daysLeft === 0 ? text("today", "Today") : `${p.daysLeft} ${text("days-left", "days from today")}${soon ? text("closing", ", closing soon") : ""}`) : <>&nbsp;</>}
               </p>
               <ol className="mt-6 grid gap-2 border-t border-line pt-4 text-[14px]">
                 {steps.map((m) => (
@@ -61,15 +81,19 @@ export function SeasonCards({ className, dates = true }: { className?: string; d
 
 /** The seasons as photo cards with their steps numbered in order, no dates: where they sell, what happens, the note. */
 function SeasonSteps({ className }: { className?: string }) {
+  const named = useSteps();
   return (
     <ul className={clsx("grid gap-3.5 md:grid-cols-3", className)}>
+      <li hidden>
+        <TxtCatalog items={STEP_WORDS} />
+      </li>
       {SEASONS.map((s) => {
         // the labels only (samples, bulk order, factory, shelves); reorders skip the samples step
-        const steps = backPlan(new Date(0), s.reorder);
+        const steps = named(s.reorder);
         return (
           <li key={s.id} data-deco="card" className="flex flex-col overflow-hidden rounded-card bg-tile">
             <div className="relative aspect-[16/9] overflow-hidden bg-photo">
-              <Image src={s.image} alt="" fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" />
+              <EditableImage k={`${s.id}-photo`} label={`${s.name}: photo`} src={s.image} alt="" fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" />
               <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/55 to-transparent" />
               <Txt as="p" k={`${s.id}.name`} label={`${s.name}: name`} className="absolute bottom-4 left-6 text-[17px] font-semibold text-white">{s.name}</Txt>
             </div>

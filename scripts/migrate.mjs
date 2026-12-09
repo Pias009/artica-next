@@ -113,8 +113,14 @@ try {
   ]);
   await db.collection("mail_campaigns").createIndexes([{ key: { status: 1, scheduledAt: 1 }, name: "due" }]);
   await db.collection("marketing_ideas").createIndexes([{ key: { stage: 1, updatedAt: -1 }, name: "board" }]);
+  // Vela: ticked-off and snoozed tasks clear themselves when their time is up; daily snapshots kept for a year
+  await db.collection("vela_tasks").createIndexes([
+    { key: { until: 1 }, name: "expire", expireAfterSeconds: 0 },
+    { key: { state: 1, at: -1 }, name: "done_recent" },
+  ]);
+  await db.collection("vela_snapshots").createIndexes([{ key: { at: 1 }, name: "expire", expireAfterSeconds: 366 * 86400 }]);
   // the admin panel's site edits (src/lib/content): one document, nothing to index
-  console.log(`Database "${dbName}" ready: inquiries (validator + ${made.length} indexes), counters, admins, admin_sessions, admin_attempts, admin_audit, subscribers, mail_campaigns, marketing_ideas`);
+  console.log(`Database "${dbName}" ready: inquiries (validator + ${made.length} indexes), counters, admins, admin_sessions, admin_attempts, admin_audit, subscribers, mail_campaigns, marketing_ideas, vela_tasks, vela_snapshots`);
 } finally {
   await client.close();
 }

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import { Icon } from "../Icon";
+import { Txt } from "../ui/Txt";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { byId, PACK } from "@/lib/products";
 import { useInquiry } from "@/lib/store";
@@ -31,7 +32,8 @@ export function InquiryLines({ onNavigate }: { onNavigate?: () => void }) {
   if (!lines.length) {
     return (
       <div className="rounded-ph bg-tile p-[26px] text-center text-[13px] text-muted">
-        No styles yet. Tap <b>+</b> on any boot, or just send the form for the full line sheet.
+        <Txt k="empty-1" label="Empty list: before the +">No styles yet. Tap</Txt> <b>+</b>{" "}
+        <Txt k="empty-2" label="Empty list: after the +">on any boot, or just send the form for the full line sheet.</Txt>
       </div>
     );
   }

@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../Icon";
 import { useReducedMotion } from "../season/live";
-import { Txt } from "../ui/Txt";
+import { Txt, TxtCatalog } from "../ui/Txt";
+import { useSectionData } from "../ui/SectionData";
 import { ABOUT_VIDEOS } from "@/lib/about-photos";
 
 /** The clips, in the order they play (the company's own footage, on Cloudinary). */
@@ -35,7 +36,10 @@ export function FactoryFilm() {
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [length, setLength] = useState<number[]>([]);
-  const clip = CLIPS[n];
+  const { text } = useSectionData();
+  // each clip's caption, as edited in Admin → Pages → Home
+  const clips = CLIPS.map((c) => ({ ...c, title: text(`clip-${c.key}-title`, c.title), text: text(`clip-${c.key}-text`, c.text) }));
+  const clip = clips[n];
   const want = inView && !held && (!still || asked);
 
   useEffect(() => {
@@ -80,6 +84,12 @@ export function FactoryFilm() {
   return (
     <section id="inside" aria-labelledby="h-inside" className="bleed mt-sec scroll-mt-24 bg-ink px-(--shell-pad) py-[clamp(56px,7vw,104px)] text-white">
       <div className="wrap grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.15fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-8">
+        <TxtCatalog
+          items={CLIPS.flatMap((c, i): [string, string, string][] => [
+            [`clip-${c.key}-title`, `Clip ${i + 1}: title`, c.title],
+            [`clip-${c.key}-text`, `Clip ${i + 1}: caption`, c.text],
+          ])}
+        />
         <div className="lg:col-start-1 lg:row-start-1 lg:self-end">
           <h2 id="h-inside" className="type-section text-white">
             <Txt k="title" label="Title">
@@ -118,7 +128,7 @@ export function FactoryFilm() {
                 setLength((l) => Object.assign([...l], { [n]: d }));
                 if (want) void e.currentTarget.play().catch(() => {});
               }}
-              onEnded={() => choose((n + 1) % CLIPS.length)}
+              onEnded={() => choose((n + 1) % clips.length)}
               onClick={toggle}
               className="relative size-full cursor-pointer object-contain"
             />
@@ -127,7 +137,7 @@ export function FactoryFilm() {
             <span className="pointer-events-none absolute top-4 left-4 inline-flex items-center gap-2 rounded-full bg-black/45 px-3 py-1.5 text-[12.5px] font-semibold backdrop-blur-md">
               <span className={clsx("size-1.5 rounded-full", playing ? "bg-[#ff5a4e]" : "bg-white/50")} />
               <span className="tabular-nums text-white/70">
-                {String(n + 1).padStart(2, "0")} / {String(CLIPS.length).padStart(2, "0")}
+                {String(n + 1).padStart(2, "0")} / {String(clips.length).padStart(2, "0")}
               </span>
               {clip.title}
             </span>
@@ -179,7 +189,7 @@ export function FactoryFilm() {
         {/* the clips, each a button; the one playing fills its bar */}
         <div className="lg:col-start-1 lg:row-start-2">
           <ol className="grid gap-2.5" aria-label="Clips">
-            {CLIPS.map((c, i) => {
+            {clips.map((c, i) => {
               const on = i === n;
               const d = length[i];
               return (

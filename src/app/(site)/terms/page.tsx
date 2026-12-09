@@ -72,7 +72,7 @@ export default function TermsPage() {
   return (
     <>
       <PageIntro crumbs={[{ href: "/", label: "Home" }, { label: "Terms of trade" }]} title="Terms of trade." text="How quotes, samples, orders and deliveries work with us." />
-      <LegalText updated="October 22, 2026" sections={SECTIONS} />
+      <LegalText updated="October 22, 2026" sections={SECTIONS} path="/terms" />
     </>
   );
 }

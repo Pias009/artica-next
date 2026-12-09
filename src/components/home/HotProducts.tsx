@@ -137,7 +137,7 @@ export function HotProducts() {
             </button>
           )}
           <Link href="/catalog" className="group inline-flex h-11 items-center gap-2 text-[14px] font-semibold">
-            Shop the full range <Icon name="arrow" className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+            <Txt k="all" label="Link to the catalog">Shop the full range</Txt> <Icon name="arrow" className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
         </div>
       </div>

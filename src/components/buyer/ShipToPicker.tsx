@@ -2,21 +2,53 @@
 
 import { useId, useState } from "react";
 import { Icon } from "../Icon";
-import { EXPORT_DOCS, MARKET_COUNTRIES, marketOf } from "@/lib/buyer-desk";
+import { TxtCatalog } from "../ui/Txt";
+import { useSectionData } from "../ui/SectionData";
+import { EXPORT_DOCS, MARKET_COUNTRIES, MARKETS, marketOf } from "@/lib/buyer-desk";
 import { useUI } from "@/lib/store";
+
+/** The picker's words and each market's port, transit and rules; editable in Admin → Pages → Ships to your country ("picker"). */
+const PICKER_WORDS: [k: string, label: string, text: string][] = [
+  ["ask", "Question", "Where does the order ship?"],
+  ["arrives", "Port label", "Arrives at"],
+  ["transit", "Transit label", "Ocean transit"],
+  ["terms", "Trade terms label", "Trade terms"],
+  ["shipping-to", "Heading before the country", "Shipping to"],
+  ["needs", "Rules label", "What your import usually needs"],
+  ["papers", "Papers label", "Papers with every shipment"],
+  ...EXPORT_DOCS.map((d, i): [string, string, string] => [`doc-${i + 1}`, `Paper ${i + 1}`, d]),
+  ["quote-a", "Button: before the trade term", "Get a"],
+  ["quote-to", "Button: before the country", "quote to"],
+  ["note", "Small print", "General guidance, not legal advice. Your customs broker confirms the rules for your shipment."],
+  ...MARKETS.flatMap((m): [string, string, string][] => [
+    [`${m.id}-port`, `${m.name}: ports`, m.port],
+    [`${m.id}-transit`, `${m.name}: ocean transit`, m.transit],
+    ...m.rules.map((x, i): [string, string, string] => [`${m.id}-rule-${i + 1}`, `${m.name}: rule ${i + 1}`, x]),
+  ]),
+];
+const PICKER_DEFAULT = Object.fromEntries(PICKER_WORDS.map(([k, , t]) => [k, t]));
 
 /** Pick a country: the port, transit time, trade terms and what the import usually needs. */
 export function ShipToPicker() {
   const uid = useId();
   const [country, setCountry] = useState("United States");
   const openDrawer = useUI((s) => s.openDrawer);
-  const m = marketOf(country)!;
+  const market = marketOf(country)!;
+  const { text } = useSectionData();
+  const w = (k: string) => text(k, PICKER_DEFAULT[k]);
+  const m = {
+    ...market,
+    port: w(`${market.id}-port`),
+    transit: w(`${market.id}-transit`),
+    rules: market.rules.map((_, i) => w(`${market.id}-rule-${i + 1}`)),
+  };
 
   return (
     <div data-deco="card" className="grid gap-8 rounded-shell bg-tile p-[clamp(20px,4vw,48px)] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
+      <TxtCatalog items={PICKER_WORDS} />
       <div>
         <label htmlFor={`${uid}-country`} className="text-[15px] font-semibold">
-          Where does the order ship?
+          {w("ask")}
         </label>
         <select id={`${uid}-country`} value={country} onChange={(e) => setCountry(e.target.value)} className="field mt-3 max-w-[320px]">
           {MARKET_COUNTRIES.map((c) => (
@@ -25,8 +57,8 @@ export function ShipToPicker() {
         </select>
         <dl aria-live="polite" className="mt-8 grid gap-2">
           {[
-            ["Arrives at", m.port],
-            ["Ocean transit", m.transit],
+            [w("arrives"), m.port],
+            [w("transit"), m.transit],
           ].map(([k, v]) => (
             <div key={k} className="rounded-ph bg-white px-4 py-3">
               <dt className="text-[13px] text-muted">{k}</dt>
@@ -34,7 +66,7 @@ export function ShipToPicker() {
             </div>
           ))}
         </dl>
-        <p className="mt-6 text-[14px] font-semibold">Trade terms</p>
+        <p className="mt-6 text-[14px] font-semibold">{w("terms")}</p>
         <ul className="mt-2 flex flex-wrap gap-1.5">
           {m.terms.map((t) => (
             <li key={t} className="rounded-full bg-white px-3.5 py-1.5 text-[14px] font-semibold">
@@ -47,9 +79,9 @@ export function ShipToPicker() {
       <div>
         {/* only the heading is announced when the country changes; the details below are there to read */}
         <h3 aria-live="polite" className="font-headline text-[clamp(22px,2.4vw,30px)] leading-tight font-semibold tracking-[-0.02em]">
-          Shipping to {country}
+          {w("shipping-to")} {country}
         </h3>
-        <p className="mt-6 text-[14px] font-semibold">What your import usually needs</p>
+        <p className="mt-6 text-[14px] font-semibold">{w("needs")}</p>
         <ul className="mt-3 grid gap-2.5 text-[15px] text-ink-2">
           {m.rules.map((r) => (
             <li key={r} className="flex gap-2.5">
@@ -58,16 +90,16 @@ export function ShipToPicker() {
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-[14px] font-semibold">Papers with every shipment</p>
-        <p className="mt-2 text-[15px] text-ink-2">{EXPORT_DOCS.join(" · ")}</p>
+        <p className="mt-6 text-[14px] font-semibold">{w("papers")}</p>
+        <p className="mt-2 text-[15px] text-ink-2">{EXPORT_DOCS.map((_, i) => w(`doc-${i + 1}`)).join(" · ")}</p>
         <button
           type="button"
           onClick={() => openDrawer(undefined, undefined, `Shipping to ${country}: please quote ${m.terms[0]}.`, "shipping")}
           className="btn btn-dark mt-8"
         >
-          Get a {m.terms[0]} quote to {country} <Icon name="arrow" />
+          {w("quote-a")} {m.terms[0]} {w("quote-to")} {country} <Icon name="arrow" />
         </button>
-        <p className="mt-3 max-w-[52ch] text-[13px] text-muted">General guidance, not legal advice. Your customs broker confirms the rules for your shipment.</p>
+        <p className="mt-3 max-w-[52ch] text-[13px] text-muted">{w("note")}</p>
       </div>
     </div>
   );

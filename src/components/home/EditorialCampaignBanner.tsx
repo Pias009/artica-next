@@ -229,7 +229,7 @@ export function EditorialCampaignBanner() {
           <div className="flex items-center gap-2 rounded-full bg-black/40 px-3.5 py-1.5 text-[13px] font-semibold text-white backdrop-blur-sm ring-1 ring-white/20">
             <span className="size-2 rounded-full bg-brand animate-pulse" />
             <span className=" text-[13px] font-bold text-white/90">
-              {campaign.seasonTag} · Model UGC Lookbook
+              {campaign.seasonTag} · <Txt k="tag" label="Tag after the season name">Model UGC Lookbook</Txt>
             </span>
           </div>
 

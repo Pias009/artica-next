@@ -11,7 +11,7 @@ import { HOME_SECTIONS } from "../home-sections";
 import { database, dbReady, inquiries, type Status } from "../leads/db";
 import type { Intent } from "../leads/mail";
 import { builtInProducts, type Product } from "../products";
-import { SITE_PAGES } from "../site-pages";
+import { EDITABLE_PAGES } from "../site-pages";
 
 /*
  * Everything the admin dashboard shows, read in one go for the signed-in admin (app/admin/(dashboard)/page.tsx):
@@ -725,7 +725,7 @@ async function readPanel() {
     content,
     products,
     styleStats,
-    pages: SITE_PAGES.filter((p) => !p.path.includes("?")).map((p) => ({
+    pages: EDITABLE_PAGES.filter((p) => !p.path.includes("?")).map((p) => ({
       path: p.path,
       name: p.name,
       summary: p.summary,

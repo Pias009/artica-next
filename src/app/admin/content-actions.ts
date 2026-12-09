@@ -14,7 +14,7 @@ import { isDeskStatus } from "@/lib/leads/desk";
 import { ProductsPayload } from "@/lib/admin/product-schema";
 import { normalTrackerId, TRACKER_IDS, trackerIdOk, type TrackerId } from "@/lib/marketing/model";
 import { SEASON_IDS } from "@/lib/season";
-import { SITE_PAGES } from "@/lib/site-pages";
+import { EDITABLE_PAGES } from "@/lib/site-pages";
 
 /*
  * Saving from the admin panel's views. Each action checks the session, validates every field (unknown styles, pages
@@ -28,7 +28,7 @@ const text = (max: number) => z.string().trim().max(max);
 const season = z.enum(SEASON_IDS);
 /** A photo on the site (public/images), one uploaded in the panel, or one on the site's Cloudinary. */
 const IMAGE_SRC = /^(\/images\/[\w./-]+|\/api\/img\/[a-f0-9]{24}|https:\/\/res\.cloudinary\.com\/doulxmmm\/image\/upload\/[\w./,-]+)$/;
-const PATHS = new Set(SITE_PAGES.map((p) => p.path.split("?")[0]));
+const PATHS = new Set(EDITABLE_PAGES.map((p) => p.path.split("?")[0]));
 const SECTION_IDS = new Set<string>(HOME_SECTIONS.map((s) => s.id));
 
 const PageEdit = z.object({

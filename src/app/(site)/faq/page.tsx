@@ -5,28 +5,51 @@ import { Icon } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
 import { OpenInquiryButton } from "@/components/OpenInquiryButton";
 import { AskInquiryButton } from "@/components/inquiry/AskInquiry";
+import { SectionScope } from "@/components/ui/SectionScope";
+import { SectionText } from "@/components/ui/SectionText";
+import { Txt } from "@/components/ui/Txt";
+import { pageCopy } from "@/lib/content/live";
 import { FAQ } from "@/lib/faq";
 import { MOQ_CASES, MOQ_PAIRS, PACK } from "@/lib/products";
 
-export const generateMetadata = (): Promise<Metadata> => editableMeta({
-  title: "Wholesale footwear FAQ: MOQ, samples, payment",
-  description: `Answers for wholesale footwear buyers: ${MOQ_PAIRS}-pair MOQ, samples, payment terms, Net 30, letters of credit, DDP and FOB shipping, and defects.`,
-  path: "/faq",
-});
+export const generateMetadata = (): Promise<Metadata> =>
+  editableMeta({
+    title: "Wholesale footwear FAQ: MOQ, samples, payment",
+    description: `Answers for wholesale footwear buyers: ${MOQ_PAIRS}-pair MOQ, samples, payment terms, Net 30, letters of credit, DDP and FOB shipping, and defects.`,
+    path: "/faq",
+  });
 
 const CATEGORIES = FAQ;
 
-/** The same questions and answers as the page, for search and AI answer engines. */
-const FAQ_SCHEMA = {
+/*
+ * Every word here is the admin panel's to change (Pages → Buyer FAQ): each category is a section ("faq-1"…) whose
+ * questions and answers are fields ("q-1", "a-1"…), and the help box and quick reference are sections of their own.
+ */
+const PATH = "/faq";
+
+/** The questions and answers as the page shows them (the admin's words where written), for search and AI answer engines. */
+const faqSchema = () => ({
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: CATEGORIES.flatMap((c) => c.faqs).map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-};
+  mainEntity: CATEGORIES.flatMap((c, i) =>
+    c.faqs.map((f, j) => ({
+      "@type": "Question",
+      name: pageCopy(PATH, `faq-${i + 1}.q-${j + 1}`) ?? f.q,
+      acceptedAnswer: { "@type": "Answer", text: pageCopy(PATH, `faq-${i + 1}.a-${j + 1}`) ?? f.a },
+    })),
+  ),
+});
+
+/** The help box's email and phone as built; the links follow whatever the admin writes in their place. */
+const HELP_EMAIL = "wholesale@articafootwear.com";
+const HELP_PHONE = "+1 (800) 412-8820 (EST)";
 
 export default function FaqPage() {
+  const email = pageCopy(PATH, "help.email") ?? HELP_EMAIL;
+  const phone = pageCopy(PATH, "help.phone") ?? HELP_PHONE;
   return (
     <>
-      <JsonLd data={FAQ_SCHEMA} />
+      <JsonLd data={faqSchema()} />
       <PageIntro
         crumbs={[{ href: "/", label: "Home" }, { label: "Buyer FAQ" }]}
         eyebrow="Buyer FAQ"
@@ -38,60 +61,98 @@ export default function FaqPage() {
         {/* the answers: one reading column, a category per section */}
         <div className="grid gap-3.5">
           {CATEGORIES.map((cat, i) => (
-            <section key={cat.name} aria-labelledby={`h-faq-${i}`} className="rounded-shell bg-tile p-[clamp(24px,3.4vw,44px)]">
-              <h2 id={`h-faq-${i}`} className="font-headline text-[clamp(24px,2.4vw,30px)] leading-tight font-semibold tracking-[-0.015em]">
-                {cat.name}
-              </h2>
-              <div className="mt-5 divide-y divide-line border-t border-line">
-                {cat.faqs.map((faq) => (
-                  <div key={faq.q} className="py-5 last:pb-0">
-                    <h3 className="text-[17px] font-semibold tracking-[-0.005em]">{faq.q}</h3>
-                    <p className="mt-2 max-w-[68ch] text-[15px] leading-relaxed text-ink-2">{faq.a}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
+            <SectionScope key={cat.name} id={`faq-${i + 1}`} path={PATH}>
+              <section aria-labelledby={`h-faq-${i}`} className="rounded-shell bg-tile p-[clamp(24px,3.4vw,44px)]">
+                <SectionText
+                  as="h2"
+                  part="title"
+                  id={`h-faq-${i}`}
+                  className="font-headline text-[clamp(24px,2.4vw,30px)] leading-tight font-semibold tracking-[-0.015em]"
+                >
+                  {cat.name}
+                </SectionText>
+                <div className="mt-5 divide-y divide-line border-t border-line">
+                  {cat.faqs.map((faq, j) => (
+                    <div key={faq.q} className="py-5 last:pb-0">
+                      <Txt as="h3" k={`q-${j + 1}`} label={`Question ${j + 1}`} className="text-[17px] font-semibold tracking-[-0.005em]">
+                        {faq.q}
+                      </Txt>
+                      <Txt as="p" k={`a-${j + 1}`} label={`Answer ${j + 1}`} className="mt-2 max-w-[68ch] text-[15px] leading-relaxed text-ink-2">
+                        {faq.a}
+                      </Txt>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </SectionScope>
           ))}
         </div>
 
         {/* help and the key numbers, kept in view while reading */}
         <aside className="grid gap-3.5 lg:sticky lg:top-28">
-          <div data-deco="card" className="rounded-shell bg-studio p-7">
-            <p className="eyebrow">Trade desk</p>
-            <h2 className="mt-3 font-headline text-[24px] leading-tight font-semibold tracking-[-0.01em]">Have an unlisted question?</h2>
-            <p className="mt-2 text-[15px] leading-relaxed text-ink-2">Our wholesale accounts team replies to trade inquiries within 24 hours.</p>
-            <div className="mt-5 grid gap-1 border-t border-line pt-3 text-[14px]">
-              <a href="mailto:wholesale@articafootwear.com" className="inline-flex min-h-10 items-center gap-2.5 font-semibold hover:text-brand">
-                <Icon name="mail" className="size-4 text-muted" />
-                wholesale@articafootwear.com
-              </a>
-              <a href="tel:+18004128820" className="inline-flex min-h-10 items-center gap-2.5 text-ink-2 hover:text-brand">
-                <Icon name="phone" className="size-4 text-muted" />
-                +1 (800) 412-8820 (EST)
-              </a>
+          <SectionScope id="help" path={PATH}>
+            <div data-deco="card" className="rounded-shell bg-studio p-7">
+              <Txt as="p" k="eyebrow" label="Small label" className="eyebrow">
+                Trade desk
+              </Txt>
+              <SectionText as="h2" part="title" className="mt-3 font-headline text-[24px] leading-tight font-semibold tracking-[-0.01em]">
+                Have an unlisted question?
+              </SectionText>
+              <SectionText part="sub" className="mt-2 text-[15px] leading-relaxed text-ink-2">
+                Our wholesale accounts team replies to trade inquiries within 24 hours.
+              </SectionText>
+              <div className="mt-5 grid gap-1 border-t border-line pt-3 text-[14px]">
+                <a href={`mailto:${email.trim()}`} className="inline-flex min-h-10 items-center gap-2.5 font-semibold hover:text-brand">
+                  <Icon name="mail" className="size-4 text-muted" />
+                  <Txt k="email" label="Email address">
+                    {HELP_EMAIL}
+                  </Txt>
+                </a>
+                <a href={`tel:${phone.replace(/\([^)]*[a-z][^)]*\)/gi, "").replace(/[^\d+]/g, "")}`} className="inline-flex min-h-10 items-center gap-2.5 text-ink-2 hover:text-brand">
+                  <Icon name="phone" className="size-4 text-muted" />
+                  <Txt k="phone" label="Phone number">
+                    {HELP_PHONE}
+                  </Txt>
+                </a>
+              </div>
+              <OpenInquiryButton className="btn btn-dark mt-5 w-full">
+                <Txt k="cta" label="Button: contact the team">
+                  Contact the accounts team
+                </Txt>{" "}
+                <Icon name="arrow" />
+              </OpenInquiryButton>
+              <AskInquiryButton className="btn btn-line mt-2 w-full" />
             </div>
-            <OpenInquiryButton className="btn btn-dark mt-5 w-full">
-              Contact the accounts team <Icon name="arrow" />
-            </OpenInquiryButton>
-            <AskInquiryButton className="btn btn-line mt-2 w-full" />
-          </div>
+          </SectionScope>
 
-          <div className="rounded-shell bg-tile p-7">
-            <p className="type-label text-muted">Quick reference</p>
-            <dl className="mt-3 divide-y divide-line text-[14px]">
-              {[
-                ["Standard MOQ", `${MOQ_PAIRS} pairs (${MOQ_CASES} cases)`],
-                ["Case pack", `${PACK} pairs per case`],
-                ["Sample dispatch", "10 business days"],
-                ["Bulk production", "45 business days"],
-              ].map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-4 py-2.5">
-                  <dt className="text-ink-2">{k}</dt>
-                  <dd className="text-right font-semibold">{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+          <SectionScope id="reference" path={PATH}>
+            <div className="rounded-shell bg-tile p-7">
+              <SectionText as="p" part="title" className="type-label text-muted">
+                Quick reference
+              </SectionText>
+              <dl className="mt-3 divide-y divide-line text-[14px]">
+                {[
+                  ["Standard MOQ", `${MOQ_PAIRS} pairs (${MOQ_CASES} cases)`],
+                  ["Case pack", `${PACK} pairs per case`],
+                  ["Sample dispatch", "10 business days"],
+                  ["Bulk production", "45 business days"],
+                ].map(([k, v], i) => (
+                  <div key={k} className="flex justify-between gap-4 py-2.5">
+                    <dt className="text-ink-2">
+                      <Txt k={`ref-${i + 1}-label`} label={`Fact ${i + 1}: label`}>
+                        {k}
+                      </Txt>
+                    </dt>
+                    <dd className="text-right font-semibold">
+                      <Txt k={`ref-${i + 1}-value`} label={`Fact ${i + 1}: value`}>
+                        {v}
+                      </Txt>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </SectionScope>
         </aside>
       </div>
     </>

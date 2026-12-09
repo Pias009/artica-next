@@ -1,9 +1,10 @@
 import clsx from "clsx";
-import Image from "next/image";
+import { EditableImage } from "../ui/SectionData";
 
 /**
  * The picture beside a buyer-desk page's title: a photo filling the frame (`cover`), or a cutout boot standing on a
- * pale plate (`contain`). It is the first large image on the page, so it loads first.
+ * pale plate (`contain`). It is the first large image on the page, so it loads first. Inside the page's intro scope
+ * (<SectionScope id="intro" path=…>) the admin panel can swap it and rewrite its description (Pages → the page → Intro).
  */
 export function IntroImage({ src, alt, fit = "cover", className }: { src: string; alt: string; fit?: "cover" | "contain"; className?: string }) {
   return (
@@ -15,7 +16,9 @@ export function IntroImage({ src, alt, fit = "cover", className }: { src: string
         className,
       )}
     >
-      <Image
+      <EditableImage
+        k="intro-photo"
+        label="Photo beside the title"
         src={src}
         alt={alt}
         fill

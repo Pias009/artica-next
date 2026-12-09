@@ -1,6 +1,7 @@
 "use client";
 
-import { Txt } from "../ui/Txt";
+import { Txt, TxtCatalog } from "../ui/Txt";
+import { useSectionData } from "../ui/SectionData";
 import clsx from "clsx";
 import Image from "next/image";
 import { useRef } from "react";
@@ -24,6 +25,7 @@ export function OrderSheet() {
   const lines = useInquiry((s) => s.lines);
   const openDrawer = useUI((s) => s.openDrawer);
   const example = lines.length === 0;
+  const { text } = useSectionData();
   const rows = example ? EXAMPLE : lines;
   const totalCases = rows.reduce((a, l) => a + l.cases, 0);
   const ref = useRef<HTMLElement>(null);
@@ -69,9 +71,10 @@ export function OrderSheet() {
       />
 
       <div className="glass rounded-shell px-[clamp(12px,4vw,64px)] py-[clamp(28px,5vw,72px)]">
+        <TxtCatalog items={[["example", "Note over the example sheet", "Example sheet. Add styles with + to build your own."]]} />
         <p className="mb-5 flex items-center justify-center gap-2 text-[14px] text-ink-2">
           <span className={clsx("size-2 rounded-full", example ? "bg-muted" : "bg-glacier")} />
-          {example ? "Example sheet. Add styles with + to build your own." : `Built from your inquiry list · ${rows.length} style${rows.length > 1 ? "s" : ""}`}
+          {example ? text("example", "Example sheet. Add styles with + to build your own.") : `Built from your inquiry list · ${rows.length} style${rows.length > 1 ? "s" : ""}`}
         </p>
 
         <article

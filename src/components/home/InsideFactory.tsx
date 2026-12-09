@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Icon } from "../Icon";
 import { OpenInquiryButton } from "../OpenInquiryButton";
 import { Txt } from "../ui/Txt";
+import { EditableImage, PhotoMark, useSectionData } from "../ui/SectionData";
 import { ArrowLink, SectionHead } from "../ui/SectionHead";
 import { aboutPhoto, type AboutPhoto } from "@/lib/about-photos";
 
@@ -20,13 +21,23 @@ import { aboutPhoto, type AboutPhoto } from "@/lib/about-photos";
 
 const one = (slug: string) => aboutPhoto(slug)!;
 
-/** A photo tile with its caption set over the bottom of the picture. */
-function Tile({ photo, caption, sizes, className }: { photo: AboutPhoto; caption: string; sizes: string; className?: string }) {
+/** A photo tile with its caption set over the bottom of the picture; photo, description and caption editable as tile N. */
+function Tile({ n, photo, caption, sizes, className }: { n: number; photo: AboutPhoto; caption: string; sizes: string; className?: string }) {
   return (
     <figure className={clsx("group relative overflow-hidden rounded-card bg-photo", className)}>
-      <Image src={photo.src} alt={photo.alt} fill sizes={sizes} className="object-cover transition-transform duration-700 ease-soft group-hover:scale-[1.04]" />
+      <EditableImage
+        k={`tile-${n}`}
+        label={`Photo ${n}`}
+        src={photo.src}
+        alt={photo.alt}
+        fill
+        sizes={sizes}
+        className="object-cover transition-transform duration-700 ease-soft group-hover:scale-[1.04]"
+      />
       <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/60 to-transparent" />
-      <figcaption className="absolute bottom-3.5 left-4 text-[14px] font-semibold text-white">{caption}</figcaption>
+      <Txt as="figcaption" k={`tile-${n}-caption`} label={`Photo ${n}: caption`} className="absolute bottom-3.5 left-4 text-[14px] font-semibold text-white">
+        {caption}
+      </Txt>
     </figure>
   );
 }
@@ -68,9 +79,9 @@ export function ShowroomVisit() {
         </OpenInquiryButton>
       </div>
       <div className="grid grid-cols-2 gap-3 lg:col-span-8 lg:h-[clamp(380px,36vw,520px)] lg:grid-cols-3 lg:grid-rows-2">
-        <Tile photo={one("showroom-wide")} caption="The showroom" sizes="(min-width: 1024px) 40vw, 100vw" className="col-span-2 aspect-video lg:row-span-2 lg:aspect-auto" />
-        <Tile photo={one("showroom-boots")} caption="Boots on the wall" sizes="(min-width: 1024px) 20vw, 50vw" className="aspect-square lg:aspect-auto" />
-        <Tile photo={one("showroom-meeting")} caption="The meeting room" sizes="(min-width: 1024px) 20vw, 50vw" className="aspect-square lg:aspect-auto" />
+        <Tile n={1} photo={one("showroom-wide")} caption="The showroom" sizes="(min-width: 1024px) 40vw, 100vw" className="col-span-2 aspect-video lg:row-span-2 lg:aspect-auto" />
+        <Tile n={2} photo={one("showroom-boots")} caption="Boots on the wall" sizes="(min-width: 1024px) 20vw, 50vw" className="aspect-square lg:aspect-auto" />
+        <Tile n={3} photo={one("showroom-meeting")} caption="The meeting room" sizes="(min-width: 1024px) 20vw, 50vw" className="aspect-square lg:aspect-auto" />
       </div>
     </section>
   );
@@ -98,6 +109,11 @@ const STRIP = [
  */
 export function FloorStrip() {
   const [paused, setPaused] = useState(false);
+  const d = useSectionData();
+  // each photo (and step caption) as edited in Admin → Pages → Home; the strip runs twice, so the marks sit outside it
+  const strip = STRIP.flatMap((p, i) =>
+    p ? [{ ...p, k: `strip-${i + 1}`, src: d.img(`strip-${i + 1}`, p.src), alt: d.text(`alt-strip-${i + 1}`, p.alt), caption: d.text(`strip-${i + 1}-caption`, p.caption) }] : [],
+  );
   return (
     <section id="floor" aria-labelledby="h-floor" className="mt-sec scroll-mt-24">
       <SectionHead
@@ -120,6 +136,14 @@ export function FloorStrip() {
           </button>
         }
       />
+      {STRIP.map((p, i) =>
+        p ? (
+          <span key={p.slug} hidden>
+            <PhotoMark k={`strip-${i + 1}`} label={`Strip photo ${i + 1}`} src={p.src} alt={p.alt} />
+            {p.group === "steps" && <Txt k={`strip-${i + 1}-caption`} label={`Strip photo ${i + 1}: caption`}>{p.caption}</Txt>}
+          </span>
+        ) : null,
+      )}
       <div className="flex gap-3">
         <div
           className="inside-strip relative min-w-0 flex-1 overflow-hidden rounded-card [mask-image:linear-gradient(90deg,transparent,#000_4%,#000_96%,transparent)]"
@@ -128,16 +152,14 @@ export function FloorStrip() {
           <div className="inside-track flex w-max">
             {[0, 1].map((copy) => (
               <ul key={copy} aria-hidden={copy === 1 || undefined} className="flex shrink-0 gap-3 pr-3">
-                {STRIP.map((p) =>
-                  p ? (
-                    <li key={`${copy}-${p.slug}`} className="relative h-[170px] shrink-0 overflow-hidden rounded-ph bg-photo sm:h-[230px]" style={{ aspectRatio: `${p.w} / ${p.h}` }}>
-                      <Image src={p.src} alt={copy === 1 ? "" : p.alt} fill sizes="320px" className="object-cover" />
-                      {p.group === "steps" && (
-                        <span className="absolute bottom-2.5 left-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[12px] font-semibold text-ink">{p.caption}</span>
-                      )}
-                    </li>
-                  ) : null,
-                )}
+                {strip.map((p) => (
+                  <li key={`${copy}-${p.k}`} className="relative h-[170px] shrink-0 overflow-hidden rounded-ph bg-photo sm:h-[230px]" style={{ aspectRatio: `${p.w} / ${p.h}` }}>
+                    <Image src={p.src} alt={copy === 1 ? "" : p.alt} fill sizes="320px" className="object-cover" />
+                    {p.group === "steps" && (
+                      <span className="absolute bottom-2.5 left-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[12px] font-semibold text-ink">{p.caption}</span>
+                    )}
+                  </li>
+                ))}
               </ul>
             ))}
           </div>

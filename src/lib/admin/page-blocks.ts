@@ -1,7 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { BLOCKS_HEADER, blocksToken } from "../content/blocks-token";
-import { SITE_PAGES } from "../site-pages";
+import { EDITABLE_PAGES } from "../site-pages";
 
 /*
  * The words on each page that the admin panel can rewrite, read from the pages themselves: every page intro and
@@ -102,4 +102,4 @@ export function siteOrigin(host: string | null) {
 export const pageBlocks = read;
 
 /** Every site page but the home page (whose sections are listed from code), for the Pages view. */
-export const editablePaths = () => SITE_PAGES.filter((p) => !p.path.includes("?") && p.path !== "/").map((p) => p.path);
+export const editablePaths = () => EDITABLE_PAGES.filter((p) => !p.path.includes("?") && p.path !== "/").map((p) => p.path);

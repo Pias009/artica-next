@@ -1,6 +1,7 @@
 "use client";
 
-import { Txt } from "../ui/Txt";
+import { Txt, TxtCatalog } from "../ui/Txt";
+import { useSectionData } from "../ui/SectionData";
 import { ProductsShown } from "../ui/SectionData";
 import { SectionText } from "../ui/SectionText";
 import Image from "next/image";
@@ -89,7 +90,10 @@ export function UpClose() {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0, relX: 0.5, relY: 0.5, w: 600, h: 460, inside: false });
 
   const currentShot = viewAngle === "outer" ? P.outer : P.zip ?? P.outer;
-  const current = activeStep === null ? null : STEPS[activeStep];
+  const { text } = useSectionData();
+  // a detail's words as edited in Admin → Pages → Home (the cards mark title, badge and text; spec and benefit are listed below)
+  const word = (i: number, f: "name" | "spec" | "benefit", fallback: string) => text(`detail${i + 1}.${f}`, fallback);
+  const current = activeStep === null ? null : { title: word(activeStep, "name", STEPS[activeStep].title), spec: word(activeStep, "spec", STEPS[activeStep].spec) };
 
   // Manual smooth zoom application
   const applyZoomToTarget = useCallback((xPercent: number, yPercent: number, scale: number, duration = 0.75) => {
@@ -208,8 +212,26 @@ export function UpClose() {
             {/* Progress Bar */}
             <div className="mb-4 flex items-center justify-between text-[13px] font-boldr text-muted">
               <Txt k="details" label="Above the detail cards">The details</Txt>
+              <TxtCatalog
+                items={[
+                  ...STEPS.flatMap((d, i): [string, string, string][] => [
+                    [`detail${i + 1}.spec`, `Detail ${i + 1}: spec line`, d.spec],
+                    [`detail${i + 1}.benefit`, `Detail ${i + 1}: benefit`, d.benefit],
+                  ]),
+                  ["full-view", "Viewer: label with no point picked", "Full view"],
+                  ["tap", "Viewer: hint with no point picked", "Tap a point to zoom in"],
+                  ["angle-1", "Viewer: first angle button", "Lateral View"],
+                  ["angle-2", "Viewer: second angle button", "Medial Zip"],
+                  ["loupe", "Viewer: loupe button", "Loupe"],
+                  ["loupe-close", "Viewer: loupe button when on", "Close loupe"],
+                  ["overview", "Viewer: zoom-out button", "1× Overview"],
+                  ["rating", "Viewer: rating tag", "Rated −25°C"],
+                  ["hint-mouse", "Loupe hint (mouse)", "Move the cursor over the boot to inspect it"],
+                  ["hint-touch", "Loupe hint (touch)", "Drag a finger over the boot to inspect it"],
+                ]}
+              />
               <span className="text-brand tabular-nums">
-                {activeStep === null ? "Full view" : `${activeStep + 1} / ${STEPS.length}`}
+                {activeStep === null ? text("full-view", "Full view") : `${activeStep + 1} / ${STEPS.length}`}
               </span>
             </div>
             <div className="mb-5 h-1 w-full overflow-hidden rounded-full bg-ink/8">
@@ -277,9 +299,9 @@ export function UpClose() {
                       <div className="flex flex-wrap items-center gap-2 border-t border-brand/15 pt-2">
                         <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-brand">
                           <Icon name={s.icon} className="size-3.5" />
-                          {s.spec}
+                          {word(i, "spec", s.spec)}
                         </span>
-                        <span className="text-[13px] text-muted">· {s.benefit}</span>
+                        <span className="text-[13px] text-muted">· {word(i, "benefit", s.benefit)}</span>
                       </div>
                     </div>
 
@@ -350,7 +372,7 @@ export function UpClose() {
                         : "text-ink-2 hover:text-ink"
                     }`}
                   >
-                    Lateral View
+                    {text("angle-1", "Lateral View")}
                   </button>
                   <button
                     type="button"
@@ -366,7 +388,7 @@ export function UpClose() {
                         : "text-ink-2 hover:text-ink"
                     }`}
                   >
-                    Medial Zip
+                    {text("angle-2", "Medial Zip")}
                   </button>
                 </div>
 
@@ -386,7 +408,7 @@ export function UpClose() {
                     }`}
                   >
                     <Icon name="zoom" className="size-3.5" />
-                    <span>{loupeActive ? "Close loupe" : "Loupe"}</span>
+                    <span>{loupeActive ? text("loupe-close", "Close loupe") : text("loupe", "Loupe")}</span>
                   </button>
 
                   <button
@@ -395,7 +417,7 @@ export function UpClose() {
                     className="inline-flex items-center gap-1 rounded-full border border-ink/10 bg-white/85 px-2.5 py-1.5 text-[13px] font-semibold text-ink-2 shadow-soft backdrop-blur-sm transition-all hover:bg-white hover:text-ink hover:shadow-xs"
                     title="Reset to full view"
                   >
-                    <span>1× Overview</span>
+                    <span>{text("overview", "1× Overview")}</span>
                   </button>
                 </div>
               </div>
@@ -513,16 +535,16 @@ export function UpClose() {
                     <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
                   </span>
                   <span className="text-[13px] font-bold text-ink">
-                    {current ? current.title : "Full view"}
+                    {current ? current.title : text("full-view", "Full view")}
                   </span>
                   <span className="text-black/15">·</span>
                   <span className="text-[13px] font-medium text-ink-2 max-sm:hidden">
-                    {current ? current.spec : "Tap a point to zoom in"}
+                    {current ? current.spec : text("tap", "Tap a point to zoom in")}
                   </span>
                 </div>
 
                 <div className="pointer-events-auto rounded-full border border-ink/8 bg-white/80 px-3 py-1 text-[13px] font-bold text-ink-2 shadow-xs backdrop-blur-sm">
-                  Rated −25°C
+                  {text("rating", "Rated −25°C")}
                 </div>
               </div>
             </div>
@@ -548,8 +570,8 @@ export function UpClose() {
               </div>
 
               <span className="text-[13px] font-medium text-muted">
-                <span className="pointer-coarse:hidden">Move the cursor over the boot to inspect it</span>
-                <span className="pointer-fine:hidden">Drag a finger over the boot to inspect it</span>
+                <span className="pointer-coarse:hidden">{text("hint-mouse", "Move the cursor over the boot to inspect it")}</span>
+                <span className="pointer-fine:hidden">{text("hint-touch", "Drag a finger over the boot to inspect it")}</span>
               </span>
             </div>
           </div>

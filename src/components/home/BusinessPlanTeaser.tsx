@@ -1,6 +1,7 @@
 "use client";
 
-import { Txt } from "../ui/Txt";
+import { Txt, TxtCatalog } from "../ui/Txt";
+import { useSectionData } from "../ui/SectionData";
 import { deskOn } from "@/lib/content/live";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
@@ -25,6 +26,7 @@ export function BusinessPlanTeaser() {
   const today = useToday();
   const code = useSyncExternalStore(noop, cookieCountry, () => "");
   const show = useKai((s) => s.show);
+  const { text } = useSectionData();
   const t = today ? timingFor(code || "US", today, true) : null;
   const where = t?.country ? inSentence(t.country.name) : "your market";
   // the season most buyers are thinking of (the next one, usually already too late), then the ones still catchable
@@ -50,20 +52,27 @@ export function BusinessPlanTeaser() {
 
       <div className="grid gap-3.5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div data-deco="card" className="rounded-shell bg-tile p-[clamp(20px,3.4vw,40px)]">
-          <p className="text-[14px] font-semibold text-ink-2">{t ? `Your dates for ${where}` : "Your dates"}</p>
+          <TxtCatalog
+            items={[
+              ["dates", "Dates card: label", "Your dates"],
+              ["plain-title", "Dates card: headline before the visitor's country is known", "Order by the date, not the season."],
+              ["plain-text", "Dates card: line before the visitor's country is known", "Production, sea transit and customs add up to 2.5–3 months from order to shelf for most markets."],
+            ]}
+          />
+          <p className="text-[14px] font-semibold text-ink-2">{t ? `${text("dates", "Your dates")} for ${where}` : text("dates", "Your dates")}</p>
           <p className="mt-2 font-headline text-[clamp(26px,3vw,38px)] leading-[1.1] font-semibold tracking-[-0.02em]">
             {t?.now ? (
               <>
                 Order for {seasonName(t.now.season).toLowerCase()} by <span className="text-brand">{fmt.date(t.now.orderBy)}</span>.
               </>
             ) : (
-              "Order by the date, not the season."
+              text("plain-title", "Order by the date, not the season.")
             )}
           </p>
           <p className="mt-3 max-w-[52ch] text-[15px] text-ink-2">
             {t
               ? `A first order with samples takes about ${t.leadDays} days from confirming to your shelf: ${t.lead.bulk} days production, ${t.lead.transit} at sea${t.transitEstimate ? " (estimate)" : ""}, then customs.`
-              : "Production, sea transit and customs add up to 2.5–3 months from order to shelf for most markets."}
+              : text("plain-text", "Production, sea transit and customs add up to 2.5–3 months from order to shelf for most markets.")}
           </p>
 
           <ul className="mt-6 grid gap-1.5" aria-label="The next seasons">

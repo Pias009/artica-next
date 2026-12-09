@@ -6,6 +6,7 @@ import { country } from "../countries";
 import { MOQ_PAIRS, type Product } from "../products";
 import { SEASON_IDS } from "../season";
 import { healthSummary, THRESHOLDS, type HealthSummary, type Vital } from "./health";
+import { remember, type Changes } from "./snapshots";
 import { TEAMS, type TeamId } from "./teams";
 
 /*
@@ -35,6 +36,8 @@ export type VelaInsights = {
     jsErrors7: number;
   };
   teams: Record<TeamId, TeamInsight>;
+  /** What moved since yesterday and since last week (snapshots.ts); empty until there's an earlier day. */
+  changes: Changes;
   notConnected: string[];
 };
 
@@ -512,18 +515,22 @@ async function compute(): Promise<VelaInsights> {
   if (!d.ready) notConnected.push("Database (MONGODB_URI): no inquiries, visits or speed readings");
   if (d.ready && !h?.samples) notConnected.push("Real-visitor speed: no readings yet (they arrive as visitors browse)");
   if (!d.ai.ready) notConnected.push("AI model key: Vela answers from the teams' findings only");
+  const overview = {
+    inquiries30: x.inq?.last30[0]?.n ?? 0,
+    visits7: d.visitors?.sessions ?? 0,
+    waiting: d.inquiryStats?.byStatus.new ?? 0,
+    overdue: d.inquiryStats?.overdue ?? 0,
+    medianReplyHours: d.inquiryStats?.medianReplyHours ?? null,
+    winRate90: won + lost ? pct(won, won + lost) : null,
+    jsErrors7: h?.errors ?? 0,
+  };
+  const { inquiries30, visits7, waiting, overdue, medianReplyHours, jsErrors7 } = overview;
+  const changes = d.ready ? await remember({ inquiries30, visits7, waiting, overdue, medianReplyHours, jsErrors7 }) : { sinceYesterday: [], sinceLastWeek: [] };
   return {
     generatedAt: new Date().toISOString(),
-    overview: {
-      inquiries30: x.inq?.last30[0]?.n ?? 0,
-      visits7: d.visitors?.sessions ?? 0,
-      waiting: d.inquiryStats?.byStatus.new ?? 0,
-      overdue: d.inquiryStats?.overdue ?? 0,
-      medianReplyHours: d.inquiryStats?.medianReplyHours ?? null,
-      winRate90: won + lost ? pct(won, won + lost) : null,
-      jsErrors7: h?.errors ?? 0,
-    },
+    overview,
     teams,
+    changes,
     notConnected,
   };
 }
@@ -534,6 +541,10 @@ export function insightsForPrompt(i: VelaInsights, paused: TeamId[] = []) {
     generatedAt: i.generatedAt,
     overview: i.overview,
     teams: Object.fromEntries(TEAMS.filter((t) => !paused.includes(t.id)).map((t) => [t.name, i.teams[t.id]])),
+    changes: {
+      sinceYesterday: i.changes.sinceYesterday.map((c) => `${c.label}: ${c.then} → ${c.now}`),
+      sinceLastWeek: i.changes.sinceLastWeek.map((c) => `${c.label}: ${c.then} → ${c.now}`),
+    },
     notConnected: i.notConnected,
   };
 }

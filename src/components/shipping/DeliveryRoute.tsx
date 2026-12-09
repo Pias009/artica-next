@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useRef, useState, type ComponentType } from "react";
 import { FreightCanvas } from "./FreightCanvas";
 import { AIR_U, AirScene, ROAD_U, RoadScene, SEA_U, SeaScene, travel } from "./FreightScenes";
+import { SectionText } from "../ui/SectionText";
+import { useSectionData } from "../ui/SectionData";
+import { Txt, TxtCatalog } from "../ui/Txt";
 import { gsap, useGSAP } from "@/lib/gsap";
 
 type Mode = "sea" | "air" | "road";
@@ -65,12 +68,28 @@ const LOOP = 7; // seconds per run of the route
  * The Shipping page opening: pick sea, air or road and watch the order travel, drawn in the packing scenes'
  * isometric style. The scene loops while on screen (the swell or the road slides past, the plane takes off) and the
  * route underneath fills stop by stop in time with it. Reduced motion shows the scene still and the route complete.
+ * Inside the page's intro scope every word is the admin panel's to change, for all three modes: the one on show is
+ * marked where it stands, and the other two are listed unseen (TxtCatalog) so the panel finds them too.
  */
 export function DeliveryRoute() {
   const ref = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<Mode>("sea");
   const m = MODES[mode];
   const Scene = m.scene;
+  const { text } = useSectionData();
+  const catalog: [string, string, string][] = ORDER.flatMap((id) => {
+    const x = MODES[id];
+    return [
+      [`${id}-label`, `${x.label}: name`, x.label],
+      [`${id}-time`, `${x.label}: time`, x.time],
+      [`${id}-best`, `${x.label}: what it's best for`, x.best],
+      ...x.stops.flatMap(([time, title, place], j): [string, string, string][] => [
+        [`${id}-stop-${j + 1}-time`, `${x.label} stop ${j + 1}: when`, time],
+        [`${id}-stop-${j + 1}-title`, `${x.label} stop ${j + 1}: name`, title],
+        [`${id}-stop-${j + 1}-place`, `${x.label} stop ${j + 1}: where`, place],
+      ]),
+    ];
+  });
 
   useGSAP(
     () => {
@@ -114,15 +133,15 @@ export function DeliveryRoute() {
             Home
           </Link>
           <span aria-hidden="true">/</span>
-          <span aria-current="page" className="font-medium text-ink">
+          <Txt k="crumb" label="Breadcrumb: this page" className="font-medium text-ink">
             Shipping terms
-          </span>
+          </Txt>
         </nav>
 
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
-          <h1 className="font-headline text-[clamp(28px,3vw,40px)] leading-[1.08] font-semibold tracking-[-0.018em]">
-            From our line <em className="font-medium text-brand">to your door.</em>
-          </h1>
+          <SectionText as="h1" part="title" className="font-headline text-[clamp(28px,3vw,40px)] leading-[1.08] font-semibold tracking-[-0.018em] [&_em]:font-medium [&_em]:text-brand">
+            From our line <em>to your door.</em>
+          </SectionText>
           <div role="group" aria-label="Freight mode" className="inline-flex rounded-full bg-white/80 p-1 shadow-[0_1px_2px_rgb(18_20_22/.08)] ring-1 ring-ink/8">
             {ORDER.map((id) => (
               <button
@@ -135,8 +154,8 @@ export function DeliveryRoute() {
                   id === mode ? "bg-ink text-white" : "text-ink-2 hover:text-ink",
                 )}
               >
-                {MODES[id].label}
-                <span className="sr-only"> freight, {MODES[id].time}</span>
+                {text(`${id}-label`, MODES[id].label)}
+                <span className="sr-only"> freight, {text(`${id}-time`, MODES[id].time)}</span>
               </button>
             ))}
           </div>
@@ -149,7 +168,7 @@ export function DeliveryRoute() {
           </div>
           <FreightCanvas mode={mode} />
           <p className="absolute top-4 left-4 rounded-full bg-white/85 px-3.5 py-1.5 text-[13px] font-semibold shadow-[0_1px_2px_rgb(18_20_22/.08)] sm:top-6 sm:left-6">
-            {m.label} freight · <span className="text-brand">{m.time}</span>
+            {text(`${mode}-label`, m.label)} freight · <span className="text-brand">{text(`${mode}-time`, m.time)}</span>
           </p>
         </div>
 
@@ -160,13 +179,13 @@ export function DeliveryRoute() {
             <span data-fill className="absolute inset-0 hidden origin-left rounded-full bg-brand md:block" />
           </div>
           <ol key={mode} className="relative grid gap-6 md:grid-cols-5 md:gap-4">
-            {m.stops.map(([time, title, place]) => (
+            {m.stops.map(([time, title, place], j) => (
               <li key={title} data-stop className="flex gap-4 md:flex-col md:items-center md:gap-0 md:text-center">
                 <span className="mt-0.5 size-3.5 flex-none rounded-full bg-brand ring-4 ring-white md:mt-0" />
                 <span className="min-w-0 md:mt-4">
-                  <span className="block text-[13px] font-semibold text-brand tabular-nums">{time}</span>
-                  <span className="mt-0.5 block text-[16px] font-semibold">{title}</span>
-                  <span className="block text-[14px] text-ink-2">{place}</span>
+                  <span className="block text-[13px] font-semibold text-brand tabular-nums">{text(`${mode}-stop-${j + 1}-time`, time)}</span>
+                  <span className="mt-0.5 block text-[16px] font-semibold">{text(`${mode}-stop-${j + 1}-title`, title)}</span>
+                  <span className="block text-[14px] text-ink-2">{text(`${mode}-stop-${j + 1}-place`, place)}</span>
                 </span>
               </li>
             ))}
@@ -174,8 +193,12 @@ export function DeliveryRoute() {
         </div>
 
         <p aria-live="polite" className="mt-8 max-w-[64ch] text-[16px] text-ink-2 md:mt-10">
-          <b className="font-semibold text-ink">{m.label} freight.</b> {m.best} Times are indicative; your quote confirms them.
+          <b className="font-semibold text-ink">{text(`${mode}-label`, m.label)} freight.</b> {text(`${mode}-best`, m.best)}{" "}
+          <Txt k="note" label="Note after each mode">
+            Times are indicative; your quote confirms them.
+          </Txt>
         </p>
+        <TxtCatalog items={catalog} />
       </div>
     </div>
   );

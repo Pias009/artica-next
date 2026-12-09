@@ -3,6 +3,7 @@ import { Vela } from "@/components/admin/views/Vela";
 import { requireAdmin } from "@/lib/admin/auth";
 import { getVelaInsights } from "@/lib/vela/insights";
 import { getPausedTeams } from "@/lib/vela/team-state";
+import { workQueue } from "@/lib/vela/work";
 
 export const metadata: Metadata = { title: "Vela HQ" };
 
@@ -10,5 +11,6 @@ export const metadata: Metadata = { title: "Vela HQ" };
 export default async function VelaPage() {
   const who = await requireAdmin();
   const [insights, paused] = await Promise.all([getVelaInsights(), getPausedTeams()]);
-  return <Vela initial={{ insights, paused }} admin={who.admin.name.split(/\s+/)[0] || "there"} />;
+  const queue = await workQueue(insights, paused).catch(() => ({ tasks: [], hidden: 0, doneToday: 0 }));
+  return <Vela initial={{ insights, paused, queue }} admin={who.admin.name.split(/\s+/)[0] || "there"} />;
 }

@@ -3,6 +3,8 @@
 import clsx from "clsx";
 import { useId, useState } from "react";
 import { Icon } from "../Icon";
+import { Txt, TxtCatalog } from "../ui/Txt";
+import { useSectionData } from "../ui/SectionData";
 import { useUI } from "@/lib/store";
 
 const KINDS = [
@@ -10,7 +12,10 @@ const KINDS = [
   { id: "visit", label: "Visit in Guangzhou", sub: "See the range and the line in person" },
 ] as const;
 
-/** Book a factory tour on a call, or a visit; it hands a ready-written note to the inquiry form. */
+/**
+ * Book a factory tour on a call, or a visit; it hands a ready-written note to the inquiry form. Inside a page section
+ * (SectionScope) its words are the admin panel's to change; the button's other wording is listed unseen for the panel.
+ */
 export function VisitRequest() {
   const uid = useId();
   const [kind, setKind] = useState<(typeof KINDS)[number]["id"]>("call");
@@ -19,6 +24,7 @@ export function VisitRequest() {
   const [peopleText, setPeopleText] = useState("1");
   const people = Math.min(20, Math.max(1, Math.round(Number(peopleText)) || 1));
   const openDrawer = useUI((s) => s.openDrawer);
+  const { text } = useSectionData();
 
   const send = () => {
     const what = kind === "call" ? "Video call factory tour" : "Visit to Guangzhou";
@@ -28,7 +34,11 @@ export function VisitRequest() {
   return (
     <div data-deco="card" className="rounded-shell bg-tile p-[clamp(20px,4vw,40px)]">
       <fieldset>
-        <legend className="text-[15px] font-semibold">How would you like to meet?</legend>
+        <legend className="text-[15px] font-semibold">
+          <Txt k="ask" label="Question above the choices">
+            How would you like to meet?
+          </Txt>
+        </legend>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {KINDS.map((k) => (
             <label
@@ -40,8 +50,12 @@ export function VisitRequest() {
             >
               <input type="radio" name={`${uid}-kind`} value={k.id} checked={kind === k.id} onChange={() => setKind(k.id)} className="mt-1 accent-ink" />
               <span>
-                <b className="block text-[15px] font-semibold">{k.label}</b>
-                <span className="block text-[13.5px] text-ink-2">{k.sub}</span>
+                <Txt as="b" k={`${k.id}-label`} label={`${k.label}: name`} className="block text-[15px] font-semibold">
+                  {k.label}
+                </Txt>
+                <Txt k={`${k.id}-sub`} label={`${k.label}: what it is`} className="block text-[13.5px] text-ink-2">
+                  {k.sub}
+                </Txt>
               </span>
             </label>
           ))}
@@ -50,13 +64,20 @@ export function VisitRequest() {
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor={`${uid}-date`} className="text-[14px] font-semibold">
-            Preferred date <span className="font-normal text-muted">· optional</span>
+            <Txt k="date-label" label="Field: date">
+              Preferred date
+            </Txt>{" "}
+            <Txt k="optional" label="Word after an optional field" className="font-normal text-muted">
+              · optional
+            </Txt>
           </label>
           <input id={`${uid}-date`} type="date" value={date} onChange={(e) => setDate(e.target.value)} className="field mt-2" />
         </div>
         <div>
           <label htmlFor={`${uid}-people`} className="text-[14px] font-semibold">
-            People joining
+            <Txt k="people-label" label="Field: people">
+              People joining
+            </Txt>
           </label>
           <input
             id={`${uid}-people`}
@@ -72,8 +93,14 @@ export function VisitRequest() {
         </div>
       </div>
       <button type="button" onClick={send} className="btn btn-dark mt-6">
-        Request a {kind === "call" ? "call" : "visit"} <Icon name="arrow" />
+        {kind === "call" ? text("cta-call", "Request a call") : text("cta-visit", "Request a visit")} <Icon name="arrow" />
       </button>
+      <TxtCatalog
+        items={[
+          ["cta-call", "Button when a video call is picked", "Request a call"],
+          ["cta-visit", "Button when a visit is picked", "Request a visit"],
+        ]}
+      />
     </div>
   );
 }
