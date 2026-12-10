@@ -73,7 +73,7 @@ export const HEADER = part({
     logo: t("Logo description", "Guangzhou Chime Long Trading Co., Ltd 昌喆隆"),
     ...item("men", "Men's link", "Men's", "/catalog?line=men"),
     ...item("women", "Women's link", "Women's", "/catalog?line=women"),
-    ...item("kids", "Kids' link", "Kid's", "/catalog?line=kids"),
+    ...item("kids", "Kids' link", "Kids", "/catalog?line=kids"),
     ...item("all", "All products link", "All products", "/catalog"),
     ...item("extra", "Extra link", "", "/about", false),
     company: t("Company menu button", "Company"),
