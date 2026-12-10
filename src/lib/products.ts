@@ -9,6 +9,7 @@ import { onLive } from "./content/live";
 import type { AddedProduct, ProductEdit } from "./content/model";
 import { categoryFor } from "./product-categories";
 import type { SeasonId } from "./season";
+import { SMALL, words } from "./site-words";
 
 export type ProductLine = "men" | "women" | "kids";
 export type Filter = ProductLine | "waterproof" | "insulated" | "all";
@@ -345,7 +346,12 @@ export function applyProductEdits(edits: Record<string, ProductEdit>, added: Add
   shown.sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || rank(a) - rank(b) || allProducts.indexOf(a) - allProducts.indexOf(b));
   products.splice(0, products.length, ...shown);
 }
-onLive((c) => applyProductEdits(c.products, c.added, c.merch?.order));
+onLive((c) => {
+  applyProductEdits(c.products, c.added, c.merch?.order);
+  // the lines' names (Pages → On every page → Small words)
+  const { men, women, kids } = words(SMALL);
+  Object.assign(LINE_LABEL, { men, women, kids });
+});
 
 /** One shoe per category, keeping the first of each in list order (so a filter's best match fronts its category). */
 export function collapse(list: Product[]) {

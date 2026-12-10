@@ -9,6 +9,7 @@ import { DataCatalog, useSectionData } from "../ui/SectionData";
 import { SectionText } from "../ui/SectionText";
 import { Txt, TxtCatalog } from "../ui/Txt";
 import { ABOUT_VIDEOS } from "@/lib/about-photos";
+import { SMALL, words } from "@/lib/site-words";
 
 /*
  * The About page's two clips, each in a section of its own:
@@ -149,7 +150,7 @@ function PlayButton({ film, title, dark }: { film: Film; title: string; dark?: b
       <span className={clsx("grid size-8 place-items-center rounded-full", dark ? "bg-white text-ink" : "bg-ink text-white")}>
         <Icon name={film.playing ? "pause" : "play"} className="size-3.5" />
       </span>
-      {film.playing ? "Pause" : "Play"}
+      {film.playing ? words(SMALL).pause : words(SMALL).play}
       {clock(film.dur) && <span className={clsx("tabular-nums", dark ? "text-white/55" : "text-muted")}>{clock(film.dur)}</span>}
     </button>
   );

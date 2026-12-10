@@ -9,7 +9,10 @@ import { useDockHold } from "../Dock";
 import { Icon } from "../Icon";
 import { EmailForm } from "./SendInquiry";
 import { byId, MOQ_CASES, PACK, products } from "@/lib/products";
+import { ASK, fill, words, nCases, nPairs } from "@/lib/site-words";
+import { accent } from "../ui/copy-text";
 import { useInquiry, useUI } from "@/lib/store";
+import { SectionScope } from "../ui/SectionScope";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
@@ -37,7 +40,7 @@ export function AskInquiryButton({ product, onClick, children, ...rest }: Compon
     >
       {children ?? (
         <>
-          <Icon name="mail" className="size-4" /> Ask inquiry
+          <Icon name="mail" className="size-4" /> {words(ASK).button}
         </>
       )}
     </button>
@@ -97,7 +100,7 @@ export function AskBox() {
             <Icon name="close" className="size-4" />
           </button>
           <h2 id="ask-title" className="pr-10 font-headline text-[21px] leading-[1.15] font-semibold tracking-[-0.01em]">
-            Add your email here. <em>We&rsquo;ll send you the details of your inquiry.</em>
+            {accent(words(ASK).title)}
           </h2>
           <AskData product={ask.product} />
         </div>
@@ -120,13 +123,19 @@ function useAskLines(product: string | null) {
 function AskForm({ product }: { product: string | null }) {
   const lines = useAskLines(product);
   const [round, setRound] = useState(0);
-  return <EmailForm key={round} compact lines={lines} onAgain={() => setRound((r) => r + 1)} />;
+  // the email page's words (quiet: they are listed there)
+  return (
+    <SectionScope id="email" path="/send-inquiry" quiet>
+      <EmailForm key={round} compact lines={lines} onAgain={() => setRound((r) => r + 1)} />
+    </SectionScope>
+  );
 }
 
 /** A short box with the data: the style asked about, else the list in brief, else the line sheet. */
 function AskData({ product }: { product: string | null }) {
   const lines = useAskLines(product);
   const p = product ? byId[product] : undefined;
+  const w = words(ASK);
   const pairs = lines.reduce((a, l) => a + l.cases * PACK, 0);
 
   if (p) {
@@ -144,13 +153,13 @@ function AskData({ product }: { product: string | null }) {
               {p.color.name} · {p.sizes}
             </span>
             <span className="block text-[12.5px] text-ink-2 tabular-nums">
-              {cases} cases · <b className="text-ink">{fmt(cases * PACK)} pairs</b>
+              {nCases(cases)} · <b className="text-ink">{nPairs(cases * PACK)}</b>
             </span>
           </span>
         </div>
         {others > 0 && (
           <p className="mt-2 border-t border-line px-1 pt-2 text-[12.5px] text-muted">
-            + {others} more style{others > 1 ? "s" : ""} from your list · {fmt(pairs)} pairs in all
+            {fill(w.others, { n: others, pairs: fmt(pairs) })}
           </p>
         )}
       </div>
@@ -161,9 +170,9 @@ function AskData({ product }: { product: string | null }) {
   return (
     <div className="mt-4 rounded-card bg-tile p-3">
       <div className="flex items-baseline justify-between gap-2">
-        <p className="text-[13.5px] font-semibold">{lines.length ? `Your inquiry · ${lines.length} style${lines.length > 1 ? "s" : ""}` : "The full line sheet"}</p>
+        <p className="text-[13.5px] font-semibold">{lines.length > 1 ? fill(w.list, { n: lines.length }) : lines.length ? w["list-1"] : w.sheet}</p>
         <Link href="/send-inquiry" className="text-[12.5px] font-semibold text-ink-2 underline hover:text-ink">
-          Full page
+          {w.full}
         </Link>
       </div>
       <ul className="mt-2 grid grid-cols-4 gap-1.5">
@@ -174,7 +183,7 @@ function AskData({ product }: { product: string | null }) {
         ))}
       </ul>
       <p className={clsx("mt-2 text-[12.5px] text-muted", lines.length && "tabular-nums")}>
-        {lines.length ? `${fmt(pairs)} pairs · line sheet and tier pricing for these styles` : `${products.length} styles · line sheet, tier pricing and sample timing`}
+        {lines.length ? fill(w["list-line"], { pairs: fmt(pairs) }) : fill(w["sheet-line"], { n: products.length })}
       </p>
     </div>
   );

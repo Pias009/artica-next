@@ -13,6 +13,8 @@ import { inSentence } from "@/lib/countries";
 import { addDays, fmt, LEVELS, seasonName, timingFor, type Level } from "@/lib/planner";
 import { SEASON_COOKIE } from "@/lib/season";
 import { useToday } from "@/lib/useToday";
+import { fill, HOME_LABELS, words } from "@/lib/site-words";
+import { PLANNER } from "@/lib/site-words-tools";
 
 const noop = () => () => {};
 const cookieCountry = () => document.cookie.match(new RegExp(`(?:^|; )${SEASON_COOKIE.country}=([A-Z]{2})`))?.[1] ?? "";
@@ -59,11 +61,11 @@ export function BusinessPlanTeaser() {
               ["plain-text", "Dates card: line before the visitor's country is known", "Production, sea transit and customs add up to 2.5–3 months from order to shelf for most markets."],
             ]}
           />
-          <p className="text-[14px] font-semibold text-ink-2">{t ? `${text("dates", "Your dates")} for ${where}` : text("dates", "Your dates")}</p>
+          <p className="text-[14px] font-semibold text-ink-2">{t ? fill(words(HOME_LABELS)["plan-for"], { dates: text("dates", "Your dates"), country: where }) : text("dates", "Your dates")}</p>
           <p className="mt-2 font-headline text-[clamp(26px,3vw,38px)] leading-[1.1] font-semibold tracking-[-0.02em]">
             {t?.now ? (
               <>
-                Order for {seasonName(t.now.season).toLowerCase()} by <span className="text-brand">{fmt.date(t.now.orderBy)}</span>.
+                {fill(words(HOME_LABELS)["plan-by"], { season: seasonName(t.now.season).toLowerCase() })} <span className="text-brand">{fmt.date(t.now.orderBy)}</span>.
               </>
             ) : (
               text("plain-title", "Order by the date, not the season.")
@@ -71,7 +73,7 @@ export function BusinessPlanTeaser() {
           </p>
           <p className="mt-3 max-w-[52ch] text-[15px] text-ink-2">
             {t
-              ? `A first order with samples takes about ${t.leadDays} days from confirming to your shelf: ${t.lead.bulk} days production, ${t.lead.transit} at sea${t.transitEstimate ? " (estimate)" : ""}, then customs.`
+              ? fill(words(HOME_LABELS)["plan-text"], { days: t.leadDays, bulk: t.lead.bulk, sea: t.lead.transit, estimate: t.transitEstimate ? words(HOME_LABELS)["plan-est"] : "" })
               : text("plain-text", "Production, sea transit and customs add up to 2.5–3 months from order to shelf for most markets.")}
           </p>
 
@@ -82,11 +84,11 @@ export function BusinessPlanTeaser() {
                   <>
                     <span>
                       <span className="text-[15px] font-semibold">{seasonName(w.season)}</span>{" "}
-                      <span className="text-[13px] text-muted tabular-nums">from {fmt.date(w.start)}</span>
+                      <span className="text-[13px] text-muted tabular-nums">{fill(words(HOME_LABELS)["plan-from"], { date: fmt.date(w.start) })}</span>
                     </span>
                     <span className="flex items-center gap-3 text-right">
                       <span className="hidden text-[13px] text-ink-2 tabular-nums sm:inline">
-                        {w.verdict === "late" ? "Order date passed" : `Order by ${fmt.date(w.orderBy)}`}
+                        {w.verdict === "late" ? words(HOME_LABELS)["plan-late"] : fill(words(HOME_LABELS)["plan-order"], { date: fmt.date(w.orderBy) })}
                       </span>
                       <VerdictTag v={w.verdict} />
                     </span>
@@ -135,9 +137,9 @@ export function BusinessPlanTeaser() {
                 className="group rounded-card bg-tile p-4 transition-colors hover:bg-chip-hover"
               >
                 <span className="flex items-center justify-between text-[15px] font-semibold">
-                  {LEVELS[id].name} <Icon name="arrow" className="size-4 transition-transform group-hover:translate-x-0.5" />
+                  {words(PLANNER)[`level-${id}`]} <Icon name="arrow" className="size-4 transition-transform group-hover:translate-x-0.5" />
                 </span>
-                <span className="mt-1 block text-[13px] leading-snug text-ink-2">{LEVELS[id].promise}</span>
+                <span className="mt-1 block text-[13px] leading-snug text-ink-2">{words(PLANNER)[`level-${id}-promise`]}</span>
               </Link>
             ))}
           </nav>

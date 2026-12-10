@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "../Icon";
 import { PhotoMark, useSectionData } from "../ui/SectionData";
 import type { AboutPhoto } from "@/lib/about-photos";
+import { fill, SMALL, words } from "@/lib/site-words";
 
 /**
  * A contact sheet: an even grid of photos, each numbered and named under it, the first `shown` at once and the rest
@@ -68,7 +69,7 @@ export function AboutGallery({ photos: built, shown = 12, columns = 4, className
         <div className="mt-8 flex items-center gap-4">
           <span aria-hidden="true" className="h-px flex-1 bg-line" />
           <button type="button" onClick={() => setAll((v) => !v)} className="btn btn-line">
-            {all ? "Show fewer" : `Show all ${photos.length} photos`}
+            {all ? words(SMALL).fewer : fill(words(SMALL).all, { n: photos.length })}
           </button>
           <span aria-hidden="true" className="h-px flex-1 bg-line" />
         </div>

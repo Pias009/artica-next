@@ -12,6 +12,7 @@ import { useCountryName } from "./SeasonContext";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { isSeason, SEASON_COOKIE, SEASON_IDS, SEASONS, type SeasonId, type SeasonTheme } from "@/lib/season";
 import { useUI } from "@/lib/store";
+import { fill, SEASON_WORDS, words, SMALL } from "@/lib/site-words";
 
 const read = (name: string) => document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`))?.[1];
 /** The season on show (the theme script set it) and whether the visitor picked it by hand. */
@@ -247,6 +248,7 @@ export function SeasonDock() {
     }
   };
   const where = country && mode === "auto" ? ` for ${country}` : "";
+  const w = words(SEASON_WORDS);
 
   return (
     <div ref={root}>
@@ -279,12 +281,12 @@ export function SeasonDock() {
                 </div>
 
                 <h2 data-rise id={`${uid}-intro-title`} className="mt-4 text-[24px] leading-[1.15] font-semibold tracking-[-0.01em] text-ink sm:text-[26px]">
-                  Stock what sells <em className="font-serif font-normal whitespace-nowrap text-brand italic">this season.</em>
+                  {w.title} <em className="font-serif font-normal whitespace-nowrap text-brand italic">{w.accent}</em>
                 </h2>
                 <p data-rise id={`${uid}-intro-text`} className="mt-2.5 text-[15px] leading-relaxed text-pretty text-ink-2">
-                  We put the styles your customers are buying right now up front. You&rsquo;re seeing the{" "}
+                  {w.text}{" "}
                   <b className="font-semibold text-ink">{season.edit.toLowerCase()}</b>
-                  {where}; pick another season for a different market.
+                  {where}{w["text-2"]}
                 </p>
 
                 <ul data-rise className="mt-5 grid grid-cols-3 gap-2" aria-label="Seasons">
@@ -312,11 +314,11 @@ export function SeasonDock() {
                 </ul>
 
                 <button data-rise ref={primary} type="button" onClick={() => fold()} className="btn btn-dark mt-5 w-full">
-                  Show the {season.edit.toLowerCase()}
+                  {fill(w.show, { season: season.edit.toLowerCase() })}
                   <Icon name="arrow" className="size-4!" />
                 </button>
                 <p data-rise className="mt-3 text-center text-[12.5px] text-muted">
-                  Switch any time from the season button, bottom right.
+                  {w.foot}
                 </p>
 
                 {/* the countdown to folding away */}
@@ -356,10 +358,10 @@ export function SeasonDock() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 id={`${uid}-title`} className="text-[16px] font-semibold">
-                    Shop by season
+                    {w.panel}
                   </h2>
                   <p className="mt-0.5 text-[13px] text-ink-2">
-                    Showing the <b className="font-semibold text-ink">{season.edit.toLowerCase()}</b>
+                    {w.showing} <b className="font-semibold text-ink">{season.edit.toLowerCase()}</b>
                     {mode === "auto" ? ` (auto${where})` : " (picked)"}
                   </p>
                 </div>
@@ -385,7 +387,7 @@ export function SeasonDock() {
                         )}
                       >
                         <Icon name={t.icon} className="size-5! text-season" />
-                        <span className="text-[14px] font-semibold">{loading(id) ? "Loading…" : t.name}</span>
+                        <span className="text-[14px] font-semibold">{loading(id) ? words(SMALL).loading : t.name}</span>
                       </button>
                     </li>
                   );
@@ -398,11 +400,11 @@ export function SeasonDock() {
                 className={clsx("mt-2 flex min-h-11 w-full items-center gap-2.5 rounded-card px-3 text-[14px] hover:bg-tile", mode === "auto" && "font-semibold")}
               >
                 <Icon name="pin" className="size-4!" />
-                <span className="flex-1 text-left">{loading("auto") ? "Loading…" : `Auto${country ? ` (${country})` : ", by location"}`}</span>
+                <span className="flex-1 text-left">{loading("auto") ? words(SMALL).loading : `${w.auto}${country ? ` (${country})` : words(SMALL).location}`}</span>
                 {mode === "auto" && <Icon name="check" className="size-4! text-brand" />}
               </button>
               <EffectsToggle />
-              <p className="mt-2 px-1 text-[12px] text-muted">Colours change at once; the products re-sort a moment later.</p>
+              <p className="mt-2 px-1 text-[12px] text-muted">{w.note}</p>
             </div>
           )}
 

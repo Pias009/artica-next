@@ -8,6 +8,7 @@ import { useSectionData } from "../ui/SectionData";
 import { CONTAINERS, LCL_MAX_CASES, load } from "@/lib/buyer-desk";
 import { MOQ_CASES, PACK, STEP_CASES } from "@/lib/products";
 import { useInquiry, useUI } from "@/lib/store";
+import { CONTAINER, fill, words } from "@/lib/site-words";
 
 const MAX_CASES = 1800;
 const DEFAULT_CASES = MOQ_CASES * 4;
@@ -79,10 +80,10 @@ export function ContainerPlanner() {
             aria-describedby={`${uid}-range`}
             className="field w-32 tabular-nums"
           />
-          <span className="text-[15px] text-ink-2 tabular-nums">= {n0(l.pairs)} pairs</span>
+          <span className="text-[15px] text-ink-2 tabular-nums">{fill(words(CONTAINER).pairs, { n: n0(l.pairs) })}</span>
         </div>
         <p id={`${uid}-range`} className="mt-2 text-[13px] text-muted tabular-nums">
-          {MOQ_CASES} to {n0(MAX_CASES)} cases, in steps of {STEP_CASES}
+          {fill(words(CONTAINER).range, { min: MOQ_CASES, max: n0(MAX_CASES), step: STEP_CASES })}
         </p>
         <input
           type="range"
@@ -106,7 +107,7 @@ export function ContainerPlanner() {
             }}
             className="mt-1 inline-flex min-h-11 items-center text-[14px] font-semibold text-brand hover:underline"
           >
-            {w("use-list")} ({n0(listCases)} cases)
+            {w("use-list")} {fill(words(CONTAINER).list, { n: n0(listCases) })}
           </button>
         )}
 
@@ -131,15 +132,15 @@ export function ContainerPlanner() {
         </p>
         <p className="mt-2 text-[14px] text-ink-2">
           {l.lcl
-            ? `Below ${LCL_MAX_CASES} cases a shared container usually costs less than a whole one.`
+            ? fill(words(CONTAINER).shared, { n: LCL_MAX_CASES })
             : room > 0
-              ? `Room for about ${n0(room)} more cases (${n0(room * PACK)} pairs) at the same freight cost.`
+              ? fill(words(CONTAINER).room, { cases: n0(room), pairs: n0(room * PACK) })
               : w("full")}
         </p>
 
         <ul className="mt-7 grid gap-4">
           {CONTAINERS.map((c) => {
-            const fill = Math.min(1, cases / c.cases);
+            const share = Math.min(1, cases / c.cases);
             const best = !l.lcl && c.id === l.container.id;
             return (
               <li key={c.id}>
@@ -148,13 +149,13 @@ export function ContainerPlanner() {
                     {c.name} {best && <span className="ml-1 text-[12px] font-semibold text-brand">{w("best")}</span>}
                   </span>
                   <span className="text-muted tabular-nums">
-                    {cases > c.cases ? `${Math.ceil(cases / c.cases)} needed` : `${Math.round(fill * 100)}% of ${n0(c.cases)} cases`}
+                    {cases > c.cases ? fill(words(CONTAINER).needed, { n: Math.ceil(cases / c.cases) }) : fill(words(CONTAINER).full, { pct: Math.round(share * 100), n: n0(c.cases) })}
                   </span>
                 </div>
                 <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-white" aria-hidden="true">
                   <div
                     className={clsx("h-full origin-left rounded-full transition-transform duration-300 ease-out motion-reduce:transition-none", best ? "bg-ink" : "bg-ink/25")}
-                    style={{ transform: `scaleX(${fill})` }}
+                    style={{ transform: `scaleX(${share})` }}
                   />
                 </div>
               </li>

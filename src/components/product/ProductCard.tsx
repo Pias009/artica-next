@@ -7,6 +7,7 @@ import { QuickViewLink } from "../ui/QuickViewLink";
 import { AddButton } from "./AddButton";
 import { GroupAddButton } from "./ColorChooser";
 import { categoryOf, groupOf, LINE_LABEL, MOQ_PAIRS, PACK, type Product } from "@/lib/products";
+import { CARD, fill, words } from "@/lib/site-words";
 
 const DOTS = 4;
 
@@ -34,6 +35,7 @@ export function ProductCard({
   const many = !single && group.length > 1;
   const alt = p.zip ?? (single ? undefined : group.find((x) => x.id !== p.id)?.outer);
   const glass = variant === "glass";
+  const w = words(CARD);
   return (
     <article
       data-card
@@ -103,7 +105,7 @@ export function ProductCard({
             aria-haspopup="dialog"
             className={clsx("text-left after:absolute after:inset-0 after:z-[1]", glass ? "after:rounded-[24px]" : "after:rounded-card")}
           >
-            {many ? categoryOf(p) : `Chime Long ${p.name}`}
+            {many ? categoryOf(p) : `${w.brand} ${p.name}`}
           </QuickViewLink>
         </h3>
         <span className="mt-1.5 flex flex-none items-center -space-x-1" title={(many ? group : [p]).map((x) => `${x.name} (${x.color.name})`).join(", ")}>
@@ -116,7 +118,7 @@ export function ProductCard({
       <p className={clsx("mt-0.5 text-[13.5px] text-muted", glass && "px-2")}>
         {many ? (
           <>
-            <span className="font-medium text-brand">{group.length} styles</span> · {p.name} and {group.length - 1} more · {LINE_LABEL[p.line]}
+            <span className="font-medium text-brand">{fill(w.styles, { n: group.length })}</span> · {fill(w.more, { name: p.name, n: group.length - 1 })} · {LINE_LABEL[p.line]}
           </>
         ) : (
           <>
@@ -125,10 +127,10 @@ export function ProductCard({
         )}
       </p>
       <p className={clsx("mt-2 text-[13.5px] font-semibold tabular-nums", glass && "px-2")}>
-        {MOQ_PAIRS} pairs MOQ
+        {fill(w.moq, { moq: MOQ_PAIRS })}
         <span className="font-normal text-muted">
           {" "}
-          · {PACK} per case · <span className="whitespace-nowrap">{p.sizes}</span>
+          · {fill(w.pack, { pack: PACK })} · <span className="whitespace-nowrap">{p.sizes}</span>
         </span>
       </p>
     </article>

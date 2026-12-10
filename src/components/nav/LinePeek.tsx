@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "../Icon";
 import { categoryOf, groupOf, inLine, LEAD, LINE_LABEL, MOQ_PAIRS, PACK, stylesIn, type ProductLine } from "@/lib/products";
+import { fill, PEEK, words } from "@/lib/site-words";
 import { useUI } from "@/lib/store";
 
 /** Columns the samples tile spans (2 cols, 4 from lg) after 0–3 category tiles, so the row is always full. */
@@ -17,6 +18,7 @@ export function LinePeek({ line }: { line: ProductLine }) {
   const openQuickView = useUI((s) => s.openQuickView);
   const shoes = inLine(line);
   const label = LINE_LABEL[line];
+  const w = words(PEEK);
   // Biggest categories first: those are the ones worth a photo.
   const cats = stylesIn(line)
     .map((p) => ({ p, name: categoryOf(p), n: groupOf(p).length }))
@@ -28,19 +30,19 @@ export function LinePeek({ line }: { line: ProductLine }) {
   return (
     <div className="grid gap-8 p-6 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)] lg:p-7">
       <div className="flex flex-col">
-        <p className="text-[13px] font-semibold tracking-[0.08em] text-brand uppercase">Wholesale · {label}</p>
+        <p className="text-[13px] font-semibold tracking-[0.08em] text-brand uppercase">{fill(w.eyebrow, { line: label })}</p>
         <p className="mt-2 text-[34px] leading-none font-semibold tracking-[-0.035em] tabular-nums">
-          {shoes.length} <span className="text-ink-2">{shoes.length === 1 ? "style" : "styles"}</span>
+          {shoes.length} <span className="text-ink-2">{shoes.length === 1 ? w.style : w.styles}</span>
         </p>
-        {cats.length > 1 && <p className="mt-1.5 text-[13px] font-medium text-brand">in {cats.length} categories</p>}
+        {cats.length > 1 && <p className="mt-1.5 text-[13px] font-medium text-brand">{fill(w.categories, { n: cats.length })}</p>}
         <p className="mt-2 text-[14px] text-muted">
-          {shoes[0]?.sizes} · {PACK} pairs per case · from {MOQ_PAIRS} pairs
+          {fill(w.terms, { sizes: shoes[0]?.sizes ?? "", pack: PACK, moq: MOQ_PAIRS })}
         </p>
 
         {cats.length > 1 && (
           <>
             <p className="mt-6 flex items-baseline justify-between text-[13px] font-semibold text-ink-2">
-              Shop by category
+              {w.shop}
               <span className="text-[12px] font-medium text-muted tabular-nums">{cats.length}</span>
             </p>
             {/* a long category list scrolls inside its own box instead of stretching the panel */}
@@ -64,7 +66,7 @@ export function LinePeek({ line }: { line: ProductLine }) {
 
         <div className="mt-auto pt-7">
           <Link href={`/catalog?line=${line}`} className="btn btn-dark group/v h-11! px-5! text-[14px]!">
-            View all {label.toLowerCase()}
+            {fill(w.all, { line: label.toLowerCase() })}
             <Icon name="arrow" className="size-4 transition-transform duration-300 ease-soft group-hover/v:translate-x-0.5" />
           </Link>
         </div>
@@ -80,15 +82,15 @@ export function LinePeek({ line }: { line: ProductLine }) {
                 </span>
                 {n > 1 && (
                   <span className="absolute top-2.5 left-2.5 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-ink-2 tabular-nums shadow-soft">
-                    {n} styles
+                    {n} {w.styles}
                   </span>
                 )}
                 <span className="absolute inset-x-2.5 bottom-2.5 flex translate-y-2 items-center justify-center gap-1.5 rounded-full bg-ink py-2 text-[12px] font-semibold text-white opacity-0 transition-[opacity,translate] duration-300 ease-soft group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
-                  <Icon name="zoom" className="size-3.5" /> Quick view
+                  <Icon name="zoom" className="size-3.5" /> {w.quick}
                 </span>
               </span>
               <span className="mt-2.5 block text-[15px] font-semibold">{n > 1 ? name : p.name}</span>
-              <span className="block truncate text-[13px] text-muted">{n > 1 ? `${p.name} and ${n - 1} more` : p.type}</span>
+              <span className="block truncate text-[13px] text-muted">{n > 1 ? fill(w.more, { name: p.name, n: n - 1 }) : p.type}</span>
             </button>
           </li>
         ))}
@@ -96,7 +98,7 @@ export function LinePeek({ line }: { line: ProductLine }) {
         {/* one wholesale nudge, stretching over whatever slots a small line leaves empty */}
         <li className={clsx("animate-rise-in [animation-delay:210ms]", PROMO_SPAN[Math.min(3, tiles.length)])}>
           <Link
-            href="/#samples"
+            href={w["link-promo"]}
             className={clsx(
               "group relative flex flex-col justify-between overflow-hidden rounded-card bg-brand p-4 text-white transition-colors hover:bg-brand-deep",
               cats.length < 3 ? "h-full min-h-[180px]" : ratio,
@@ -111,9 +113,9 @@ export function LinePeek({ line }: { line: ProductLine }) {
             )}
             <Icon name="sample" className="relative size-6" />
             <span className="relative">
-              <span className="block text-[19px] leading-tight font-semibold tracking-[-0.02em]">Samples in {LEAD.samples.replace("d", " days")}</span>
+              <span className="block text-[19px] leading-tight font-semibold tracking-[-0.02em]">{fill(w.promo, { days: LEAD.samples.replace("d", " days") })}</span>
               <span className="mt-1.5 flex items-center gap-1.5 text-[13px] font-medium text-white/80">
-                Feel the {label.toLowerCase()}&rsquo;s line first
+                {fill(w["promo-sub"], { line: label.toLowerCase() })}
                 <Icon name="arrow" className="size-3.5 transition-transform duration-300 ease-soft group-hover:translate-x-1" />
               </span>
             </span>

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { live } from "@/lib/content/live";
 import { TRACKERS, type TrackerId } from "@/lib/marketing/model";
 import { CONSENT_KEY, CONSENT_OPEN, loadTags, optedOut } from "@/lib/marketing/tags";
+import { COOKIES, fill, FOOTER, words } from "@/lib/site-words";
 
 /*
  * The cookie banner and the tracking tags behind it (Admin → Social). With no tag switched on, nothing renders and
@@ -57,6 +58,7 @@ export function MarketingTags() {
 
   if (!any || choice !== null) return null;
 
+  const w = words(COOKIES);
   const decide = (c: Choice) => {
     const before = read();
     write(c);
@@ -71,19 +73,19 @@ export function MarketingTags() {
       aria-label="Cookie choices"
       className="fixed inset-x-3 bottom-3 z-[70] rounded-[22px] bg-white p-5 text-ink shadow-[0_24px_60px_-20px_rgb(18_20_22/.45)] ring-1 ring-line md:right-auto md:bottom-5 md:left-5 md:max-w-[420px]"
     >
-      <p className="text-[15px] font-semibold">Can we measure our ads?</p>
+      <p className="text-[15px] font-semibold">{w.title}</p>
       <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-2">
-        With your OK we use cookies from {vendors.join(", ")} to see which ads and posts bring buyers here. Nothing loads unless you agree.{" "}
+        {fill(w.text, { vendors: vendors.join(", ") })}{" "}
         <Link href="/privacy" className="font-semibold text-brand underline-offset-4 hover:underline">
-          Privacy policy
+          {w.policy}
         </Link>
       </p>
       <div className="mt-4 flex gap-2">
         <button type="button" onClick={() => decide("denied")} className="min-h-11 flex-1 rounded-full bg-chip px-4 text-[14px] font-semibold transition-colors hover:bg-chip-hover">
-          No thanks
+          {w.no}
         </button>
         <button type="button" onClick={() => decide("granted")} className="min-h-11 flex-1 rounded-full bg-accent px-4 text-[14px] font-semibold text-on-accent transition-colors hover:bg-accent-hover">
-          Accept
+          {w.yes}
         </button>
       </div>
     </div>
@@ -95,7 +97,7 @@ export function CookieSettingsButton({ className }: { className?: string }) {
   if (!Object.keys(trackingTags()).length) return null;
   return (
     <button type="button" onClick={() => window.dispatchEvent(new Event(CONSENT_OPEN))} className={className}>
-      Cookie settings
+      {words(FOOTER).cookies}
     </button>
   );
 }

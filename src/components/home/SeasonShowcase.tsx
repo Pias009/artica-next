@@ -3,6 +3,7 @@ import { ArrowLink, SectionHead } from "../ui/SectionHead";
 import { SeasonIndex } from "./SeasonIndex";
 import { SEASONS, type SeasonId } from "@/lib/season";
 import { seasonEditList } from "@/lib/merch";
+import { fill, HOME_LABELS, words } from "@/lib/site-words";
 
 /**
  * The season's edit, straight after the hero: the season's promise as the section heading, and on the season's own
@@ -26,7 +27,7 @@ export function SeasonShowcase({ season }: { season: SeasonId }) {
         }
         right={
           <Link href={`/catalog?season=${season}`}>
-            <ArrowLink>See every {t.name.toLowerCase()} style</ArrowLink>
+            <ArrowLink>{fill(words(HOME_LABELS).see, { season: t.name.toLowerCase() })}</ArrowLink>
           </Link>
         }
       />

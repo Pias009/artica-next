@@ -10,6 +10,7 @@ import { activeCount, applyCatalog, EMPTY, facets, SORTS, toSearch, type Catalog
 import { Flip, gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { collapse, MOQ_PAIRS, PACK } from "@/lib/products";
 import { SEASONS, type SeasonId } from "@/lib/season";
+import { CATALOG, fill, words } from "@/lib/site-words";
 
 /**
  * Catalog: a sticky glass toolbar (search, line, sort, view), faceted filters with live counts in a glass sidebar
@@ -74,14 +75,15 @@ export function CatalogView({ initial, season = null }: { initial: CatalogState;
     { dependencies: [s], scope: gridRef },
   );
 
+  const w = words(CATALOG) as Record<string, string>;
   const panel = { s, f, onLine, onToggle: toggle, onSet: update };
   const summary = (
     <>
-      <b className="font-semibold text-ink tabular-nums">{matches.length}</b> style{matches.length === 1 ? "" : "s"}
+      <b className="font-semibold text-ink tabular-nums">{matches.length}</b> {matches.length === 1 ? w.style : w.styles}
       {s.view === "grouped" && (
         <>
           {" "}
-          in <b className="font-semibold text-ink tabular-nums">{cards.length}</b> {cards.length === 1 ? "category" : "categories"}
+          {w.in} <b className="font-semibold text-ink tabular-nums">{cards.length}</b> {cards.length === 1 ? w.cat : w.cats}
         </>
       )}
     </>
@@ -104,7 +106,7 @@ export function CatalogView({ initial, season = null }: { initial: CatalogState;
             type="search"
             value={s.q}
             onChange={(e) => update({ q: e.target.value })}
-            placeholder="Search style, material, colour or code…"
+            placeholder={w.hint}
             autoComplete="off"
             className="min-w-0 flex-1 border-0 bg-transparent text-base outline-none placeholder:text-muted sm:text-[14px] [&::-webkit-search-cancel-button]:hidden"
           />
@@ -118,7 +120,7 @@ export function CatalogView({ initial, season = null }: { initial: CatalogState;
         <LineSwitch value={s.line} counts={f.lines} onChange={onLine} className="max-md:order-last max-md:w-full" />
 
         <label className="relative flex h-12 items-center gap-2 rounded-full bg-white/70 pr-3 pl-4 text-[13px] font-semibold ring-1 ring-white">
-          <span className="text-muted max-sm:sr-only">Sort</span>
+          <span className="text-muted max-sm:sr-only">{w.sort}</span>
           <select
             value={s.sort}
             onChange={(e) => update({ sort: e.target.value as Sort })}
@@ -126,7 +128,7 @@ export function CatalogView({ initial, season = null }: { initial: CatalogState;
           >
             {SORTS.map((o) => (
               <option key={o.id} value={o.id}>
-                {o.label}
+                {w[`sort-${o.id}`]}
               </option>
             ))}
           </select>
@@ -136,8 +138,8 @@ export function CatalogView({ initial, season = null }: { initial: CatalogState;
         <div role="group" aria-label="Show" className="flex h-12 items-center gap-1 rounded-full bg-white/70 p-1 ring-1 ring-white">
           {(
             [
-              ["grouped", "layers", "Categories"],
-              ["styles", "grid", "Every style"],
+              ["grouped", "layers", w.grouped],
+              ["styles", "grid", w.every],
             ] as const
           ).map(([id, icon, label]) => (
             <button
@@ -160,7 +162,7 @@ export function CatalogView({ initial, season = null }: { initial: CatalogState;
           className="inline-flex h-12 items-center gap-2 rounded-full bg-ink px-4 text-[13px] font-semibold text-white lg:hidden"
         >
           <Icon name="rows" className="size-4" />
-          Filters
+          {w.filters}
           {filters > 0 && <span className="grid size-5 place-items-center rounded-full bg-brand text-[11px] tabular-nums">{filters}</span>}
         </button>
       </div>
@@ -178,7 +180,8 @@ export function CatalogView({ initial, season = null }: { initial: CatalogState;
               <p className="flex items-center gap-2.5 text-[14px] text-ink-2">
                 <Icon name={SEASONS[season].icon} className="size-5! text-season" />
                 <span>
-                  <b className="font-semibold text-ink">{SEASONS[season].name} styles first</b>, picked for this time of year where you are.
+                  <b className="font-semibold text-ink">{fill(w.season, { season: SEASONS[season].name })}</b>
+                  {w["season-text"]}
                 </span>
               </p>
               <button
@@ -186,7 +189,7 @@ export function CatalogView({ initial, season = null }: { initial: CatalogState;
                 onClick={() => update({ season })}
                 className="inline-flex min-h-11 items-center gap-1.5 text-[14px] font-semibold text-ink hover:text-brand"
               >
-                Only {SEASONS[season].name.toLowerCase()} styles <Icon name="arrow" className="size-4" />
+                {fill(w["season-only"], { season: SEASONS[season].name.toLowerCase() })} <Icon name="arrow" className="size-4" />
               </button>
             </div>
           )}
@@ -195,7 +198,7 @@ export function CatalogView({ initial, season = null }: { initial: CatalogState;
               {summary}
               <span className="text-muted max-sm:hidden">
                 {" "}
-                · MOQ {MOQ_PAIRS} pairs · {PACK} per case
+                {fill(w.terms, { moq: MOQ_PAIRS, pack: PACK })}
               </span>
             </p>
             <ActiveChips {...panel} />
@@ -227,7 +230,7 @@ export function CatalogView({ initial, season = null }: { initial: CatalogState;
         )}
       >
         <div className="flex items-center justify-between px-5 pt-4 pb-3">
-          <p className="text-[17px] font-semibold">Filters</p>
+          <p className="text-[17px] font-semibold">{w.filters}</p>
           <button type="button" onClick={() => sheetRef.current?.close()} aria-label="Close filters" className="grid size-11 place-items-center rounded-full bg-white/70">
             <Icon name="close" className="size-4" />
           </button>
@@ -237,10 +240,10 @@ export function CatalogView({ initial, season = null }: { initial: CatalogState;
         </div>
         <div className="flex gap-2 border-t border-white/80 px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+14px)]">
           <button type="button" disabled={!filters} onClick={() => update({ line: "all", features: [], cats: [], colors: [], season: null, fresh: false })} className="btn btn-line flex-1">
-            Clear all
+            {w["clear-all"]}
           </button>
           <button type="button" onClick={() => sheetRef.current?.close()} className="btn btn-dark flex-[1.4]">
-            Show {matches.length} style{matches.length === 1 ? "" : "s"}
+            {matches.length === 1 ? w["show-1"] : fill(w.show, { n: matches.length })}
           </button>
         </div>
       </dialog>

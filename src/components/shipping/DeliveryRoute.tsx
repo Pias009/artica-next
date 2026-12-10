@@ -9,6 +9,7 @@ import { SectionText } from "../ui/SectionText";
 import { useSectionData } from "../ui/SectionData";
 import { Txt, TxtCatalog } from "../ui/Txt";
 import { gsap, useGSAP } from "@/lib/gsap";
+import { crumbWord, fill, ROUTE, words } from "@/lib/site-words";
 
 type Mode = "sea" | "air" | "road";
 
@@ -130,7 +131,7 @@ export function DeliveryRoute() {
       <div className="wrap">
         <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-[14px] text-ink-2">
           <Link href="/" className="hover:text-ink hover:underline">
-            Home
+            {crumbWord("Home")}
           </Link>
           <span aria-hidden="true">/</span>
           <Txt k="crumb" label="Breadcrumb: this page" className="font-medium text-ink">
@@ -155,7 +156,7 @@ export function DeliveryRoute() {
                 )}
               >
                 {text(`${id}-label`, MODES[id].label)}
-                <span className="sr-only"> freight, {text(`${id}-time`, MODES[id].time)}</span>
+                <span className="sr-only">, {text(`${id}-time`, MODES[id].time)}</span>
               </button>
             ))}
           </div>
@@ -168,7 +169,7 @@ export function DeliveryRoute() {
           </div>
           <FreightCanvas mode={mode} />
           <p className="absolute top-4 left-4 rounded-full bg-white/85 px-3.5 py-1.5 text-[13px] font-semibold shadow-[0_1px_2px_rgb(18_20_22/.08)] sm:top-6 sm:left-6">
-            {text(`${mode}-label`, m.label)} freight · <span className="text-brand">{text(`${mode}-time`, m.time)}</span>
+            {fill(words(ROUTE).tag, { mode: text(`${mode}-label`, m.label) })} · <span className="text-brand">{text(`${mode}-time`, m.time)}</span>
           </p>
         </div>
 
@@ -193,7 +194,7 @@ export function DeliveryRoute() {
         </div>
 
         <p aria-live="polite" className="mt-8 max-w-[64ch] text-[16px] text-ink-2 md:mt-10">
-          <b className="font-semibold text-ink">{text(`${mode}-label`, m.label)} freight.</b> {text(`${mode}-best`, m.best)}{" "}
+          <b className="font-semibold text-ink">{fill(words(ROUTE).best, { mode: text(`${mode}-label`, m.label) })}</b> {text(`${mode}-best`, m.best)}{" "}
           <Txt k="note" label="Note after each mode">
             Times are indicative; your quote confirms them.
           </Txt>

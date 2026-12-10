@@ -10,6 +10,7 @@ import { Icon } from "../Icon";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { getProduct } from "@/lib/products";
 import { useUI } from "@/lib/store";
+import { CARD, HOME_LABELS, words } from "@/lib/site-words";
 
 type Group = "women" | "men" | "kids" | "street";
 
@@ -220,17 +221,17 @@ export function LookbookFittingBanner() {
         <div key={`${filter}-${cur.n}`} aria-live="polite" className="min-w-0 animate-rise-in text-center motion-reduce:animate-none">
           <Txt as="p" k={`look-${cur.n}.kicker`} label={`Look ${cur.n}: small label`} className="text-[11.5px] font-semibold tracking-[0.14em] text-muted uppercase">{cur.kicker}</Txt>
           <p className="mt-1 truncate font-headline text-[24px] leading-tight font-semibold sm:text-[28px]">
-            {product ? `Chime Long ${product.name}` : cur.title}
+            {product ? `${words(CARD).brand} ${product.name}` : cur.title}
           </p>
           <div className="mt-2.5 flex items-center justify-center gap-3 text-[13.5px]">
             {product && <span className="text-ink-2">{product.sizes}</span>}
             {product ? (
               <button type="button" onClick={() => openQuickView(product.id)} className="inline-flex items-center gap-1 font-semibold text-brand hover:text-brand-deep">
-                View style <Icon name="arrow" className="size-3.5" />
+                {words(HOME_LABELS).look} <Icon name="arrow" className="size-3.5" />
               </button>
             ) : (
               <Link href={cur.href} className="inline-flex items-center gap-1 font-semibold text-brand hover:text-brand-deep">
-                Shop the line <Icon name="arrow" className="size-3.5" />
+                {words(HOME_LABELS)["look-line"]} <Icon name="arrow" className="size-3.5" />
               </Link>
             )}
           </div>

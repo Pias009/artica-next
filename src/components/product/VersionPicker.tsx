@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { byId, categoryOf, groupOf } from "@/lib/products";
 import { useUI } from "@/lib/store";
+import { fill, PRODUCT, words } from "@/lib/site-words";
 
 /**
  * Every style in this one's category (same kind of shoe, same line) as photo swatches.
@@ -19,7 +20,7 @@ export function VersionPicker({ id, inDialog = false }: { id: string; inDialog?:
   return (
     <div>
       <h2 className="mb-2.5 text-[15px] font-semibold">
-        {group.length} {categoryOf(p).toLowerCase()} <span className="font-normal text-muted">· viewing {p.name}, {p.color.name.toLowerCase()}</span>
+        {group.length} {categoryOf(p).toLowerCase()} <span className="font-normal text-muted">· {fill(words(PRODUCT).viewing, { name: p.name, colour: p.color.name.toLowerCase() })}</span>
       </h2>
       <ul className="flex flex-wrap gap-2.5">
         {group.map((v) => {

@@ -9,6 +9,7 @@ import { Icon } from "../Icon";
 import { ArrowLink } from "../ui/SectionHead";
 import { byId, LEAD, PRIVATE_LABEL_MIN } from "@/lib/products";
 import { useUI } from "@/lib/store";
+import { fill, HOME_LABELS, words } from "@/lib/site-words";
 
 const POINTS = ["Your logo on the zip pull, insole and box", "Choose from proven lasts and outsoles", "Tier pricing from 1,000 pairs"];
 const STEPS = [
@@ -16,7 +17,6 @@ const STEPS = [
   ["Sample", `Branded pair in ${LEAD.samples.replace("d", " days")}`],
   ["Bulk", `From ${PRIVATE_LABEL_MIN} pairs per style`],
 ] as const;
-const PLACEHOLDER = "YOUR BRAND";
 const MAX = 16;
 
 /**
@@ -28,7 +28,7 @@ export function PrivateLabel() {
   const id = useId();
   const openDrawer = useUI((s) => s.openDrawer);
   const [brand, setBrand] = useState("");
-  const name = brand.trim().toUpperCase() || PLACEHOLDER;
+  const name = brand.trim().toUpperCase() || words(HOME_LABELS).brand;
   const typed = brand.trim().length > 0;
 
   return (
@@ -59,7 +59,7 @@ export function PrivateLabel() {
                 maxLength={MAX}
                 autoComplete="organization"
                 spellCheck={false}
-                placeholder="e.g. Northfield"
+                placeholder={words(HOME_LABELS)["brand-hint"]}
                 onChange={(e) => setBrand(e.target.value)}
                 className="h-full min-w-0 flex-1 bg-transparent text-[16px] font-medium outline-none placeholder:font-normal placeholder:text-muted"
               />
@@ -89,7 +89,7 @@ export function PrivateLabel() {
               className="btn btn-dark"
               onClick={() => openDrawer("Private label brand", undefined, typed ? `Private label brand name: ${brand.trim()}` : undefined, "private_label")}
             >
-              {typed ? `Get pricing for ${brand.trim()}` : <Txt k="button" label="Button">Get private-label pricing</Txt>}
+              {typed ? fill(words(HOME_LABELS)["brand-get"], { brand: brand.trim() }) : <Txt k="button" label="Button">Get private-label pricing</Txt>}
               <Icon name="arrow" className="size-4" />
             </button>
             <Link href="/private-label">
@@ -176,7 +176,7 @@ function Carton({ name, className }: { name: string; className?: string }) {
           {name}
         </text>
         <text x="7" y="23" fontFamily="var(--font-inter),Arial" fontSize="5.5" fontWeight="600" fill="#4B5157">
-          12 PRS · US 7–13
+          {words(HOME_LABELS)["brand-carton"]}
         </text>
         <g fill="#121416">
           {bars.map(([x, w]) => (

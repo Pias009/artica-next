@@ -6,25 +6,27 @@ import type { CSSProperties } from "react";
 import { Icon } from "../Icon";
 import { KaiCards } from "./KaiCards";
 import type { PlanLanding, PlanOrder, PlanSeason } from "@/lib/assistant/plan-skills";
+import { fill, nCases, words } from "@/lib/site-words";
+import { KAI, PLANNER } from "@/lib/site-words-tools";
 
 /** The planning desk's results in the chat: the season timeline, the plan with the desk's notes, the cost breakdown. */
 
 const VERDICT = {
-  "on-time": { label: "On time", dot: "bg-[#2f8f5b]" },
-  tight: { label: "Tight", dot: "bg-[#c98a1b]" },
-  late: { label: "Too late", dot: "bg-danger" },
+  "on-time": { dot: "bg-[#2f8f5b]" },
+  tight: { dot: "bg-[#c98a1b]" },
+  late: { dot: "bg-danger" },
 } as const;
 
 export function Verdict({ v, className }: { v: keyof typeof VERDICT; className?: string }) {
   return (
     <span className={clsx("inline-flex items-center gap-1.5 text-[12px] font-semibold whitespace-nowrap", className)}>
       <span aria-hidden="true" className={clsx("size-2 rounded-full", VERDICT[v].dot)} />
-      {VERDICT[v].label}
+      {words(PLANNER)[`v-${v}`]}
     </span>
   );
 }
 
-const OpenPlan = ({ href, label = "Open the full plan" }: { href: string; label?: string }) => (
+const OpenPlan = ({ href, label = words(KAI)["p-open"] }: { href: string; label?: string }) => (
   <Link href={href} className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-brand hover:underline md:min-h-9">
     {label} <Icon name="arrow" className="size-3.5" />
   </Link>
@@ -35,7 +37,7 @@ export function TimingCard({ data, wide }: { data: PlanSeason; wide?: boolean })
     <div className="grid gap-2.5">
       <div className="kai-pane kai-rise overflow-hidden rounded-[18px]">
         <p className="border-b border-white/70 px-3.5 py-2.5 text-[12.5px] text-ink-2">
-          {data.country} · {data.leadDays} days order to shelf · sea {data.transit}
+          {fill(words(KAI)["p-lead"], { country: data.country, days: data.leadDays, sea: data.transit })}
         </p>
         <ul>
           {data.seasons.map((s, i) => (
@@ -48,7 +50,7 @@ export function TimingCard({ data, wide }: { data: PlanSeason; wide?: boolean })
                 <span className="font-semibold">{s.season}</span> <span className="text-muted tabular-nums">{s.sells}</span>
               </span>
               <Verdict v={s.verdict} />
-              <span className="col-span-2 text-[12px] text-ink-2 tabular-nums">{s.verdict === "late" ? `Order-by date passed (${s.orderBy})` : `Order by ${s.orderBy}`}</span>
+              <span className="col-span-2 text-[12px] text-ink-2 tabular-nums">{s.verdict === "late" ? fill(words(KAI)["p-late"], { date: s.orderBy }) : fill(words(KAI)["p-by"], { date: s.orderBy })}</span>
             </li>
           ))}
         </ul>
@@ -62,12 +64,12 @@ export function TimingCard({ data, wide }: { data: PlanSeason; wide?: boolean })
 export function OrderCard({ data, wide }: { data: PlanOrder; wide?: boolean }) {
   const f = data.figures;
   const facts = [
-    ["Pairs", data.pairs.toLocaleString("en-US")],
-    ["Landed / pair", f.landedPerPair],
-    ["Selling at", f.price.split(" (")[0]],
-    ["Margin", f.margin],
-    ["Break-even", `${f.breakEven} sold`],
-    ["Cash needed", f.peakCash],
+    [words(KAI)["p-pairs"], data.pairs.toLocaleString("en-US")],
+    [words(KAI)["p-landed"], f.landedPerPair],
+    [words(KAI)["p-price"], f.price.split(" (")[0]],
+    [words(KAI)["p-margin"], f.margin],
+    [words(KAI)["p-even"], fill(words(KAI)["p-even-value"], { pct: f.breakEven })],
+    [words(KAI)["p-cash"], f.peakCash],
   ];
   return (
     <div className="grid gap-2.5">
@@ -79,7 +81,7 @@ export function OrderCard({ data, wide }: { data: PlanOrder; wide?: boolean }) {
           <Verdict v={data.verdict} />
         </div>
         <p className="mt-0.5 text-[12.5px] text-ink-2 tabular-nums">
-          Order by {data.orderBy} · {data.shipping} · {data.level}
+          {fill(words(KAI)["p-by"], { date: data.orderBy })} · {data.shipping} · {data.level}
         </p>
         <dl className="mt-3 grid grid-cols-3 gap-1.5">
           {facts.map(([k, v]) => (
@@ -92,11 +94,11 @@ export function OrderCard({ data, wide }: { data: PlanOrder; wide?: boolean }) {
         <ul className="mt-2.5 flex flex-wrap gap-1.5 text-[12px]">
           {data.styles.map((s) => (
             <li key={s.id} className="rounded-full bg-white/70 px-2.5 py-1">
-              {s.name} <span className="text-muted tabular-nums">· {s.cases} cases</span>
+              {s.name} <span className="text-muted tabular-nums">· {nCases(s.cases)}</span>
             </li>
           ))}
         </ul>
-        <p className="mt-2.5 text-[11.5px] text-muted">FOB {f.fob}. Duty {f.duty}.</p>
+        <p className="mt-2.5 text-[11.5px] text-muted">{fill(words(KAI)["p-fob"], { fob: f.fob, duty: f.duty })}</p>
       </div>
       <KaiCards cards={data.styles} wide={wide} />
       <div className="kai-pane kai-rise rounded-[18px] px-3.5 py-1">
@@ -119,7 +121,7 @@ export function OrderCard({ data, wide }: { data: PlanOrder; wide?: boolean }) {
           </details>
         ))}
       </div>
-      <OpenPlan href={data.link} label="Open and adjust this plan" />
+      <OpenPlan href={data.link} label={words(KAI)["p-adjust"]} />
     </div>
   );
 }
@@ -129,7 +131,7 @@ export function CostCard({ data }: { data: PlanLanding }) {
     <div className="grid gap-2.5">
       <div className="kai-pane kai-rise rounded-[18px] p-3.5 text-[13px]">
         <p className="font-semibold">
-          {data.pairs.toLocaleString("en-US")} pairs to {data.country} · {data.landedPerPair} landed a pair
+          {fill(words(KAI)["p-cost"], { pairs: data.pairs.toLocaleString("en-US"), country: data.country, price: data.landedPerPair })}
         </p>
         <dl className="mt-2 grid gap-1">
           {Object.entries(data.breakdown).map(([k, v]) => (
@@ -139,19 +141,19 @@ export function CostCard({ data }: { data: PlanLanding }) {
             </div>
           ))}
           <div className="grid grid-cols-[88px_1fr] gap-2 border-t border-white/70 pt-1 font-semibold">
-            <dt>Total</dt>
+            <dt>{words(KAI)["p-total"]}</dt>
             <dd className="tabular-nums">{data.total}</dd>
           </div>
         </dl>
         <table className="mt-3 w-full text-left text-[12.5px] tabular-nums">
           <caption className="mb-1 text-left text-[12px] text-ink-2">
-            Selling at {data.price}: margin {data.margin}, break-even at {data.breakEven} sold
+            {fill(words(KAI)["p-sell"], { price: data.price, margin: data.margin, pct: data.breakEven })}
           </caption>
           <thead className="text-muted">
             <tr>
-              <th className="font-normal">Sold at full price</th>
-              <th className="font-normal">Profit</th>
-              <th className="font-normal">Return</th>
+              <th className="font-normal">{words(KAI)["p-full"]}</th>
+              <th className="font-normal">{words(KAI)["p-profit"]}</th>
+              <th className="font-normal">{words(KAI)["p-return"]}</th>
             </tr>
           </thead>
           <tbody>
@@ -164,7 +166,7 @@ export function CostCard({ data }: { data: PlanLanding }) {
             ))}
           </tbody>
         </table>
-        <p className="mt-2 text-[11.5px] text-muted">FOB {data.fob}. The rest sells at 50% off. {data.vatNote}</p>
+        <p className="mt-2 text-[11.5px] text-muted">{fill(words(KAI)["p-foot"], { fob: data.fob })} {data.vatNote}</p>
       </div>
       <OpenPlan href={data.link} />
     </div>

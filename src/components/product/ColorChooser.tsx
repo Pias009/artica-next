@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "../Icon";
 import { byId, categoryOf, groupOf, type Product } from "@/lib/products";
 import { useInquiry, useUI } from "@/lib/store";
+import { BUY, words } from "@/lib/site-words";
 
 /** The colours of one style group that are already in the inquiry list. */
 export function useGroupInList(group: Product[]) {
@@ -63,6 +64,7 @@ export function GroupAddButton({ id, className }: { id: string; className?: stri
     openDrawer();
   };
 
+  const w = words(BUY);
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== "Escape") return;
     e.stopPropagation();
@@ -104,7 +106,7 @@ export function GroupAddButton({ id, className }: { id: string; className?: stri
         >
           <div className="flex items-center justify-between gap-2">
             <p className="text-[13px] font-semibold">
-              Choose colours <span className="font-normal text-muted tabular-nums">· {picked.length} of {group.length}</span>
+              {w.choose} <span className="font-normal text-muted tabular-nums">· {picked.length} of {group.length}</span>
             </p>
             <button type="button" onClick={() => close()} aria-label="Close colour chooser" className="hit-44 relative grid size-7 place-items-center rounded-full text-ink-2 hover:bg-chip">
               <Icon name="close" className="size-3.5" />
@@ -147,10 +149,10 @@ export function GroupAddButton({ id, className }: { id: string; className?: stri
 
           <div data-dock-avoid className="mt-2 grid gap-1">
             <button type="button" onClick={send} disabled={!picked.length} className="btn btn-dark h-10! px-4! text-[13px]!">
-              Send inquiry <Icon name="arrow" className="size-3.5" />
+              {w.send} <Icon name="arrow" className="size-3.5" />
             </button>
             <button type="button" onClick={save} className="h-9 rounded-full text-[13px] font-semibold text-ink-2 hover:bg-chip hover:text-ink">
-              {inList.length && !picked.length ? "Remove from list" : "Save to list"}
+              {inList.length && !picked.length ? w.remove : w.save}
             </button>
           </div>
         </div>

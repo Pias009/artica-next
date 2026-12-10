@@ -8,9 +8,9 @@ import { useId, useMemo, useState, type KeyboardEvent } from "react";
 import { Icon } from "../Icon";
 import { track } from "../Track";
 import { filterProducts, inLine, LINE_LABEL, products, type Product, type ProductLine } from "@/lib/products";
+import { fill, SEARCH, words } from "@/lib/site-words";
 
 const RECENT_KEY = "cl-recent-searches";
-const POPULAR = ["Snow boot", "Chelsea", "Sandal", "Patent", "Loafer", "Insulated"];
 const LINES: ProductLine[] = ["men", "women", "kids"];
 const SHOWN = 6;
 
@@ -58,6 +58,8 @@ function Highlight({ text, q }: { text: string; q: string }) {
 export function NavSearch({ onDone }: { onDone: () => void }) {
   const router = useRouter();
   const id = useId();
+  const w = words(SEARCH);
+  const popular = w.terms.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 12);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   // Only mounted after the visitor opens search, so reading storage here can't mismatch the server render.
@@ -108,7 +110,7 @@ export function NavSearch({ onDone }: { onDone: () => void }) {
           aria-controls={`${id}-list`}
           aria-activedescendant={results[active] ? `${id}-${results[active].id}` : undefined}
           aria-autocomplete="list"
-          placeholder={`Search ${products.length} styles: name, colour, material…`}
+          placeholder={fill(w.hint, { n: products.length })}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -151,22 +153,22 @@ export function NavSearch({ onDone }: { onDone: () => void }) {
                 ))}
               </ul>
               <button type="button" onClick={openCatalog} className="mt-2 flex w-full items-center justify-between rounded-card px-3 py-3 text-[14px] font-semibold hover:bg-chip">
-                See all {all.length} {all.length === 1 ? "result" : "results"} in the catalog
+                {all.length === 1 ? w.one : fill(w.all, { n: all.length })}
                 <Icon name="arrow" className="size-4" />
               </button>
             </>
           ) : (
             <p role="status" className="px-2 py-6 text-center text-[15px] text-muted">
-              No styles match “{query.trim()}”. Try a type like <b className="text-ink">boot</b> or <b className="text-ink">sandal</b>, or a colour.
+              {fill(w.none, { q: query.trim() })}
             </p>
           )}
         </div>
       ) : (
         <div className="grid gap-5 px-2 pt-5 pb-2 sm:grid-cols-2">
           <div>
-            <p className="text-[13px] font-semibold text-ink-2">{recent.length ? "Recent searches" : "Popular searches"}</p>
+            <p className="text-[13px] font-semibold text-ink-2">{recent.length ? w.recent : w.popular}</p>
             <ul className="mt-2 flex flex-wrap gap-1.5">
-              {(recent.length ? recent : POPULAR).map((s) => (
+              {(recent.length ? recent : popular).map((s) => (
                 <li key={s}>
                   <button type="button" onClick={() => setQuery(s)} className={chip}>
                     {recent.length > 0 && <Icon name="clock" className="size-3.5" />}
@@ -177,7 +179,7 @@ export function NavSearch({ onDone }: { onDone: () => void }) {
             </ul>
           </div>
           <div>
-            <p className="text-[13px] font-semibold text-ink-2">Browse a line</p>
+            <p className="text-[13px] font-semibold text-ink-2">{w.lines}</p>
             <ul className="mt-2 flex flex-wrap gap-1.5">
               {LINES.map((l) => (
                 <li key={l}>

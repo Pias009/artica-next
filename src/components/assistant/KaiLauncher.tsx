@@ -13,6 +13,7 @@ import { useKai } from "./kai";
 import { KaiAvatar, KaiChat, KaiModeTabs } from "./KaiChat";
 import { ASSISTANT } from "@/lib/assistant/persona";
 import { SEASONS } from "@/lib/season";
+import { fill, FLOATING, words } from "@/lib/site-words";
 
 const NUDGE_KEY = "kai-nudged";
 const NUDGE_AFTER = 15_000;
@@ -75,6 +76,8 @@ export function KaiLauncher() {
   }, [open, setOpen]);
 
   if (hidden || (!deskOn("trade") && !deskOn("plan"))) return null;
+  const w = words(FLOATING);
+  const name = ASSISTANT.name;
   const show = () => {
     setNudge(false);
     setOpen(true);
@@ -82,17 +85,17 @@ export function KaiLauncher() {
 
   return (
     <>
-      {nudge && !open && (
+      {nudge && !open && w["show-kai-hi"] !== "off" && (
         <div role="status" className="kai-glass kai-dense kai-rise fixed right-[clamp(16px,3vw,32px)] bottom-[calc(86px+env(safe-area-inset-bottom,0px))] z-[39] w-[min(300px,calc(100vw-32px))] lg:bottom-[calc(150px+env(safe-area-inset-bottom,0px))] compact-dock:bottom-[calc(86px+env(safe-area-inset-bottom,0px))] rounded-[20px] p-4 text-[13.5px]">
           <button type="button" onClick={() => setNudge(false)} aria-label="Dismiss" className="absolute top-1 right-1 grid size-10 place-items-center rounded-full text-muted hover:bg-white/60">
             <Icon name="close" className="size-3.5" />
           </button>
-          <p className="pr-8 font-semibold">Hi, I&rsquo;m {ASSISTANT.name}, the trade assistant.</p>
+          <p className="pr-8 font-semibold">{fill(w["kai-hi"], { name })}</p>
           <p className="mt-1 text-ink-2">
-            Want the styles that sell best {season ? `this ${SEASONS[season].name.toLowerCase()}` : "right now"}, or help with MOQ and shipping?
+            {fill(w["kai-text"], { season: season ? `this ${SEASONS[season].name.toLowerCase()}` : "right now" })}
           </p>
           <button type="button" onClick={show} className="-mb-1 mt-1 min-h-11 font-semibold text-brand underline underline-offset-2">
-            Ask {ASSISTANT.name}
+            {fill(w["kai-ask"], { name })}
           </button>
         </div>
       )}
@@ -111,7 +114,7 @@ export function KaiLauncher() {
           )}
         >
           <KaiAvatar className="size-10 text-[16px]" state={open ? undefined : nudge ? "thinking" : undefined} />
-          <span className="hidden text-[14px] font-semibold md:inline">{open ? "Close" : `Ask ${ASSISTANT.name}`}</span>
+          <span className="hidden text-[14px] font-semibold md:inline">{open ? w["kai-close"] : fill(w["kai-ask"], { name })}</span>
           <span className="sr-only md:hidden">{open ? `Close ${ASSISTANT.name}` : `Ask ${ASSISTANT.name}, the trade assistant`}</span>
         </button>
       </InDock>
@@ -130,7 +133,7 @@ export function KaiLauncher() {
               <p className="text-[15px] leading-tight font-semibold">{ASSISTANT.name}</p>
               <p className="flex items-center gap-1.5 text-[12px] text-ink-2">
                 <span aria-hidden="true" className="size-1.5 rounded-full bg-[#2f9e6b] shadow-[0_0_0_3px_rgb(47_158_107/0.18)]" />
-                {mode === "plan" ? "Planning desk" : "Trade assistant"} · AI
+                {mode === "plan" ? w["kai-plan"] : w["kai-trade"]} · AI
               </p>
             </div>
             <Link href="/assistant" onClick={() => setOpen(false)} aria-label="Open the full chat page" title="Full page" className="grid size-11 place-items-center rounded-full text-ink-2 hover:bg-white/60 md:size-10">

@@ -14,6 +14,7 @@ import { products } from "@/lib/products";
 import { inSeason, seasonPicks } from "@/lib/season-products";
 import { SEASON_COOKIE, SEASONS, type SeasonId } from "@/lib/season";
 import { useToday } from "@/lib/useToday";
+import { fill, HOME_LABELS, words } from "@/lib/site-words";
 
 const noop = () => () => {};
 const cookieCountry = () => document.cookie.match(new RegExp(`(?:^|; )${SEASON_COOKIE.country}=([A-Z]{2})`))?.[1] ?? "";
@@ -165,8 +166,8 @@ export function SeasonPick() {
                       <span className="mt-1.5 block truncate text-[12.5px] text-ink-2">
                         {w && status !== "not-local" ? (
                           <>
-                            Sells {month(w.start)} – {month(w.end)}
-                            <span className="max-sm:sr-only"> in your market</span>
+                            {fill(words(HOME_LABELS).sells, { from: month(w.start), to: month(w.end) })}
+                            <span className="max-sm:sr-only"> {words(HOME_LABELS).market}</span>
                           </>
                         ) : (
                           season.edit

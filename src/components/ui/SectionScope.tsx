@@ -10,17 +10,22 @@ import { pageHidden } from "@/lib/content/live";
  */
 const Scope = createContext<string | null>(null);
 const Path = createContext("/");
+const Quiet = createContext(false);
 
-export function SectionScope({ id, path = "/", children }: { id: string; path?: string; children: ReactNode }) {
+/** `quiet`: shows the admin's words without marking them for the panel (another page's words, shown here too). */
+export function SectionScope({ id, path = "/", quiet = false, children }: { id: string; path?: string; quiet?: boolean; children: ReactNode }) {
   // on a page other than home, a section the admin hid stays in the markup (the panel reads its words from there), unseen
-  const hidden = path !== "/" && id !== "intro" && pageHidden(path, id);
+  const hidden = !quiet && path !== "/" && id !== "intro" && pageHidden(path, id);
   return (
     <Path value={path}>
-      <Scope value={id}>{hidden ? <div hidden>{children}</div> : children}</Scope>
+      <Quiet value={quiet}>
+        <Scope value={id}>{hidden ? <div hidden>{children}</div> : children}</Scope>
+      </Quiet>
     </Path>
   );
 }
 
 export const useSectionScope = () => useContext(Scope);
+export const useQuietScope = () => useContext(Quiet);
 /** The page the section's edits are saved under ("/" for the home page and the footer). */
 export const useScopePath = () => useContext(Path);

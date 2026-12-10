@@ -14,6 +14,7 @@ import {
   products,
 } from "@/lib/products";
 import { useUI } from "@/lib/store";
+import { fill, HOME_SHEETS, words } from "@/lib/site-words";
 
 const POINTS = [
   "Every style and size run",
@@ -110,7 +111,7 @@ export function LineSheetCta() {
             }}
           >
             <label htmlFor="ls-email" className="sr-only">
-              Work email
+              {words(HOME_SHEETS)["ls-email"]}
             </label>
             <Icon
               name="mail"
@@ -124,7 +125,7 @@ export function LineSheetCta() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Work email"
+              placeholder={words(HOME_SHEETS)["ls-email"]}
               className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted"
             />
             <button type="submit" className="btn btn-dark group/s">
@@ -173,23 +174,23 @@ export function LineSheetCta() {
               <div className="flex items-start justify-between gap-4 border-b border-line pb-4">
                 <div>
                   <p className="text-[13px] font-bold">
-                    CHIME LONG
+                    {words(HOME_SHEETS)["ls-brand"]}
                   </p>
                   <p className="mt-1 text-[20px] leading-none font-semibold tracking-[-0.02em]">
-                    Wholesale Line sheet
+                    {words(HOME_SHEETS)["ls-title"]}
                   </p>
                 </div>
                 <p className="text-right text-[13px] leading-snug text-muted tabular-nums">
-                  Wholesale · USD
+                  {words(HOME_SHEETS)["ls-right"]}
                   <br />
                   01 / {String(PAGES).padStart(2, "0")}
                 </p>
               </div>
 
               <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-4 pt-3 pb-1 text-[13px] font-semibold text-muted">
-                <span>Style</span>
-                <span className="w-16 text-right max-sm:hidden">Sizes</span>
-                <span className="w-14 text-right">Case</span>
+                <span>{words(HOME_SHEETS)["ls-style"]}</span>
+                <span className="w-16 text-right max-sm:hidden">{words(HOME_SHEETS)["ls-sizes"]}</span>
+                <span className="w-14 text-right">{words(HOME_SHEETS)["ls-case"]}</span>
               </div>
               <ul className="divide-y divide-line">
                 {ROWS.map((p) => (
@@ -221,15 +222,14 @@ export function LineSheetCta() {
                       {p.sizes.replace(/^US\s*/, "")}
                     </span>
                     <span className="w-14 text-right text-[13px] font-semibold tabular-nums">
-                      {PACK} prs
+                      {fill(words(HOME_SHEETS)["ls-prs"], { n: PACK })}
                     </span>
                   </li>
                 ))}
               </ul>
               <div className="mt-2 flex items-center justify-between gap-3 rounded-ph bg-tile px-3 py-2.5 text-[13px]">
                 <span className="text-ink-2">
-                  + {products.length - ROWS.length} more styles · MOQ {MOQ_PAIRS}{" "}
-                  pairs
+                  {fill(words(HOME_SHEETS)["ls-more"], { n: products.length - ROWS.length, moq: MOQ_PAIRS })}
                 </span>
               </div>
 
@@ -240,12 +240,12 @@ export function LineSheetCta() {
               >
                 <span className="grid size-[92px] rotate-[-14deg] place-items-center rounded-full border-2 border-dashed border-brand/60 bg-brand-soft text-center text-[13px] leading-tight font-bold text-brand-deep shadow-soft">
                   <span>
-                    TRADE
+                    {words(HOME_SHEETS)["ls-s1"]}
                     <br />
-                    PRICING
+                    {words(HOME_SHEETS)["ls-s2"]}
                     <br />
                     <span className="font-semibold tracking-normal">
-                      within 24h
+                      {words(HOME_SHEETS)["ls-s3"]}
                     </span>
                   </span>
                 </span>

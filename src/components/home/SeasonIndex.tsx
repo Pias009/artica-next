@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AddButton } from "../product/AddButton";
 import { byId, categoryOf, LINE_LABEL, MOQ_PAIRS, PACK } from "@/lib/products";
 import { useUI } from "@/lib/store";
+import { HOME_LABELS, nPairs, SMALL, words } from "@/lib/site-words";
 
 const DWELL = 4500; // ms on each style before the next comes up
 
@@ -118,9 +119,9 @@ export function SeasonIndex({ ids, label }: { ids: string[]; label: string }) {
         <div key={`t-${cur}`} className="mx-auto mt-2 flex max-w-[460px] items-end justify-between gap-4 motion-safe:animate-[panel-in_.6s_.15s_cubic-bezier(.22,1,.36,1)_both]">
           <dl className="grid grid-cols-3 gap-x-3 sm:gap-x-6">
             {[
-              ["Minimum", `${MOQ_PAIRS} pairs`],
-              ["Case", `${PACK} pairs`],
-              ["Sizes", p.sizes],
+              [words(HOME_LABELS).min, nPairs(MOQ_PAIRS)],
+              [words(HOME_LABELS).case, nPairs(PACK)],
+              [words(HOME_LABELS).sizes, p.sizes],
             ].map(([k, v]) => (
               <div key={k} className="min-w-0">
                 <dt className="text-[13px] text-ink-2">{k}</dt>
@@ -196,7 +197,7 @@ export function SeasonIndex({ ids, label }: { ids: string[]; label: string }) {
             <svg viewBox="0 0 24 24" aria-hidden="true" className="size-3.5 fill-current">
               {paused ? <path d="M8 5.5v13l10.5-6.5z" /> : <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />}
             </svg>
-            {paused ? "Play" : "Pause"}
+            {paused ? words(SMALL).play : words(SMALL).pause}
           </button>
         )}
       </div>

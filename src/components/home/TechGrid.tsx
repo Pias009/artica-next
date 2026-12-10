@@ -53,10 +53,14 @@ export function TechGrid({
           <div key={t.title} data-reveal className="flex flex-col gap-2 rounded-card bg-tile p-5">
             <Icon name={t.icon} className="size-6 stroke-[1.4] text-glacier" />
             <span className="mt-4 text-[28px] leading-none font-semibold tracking-[-0.03em] tabular-nums">
-              <span aria-hidden="true" data-num={t.value} data-suffix={t.suffix}>
-                {fmt(t.value, t.suffix)}
-              </span>
-              <span className="sr-only">{fmt(t.value, t.suffix)}</span>
+              {t.text ?? (
+                <>
+                  <span aria-hidden="true" data-num={t.value} data-suffix={t.suffix}>
+                    {fmt(t.value, t.suffix)}
+                  </span>
+                  <span className="sr-only">{fmt(t.value, t.suffix)}</span>
+                </>
+              )}
             </span>
             <b className="text-[15px] font-semibold">{t.title}</b>
             <span className="text-[13px] leading-snug text-muted">{t.note}</span>

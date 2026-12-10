@@ -9,185 +9,32 @@ import { FullPage, ProductAside, ProductForm } from "./products/ProductForm";
 import type { LibraryPhoto } from "./products/PhotoField";
 import { NewNowPanel } from "./pages/NewNowPanel";
 import { NewNowPageMain, NewNowPageWords, pageDraftOf } from "./pages/NewNowPageEditor";
+import { PartWords } from "./pages/PartWords";
 import { ImageField, SeasonTabs, SectionProducts, StyleField } from "./pages/SectionParts";
 import { saveMerchAction, savePagesAction, saveProductsAction, type SaveResult } from "@/app/admin/content-actions";
 import { HOME_LISTS, liveCatalog, SHOWN_NOTE } from "@/lib/admin/home-products";
-import type { PanelData } from "@/lib/admin/panel";
 import type { Block } from "@/lib/admin/page-blocks";
+import { isChanged, toEdits, toPages, WHOLE_SITE, type AdminPage, type Section } from "@/lib/admin/pages-edit";
 import { autofill, blankDraft, fromTemplate, problems, toItem, toPayload, uniqueSlug, vocabOf, type Item } from "@/lib/admin/product-draft";
-import type { Merch, PageEdit } from "@/lib/content/model";
+import type { Merch } from "@/lib/content/model";
 import type { CopyIdea } from "@/lib/assistant/admin-ai";
-import { FOOTER_BLOCK, homeOrder } from "@/lib/home-sections";
+import { FOOTER_BLOCK } from "@/lib/home-sections";
 import { categoryFor } from "@/lib/product-categories";
 import { hotList, NEW_NOW_LABEL, NEW_NOW_PAGE_MAX, NEW_NOW_PATH, newNowPageList, newNowPageSettings, newNowParts, newNowSettings } from "@/lib/merch";
 import { LINE_LABEL } from "@/lib/products";
 import { SEASONS, type SeasonId } from "@/lib/season";
 
-type Section = {
-  id: string;
-  label: string;
-  kind: string;
-  copy: boolean;
-  visible: boolean;
-  title: string;
-  sub: string;
-  /** The words as built, shown as the placeholder (other pages; the home page's live in the sections themselves). */
-  builtTitle?: string;
-  /** null: this heading has no supporting line to rewrite. */
-  builtSub?: string | null;
-  hideable: boolean;
-  movable: boolean;
-  /** Home sections whose words follow the season: edited in Seasons. */
-  seasonal?: boolean;
-  /**
-   * Every other piece of the section: its words, photos (kind "image") and the styles it names (kind "style"), each
-   * with its label, what shows as built, and the admin's value ("" keeps what's built).
-   */
-  fields: { key: string; label: string; text: string; value: string; kind: "text" | "image" | "style" }[];
-  /** The styles the section shows on the page now (ids), for sections that show styles. */
-  products?: string[];
-};
-type AdminPage = {
-  path: string;
-  name: string;
-  summary: string;
-  group: string;
-  views: number;
-  published: boolean;
-  title: string;
-  description: string;
-  sections: Section[];
-  /** The page couldn't be read for its headings just now. */
-  unread: boolean;
-};
-
-/** Words compared as the page shows them: spacing and line breaks don't count as a change. */
-const norm = (t: string) => t.replace(/\s+/g, " ").trim();
-/** What to save for a box: its words if they differ from the site's own, else nothing (the site keeps its own). */
-const own = (value: string, built: string | null | undefined) => (norm(value) && norm(value) !== norm(built ?? "") ? value.trim() : "");
-/** Whether a field was changed from what's built: a text box against its words, a photo or style when chosen. */
-export const isChanged = (f: { kind: string; value: string; text: string }) => (f.kind === "text" ? !!own(f.value, f.text) : !!f.value.trim());
-
-/** A field with its value: text boxes start with the words showing now; photos and styles empty ("as built"). */
-const withValue = (f: Block["fields"][number], saved?: string) => ({ ...f, kind: f.kind ?? "text", value: saved ?? (f.kind === "text" || !f.kind ? f.text : "") });
-
-/**
- * The site's pages with the saved edits applied: the home page's sections (shown, hidden, ordered, rewritten), and on
- * every other page its intro and section headings, read from the page itself (rewritten, sections shown or hidden).
- */
-function toPages(d: PanelData, blocks: Record<string, Block[] | null>): AdminPage[] {
-  return d.pages.map((p) => {
-    const e = d.content.pages[p.path] ?? {};
-    const sections =
-      p.path === "/"
-        ? homeOrder(e.sections).map(({ id, visible }) => {
-            const meta = d.homeSections.find((h) => h.id === id)!;
-            const copy = e.sections?.find((x) => x.id === id);
-            // the words as built, read from the home page itself
-            const built = blocks["/"]?.find((b) => b.id === id);
-            return {
-              id,
-              label: meta.label,
-              kind: meta.kind,
-              copy: meta.copy,
-              seasonal: "seasonal" in meta,
-              visible,
-              // the boxes hold the words showing now (the admin's, else the section's own), ready to edit
-              title: copy?.title ?? built?.title ?? "",
-              sub: copy?.sub ?? built?.sub ?? "",
-              builtTitle: built?.title,
-              builtSub: built ? (built.sub ?? "") : undefined,
-              fields: (built?.fields ?? []).map((f) => withValue(f, e.copy?.[f.key])),
-              products: built?.products,
-              hideable: true,
-              movable: true,
-            } as Section;
-          }).concat(footerOf(blocks["/"], e.copy))
-        : (blocks[p.path] ?? []).filter((b) => b.id !== FOOTER_BLOCK.id).map((b) => ({
-            id: b.id,
-            label: b.label,
-            kind: b.kind,
-            // a section with no heading (a photo band) has no headline to rewrite, only its fields
-            copy: !!b.title,
-            visible: !e.hidden?.includes(b.id),
-            title: e.copy?.[`${b.id}.title`] ?? b.title,
-            sub: e.copy?.[`${b.id}.sub`] ?? b.sub ?? "",
-            builtTitle: b.title,
-            builtSub: b.sub,
-            fields: b.fields.map((f) => withValue(f, e.copy?.[f.key])),
-            hideable: b.hideable,
-            movable: false,
-          }));
-    return {
-      ...p,
-      published: e.published !== false,
-      title: e.title ?? "",
-      description: e.description ?? "",
-      sections,
-      unread: p.path !== "/" && !blocks[p.path],
-    };
-  });
-}
-
-/** The footer's box, read from the home page: its words only (it can't be moved or hidden), kept with the home page's. */
-function footerOf(blocks: Block[] | null | undefined, saved: Record<string, string> | undefined): Section[] {
-  const b = blocks?.find((x) => x.id === FOOTER_BLOCK.id);
-  if (!b) return [];
-  const { id, label, kind } = FOOTER_BLOCK;
-  return [{ id, label, kind, copy: false, visible: true, title: "", sub: "", fields: b.fields.map((f) => withValue(f, saved?.[f.key])), hideable: false, movable: false }];
-}
-
-/** Only what differs from the site as built is saved. */
-function toEdits(pages: AdminPage[], d: PanelData): Record<string, PageEdit> {
-  const builtOrder = d.homeSections.map((h) => h.id).join();
-  return Object.fromEntries(
-    pages.flatMap((p) => {
-      const home = p.path === "/";
-      // the home page's own sections (the footer's box is listed with them, but has no place in their order)
-      const ordered = p.sections.filter((x) => x.movable);
-      const changed =
-        home &&
-        ordered.length &&
-        (ordered.map((x) => x.id).join() !== builtOrder || ordered.some((x) => !x.visible || own(x.title, x.builtTitle) || own(x.sub, x.builtSub)));
-      // every field the admin wrote; home headlines and lines live with the section order instead
-      const copy = Object.fromEntries(
-        p.sections.flatMap((x) => [
-          ...(!home && own(x.title, x.builtTitle) ? [[`${x.id}.title`, own(x.title, x.builtTitle)]] : []),
-          ...(!home && own(x.sub, x.builtSub) ? [[`${x.id}.sub`, own(x.sub, x.builtSub)]] : []),
-          ...x.fields.filter(isChanged).map((f) => [f.key, f.value.trim()]),
-        ]),
-      );
-      const hidden = home ? [] : p.sections.filter((x) => !x.visible).map((x) => x.id);
-      const e: PageEdit = {
-        ...(!p.published && { published: false }),
-        ...(p.title.trim() && { title: p.title.trim() }),
-        ...(p.description.trim() && { description: p.description.trim() }),
-        ...(Object.keys(copy).length && { copy }),
-        ...(hidden.length && { hidden }),
-        ...(changed && {
-          sections: ordered.map((x) => ({
-            id: x.id,
-            visible: x.visible,
-            ...(own(x.title, x.builtTitle) && { title: own(x.title, x.builtTitle) }),
-            ...(own(x.sub, x.builtSub) && { sub: own(x.sub, x.builtSub) }),
-          })),
-        }),
-      };
-      return Object.keys(e).length ? [[p.path, e]] : [];
-    }),
-  );
-}
-
 /** Where a section is on the live site: the home page's anchor before it, another page's heading, or the page's top. */
 const onSite = (path: string, id: string) => (path === "/" ? `/#s-${id}` : id === "intro" ? path : `${path}#${id}`);
 
 /** Opens the section on the live site in a new tab, scrolled to it and outlined for a moment. */
-function SiteLink({ path, id, label, hidden, big = false }: { path: string; id: string; label: string; hidden: boolean; big?: boolean }) {
+function SiteLink({ path, id, at, label, hidden, big = false }: { path: string; id: string; at?: string; label: string; hidden: boolean; big?: boolean }) {
+  if (at === "") return null;
   if (hidden)
     return big ? <span className="text-[12.5px] font-semibold text-ink/40">Hidden: not on the page</span> : null;
   return (
     <a
-      href={onSite(path, id)}
+      href={at ?? onSite(path, id)}
       target="_blank"
       rel="noreferrer"
       aria-label={big ? undefined : `See ${label} on the page`}
@@ -203,7 +50,7 @@ function SiteLink({ path, id, label, hidden, big = false }: { path: string; id: 
   );
 }
 
-const GROUPS = ["Shop", "Wholesale terms", "Buyer tools", "Company", "Legal"];
+const GROUPS = [WHOLE_SITE, "Shop", "Wholesale terms", "Buyer tools", "Company", "Legal"];
 
 /** Everything the view edits: the pages, the home page's showcases, and the styles shown in them. */
 type Draft = { pages: AdminPage[]; merch: Merch; items: Item[] };
@@ -260,6 +107,9 @@ export function Pages({ blocks, season: siteSeason }: { blocks: Record<string, B
   // the New & Now page (/catalog?new=1) has its own editor; it isn't one of the pages read for their headings
   const nnPage = path === NEW_NOW_PATH;
   const page = pages.find((p) => p.path === path) ?? pages[0];
+  const realPages = pages.filter((p) => !p.at);
+  // the product pages' parts are seen on one of the styles
+  const seenAt = (s: Section) => (s.at === "/products" ? `/products/${items.find((p) => p.live)?.slug ?? ""}` : s.at);
   const section = page.sections.find((s) => s.id === sectionId) ?? null;
   const changes = useMemo(
     () =>
@@ -363,7 +213,7 @@ export function Pages({ blocks, season: siteSeason }: { blocks: Record<string, B
     <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)_minmax(0,460px)]">
       {/* the page list */}
       <Card i={0} className="lg:sticky lg:top-6 lg:row-span-2 lg:self-start xl:row-span-1">
-        <CardHead title="Site pages" sub={`${pages.length} pages, ${pages.filter((p) => p.published).length} published · views in 7 days`} />
+        <CardHead title="Site pages" sub={`${realPages.length} pages, ${realPages.filter((p) => p.published).length} published · views in 7 days`} />
         <label className="mt-4 flex items-center gap-2 rounded-full bg-white/80 px-4 ring-1 ring-ink/10 focus-within:ring-2 focus-within:ring-ink">
           <AdminIcon name="page" className="size-4 text-ink/45" />
           <span className="sr-only">Find a page</span>
@@ -374,7 +224,7 @@ export function Pages({ blocks, season: siteSeason }: { blocks: Record<string, B
             className="min-h-10 w-full bg-transparent text-[14px] outline-none placeholder:text-ink/40"
           />
         </label>
-        <nav aria-label="Pages" className="mt-4 grid max-h-[62vh] gap-4 overflow-y-auto pr-1">
+        <nav aria-label="Pages" className="mt-4 grid max-h-[62vh] grid-cols-[minmax(0,1fr)] gap-4 overflow-y-auto pr-1">
           {GROUPS.map((g) => {
             const items = list.filter((p) => p.group === g);
             const withNn = g === "Shop" && ("new & now page" + NEW_NOW_PATH).includes(query.toLowerCase());
@@ -401,10 +251,10 @@ export function Pages({ blocks, season: siteSeason }: { blocks: Record<string, B
                         <span className={clsx("size-1.5 flex-none rounded-full", p.published ? "bg-emerald-500" : "bg-ink/25")} />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[14px] font-medium">{p.name}</span>
-                          <span className={clsx("block truncate text-[12px]", p.path === path ? "text-white/60" : "text-ink/45")}>{p.path}</span>
+                          <span className={clsx("block truncate text-[12px]", p.path === path ? "text-white/60" : "text-ink/45")}>{p.at ? p.summary : p.path}</span>
                         </span>
                         <span className={clsx("text-[12px] tabular-nums", p.path === path ? "text-white/60" : "text-ink/45")}>
-                          {p.views.toLocaleString("en-US")}
+                          {p.at ? "" : p.views.toLocaleString("en-US")}
                         </span>
                       </button>
                     </li>
@@ -471,19 +321,20 @@ export function Pages({ blocks, season: siteSeason }: { blocks: Record<string, B
                   <p className="text-[12.5px] text-ink/50">{page.group}</p>
                   <h2 className="mt-0.5 text-[24px] font-light tracking-[-0.01em]">{page.name}</h2>
                   <a
-                    href={page.path}
+                    href={page.at ?? page.path}
                     target="_blank"
                     rel="noreferrer"
                     className="mt-1 inline-flex min-h-8 items-center gap-1.5 text-[13px] font-semibold text-ink/60 hover:text-ink"
                   >
-                    {page.path} <AdminIcon name="up" className="size-3.5 rotate-45" />
+                    {page.at ? "See it on the site" : page.path} <AdminIcon name="up" className="size-3.5 rotate-45" />
                   </a>
                 </div>
-                <label className="flex items-center gap-3 rounded-full bg-white/70 py-2 pr-2 pl-4 text-[13px] font-semibold">
+                {!page.at && <label className="flex items-center gap-3 rounded-full bg-white/70 py-2 pr-2 pl-4 text-[13px] font-semibold">
                   Published
                   <Toggle label="Published" checked={page.published} onChange={(v) => page.path !== "/" && editPage((p) => ({ ...p, published: v }))} />
-                </label>
+                </label>}
               </div>
+              {page.at ? <p className="mt-3 text-[13.5px] text-ink/60">{page.summary} What you change here changes everywhere it shows.</p> : <>
               <div className="mt-5 grid gap-4 md:grid-cols-2">
                 <Field label="Search title" value={page.title} max={70} placeholder={page.name} onChange={(v) => editPage((p) => ({ ...p, title: v }))} />
                 <Field
@@ -502,6 +353,7 @@ export function Pages({ blocks, season: siteSeason }: { blocks: Record<string, B
                     ? "Leave the fields empty to keep the page's own title and description."
                     : "Unpublished: visitors get “page not found” and it leaves the sitemap."}
               </p>
+              </>}
             </Card>
 
             {page.sections.length === 0 ? (
@@ -516,7 +368,7 @@ export function Pages({ blocks, season: siteSeason }: { blocks: Record<string, B
             ) : (
               <Card i={2}>
                 <CardHead
-                  title="Sections"
+                  title={page.at ? "Parts" : "Sections"}
                   sub={page.path === "/" ? "Drag to reorder; the eye shows or hides a section" : "Pick one to rewrite it; the eye shows or hides a section"}
                   right={
                     <span className="text-[13px] text-ink/50 tabular-nums">
@@ -561,7 +413,7 @@ export function Pages({ blocks, season: siteSeason }: { blocks: Record<string, B
                         <span className="rounded-full bg-ink/[0.06] px-2 py-0.5 text-[11px] font-medium text-ink/55">{s.kind}</span>
                       </button>
                       <span className="flex opacity-60 transition-opacity group-hover:opacity-100">
-                        <SiteLink path={page.path} id={s.id} label={s.label} hidden={!s.visible} />
+                        <SiteLink path={page.path} id={s.id} at={seenAt(s)} label={s.label} hidden={!s.visible} />
                         {s.movable && (
                           <>
                             <button
@@ -613,9 +465,10 @@ export function Pages({ blocks, season: siteSeason }: { blocks: Record<string, B
           <>
             <CardHead
               title={section.label}
-              sub={section.kind === "Intro" ? `The opening of ${page.name}` : `${section.kind} section on ${page.name}`}
-              right={<SiteLink path={page.path} id={section.id} label={section.label} hidden={!section.visible} big />}
+              sub={section.shared ? `${page.name} · shows across the site` : section.kind === "Intro" ? `The opening of ${page.name}` : `${section.kind} section on ${page.name}`}
+              right={<SiteLink path={page.path} id={section.id} at={seenAt(section)} label={section.label} hidden={!section.visible} big />}
             />
+            {section.note && <p className="mt-3 text-[13px] text-ink/60">{section.note}</p>}
             {!section.visible && <p className="mt-3 rounded-xl bg-ink/[0.05] px-3 py-2 text-[12.5px] text-ink/60">Hidden on the site. Everything in it can still be edited, ready for when it&apos;s shown.</p>}
             {section.copy && (
               <div className="mt-4 grid gap-4">
@@ -730,7 +583,9 @@ export function Pages({ blocks, season: siteSeason }: { blocks: Record<string, B
                 </div>
               </details>
             )}
-            {section.fields.some((f) => f.kind === "text") && (
+            {section.shared && section.id !== FOOTER_BLOCK.id ? (
+              <PartWords key={section.id} fields={section.fields} onChange={(key, value) => editSection(section.id, { fields: section.fields.map((x) => (x.key === key ? { ...x, value } : x)) })} />
+            ) : section.fields.some((f) => f.kind === "text") && (
               <details open className="mt-4 rounded-2xl bg-white/60 p-3 [&_summary::-webkit-details-marker]:hidden">
                 <summary className="flex cursor-pointer items-center justify-between text-[13px] font-semibold">
                   All the section&apos;s text{" "}
@@ -755,7 +610,7 @@ export function Pages({ blocks, season: siteSeason }: { blocks: Record<string, B
               </details>
             )}
             {!section.copy ? (
-              section.seasonal ? (
+              section.shared && section.id !== FOOTER_BLOCK.id ? null : section.seasonal ? (
                 <p className="mt-4 text-[13.5px] text-ink/60">
                   Its headline, words and photo change with the season. Edit them for each season in{" "}
                   <a href="/admin/seasons" className="font-semibold text-ink underline">

@@ -14,6 +14,7 @@ import { categoryOf, getProduct, inLine, LINE_LABEL, MOQ_PAIRS, PACK, type Produ
 import { SEASONS, type SeasonId } from "@/lib/season";
 import { lineFor, seasonPicks } from "@/lib/season-products";
 import { useUI } from "@/lib/store";
+import { fill, HOME_LABELS, nPairs, words } from "@/lib/site-words";
 
 export type HeroSeasonCopy = {
   eyebrowBadge: string;
@@ -279,7 +280,7 @@ export function HeroSpotlight() {
                 <span className="relative inline-flex size-2 rounded-full bg-brand" />
               </span>
               <span className="text-[13px] font-bold text-ink">
-                {theme.edit} · in production now
+                {theme.edit} {words(HOME_LABELS)["hero-tag"]}
               </span>
             </div>
           </div>
@@ -421,7 +422,7 @@ export function HeroSpotlight() {
                   <span className="text-[16px] font-semibold text-ink animate-rise-in">{s.p.name}</span>
                 </div>
                 <span className="text-[13px] text-muted whitespace-nowrap">
-                  {LINE_LABEL[s.p.line]} · {categoryOf(s.p)} · <strong className="font-semibold text-ink-2">{MOQ_PAIRS} pairs</strong>
+                  {LINE_LABEL[s.p.line]} · {categoryOf(s.p)} · <strong className="font-semibold text-ink-2">{nPairs(MOQ_PAIRS)}</strong>
                 </span>
               </div>
 
@@ -510,7 +511,7 @@ export function HeroSpotlight() {
                     <Txt k={`${c.line}.kinds`} label={`${LINE_LABEL[c.line]} card: kinds of shoe`} className="mt-0.5 truncate text-[13px] text-muted">{c.kinds}</Txt>
                     <span className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[13px] font-semibold">
                       <span className="whitespace-nowrap">
-                        {inLine(c.line).length} styles · {PACK}/case
+                        {fill(words(HOME_LABELS)["hero-card"], { n: inLine(c.line).length, pack: PACK })}
                       </span>
                       <span className="inline-flex items-center gap-1 whitespace-nowrap text-brand">
                         <Txt k="shop" label="Line cards: link">Shop</Txt> <Icon name="arrow" className="size-3.5 transition-transform duration-300 ease-soft group-hover:translate-x-1.5" />

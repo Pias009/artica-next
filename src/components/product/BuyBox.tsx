@@ -9,6 +9,7 @@ import { byId, groupOf, MOQ_CASES, PACK, STEP_CASES } from "@/lib/products";
 import { describe } from "@/lib/availability";
 import { availabilityOf } from "@/lib/content/live";
 import { useInquiry, useUI } from "@/lib/store";
+import { BUY, fill, nCases, nPairs, words } from "@/lib/site-words";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
@@ -62,6 +63,7 @@ export function BuyBox({ id }: { id: string }) {
 
   // set per style in the admin panel; made to order unless the desk says otherwise
   const avail = describe(availabilityOf(id));
+  const w = words(BUY);
   return (
     <div className="rounded-card bg-tile p-4">
       <p
@@ -76,10 +78,10 @@ export function BuyBox({ id }: { id: string }) {
       </p>
       {/* 1. colours */}
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[13px] font-semibold text-ink-2">{group.length > 1 ? "Choose colours" : "Colour"}</span>
+        <span className="text-[13px] font-semibold text-ink-2">{group.length > 1 ? w.choose : w.colour}</span>
         {group.length > 1 && (
           <span className="text-[12.5px] text-muted tabular-nums">
-            {picked.length} of {group.length} selected
+            {fill(w.of, { n: picked.length, all: group.length })}
           </span>
         )}
       </div>
@@ -116,13 +118,13 @@ export function BuyBox({ id }: { id: string }) {
       {/* 2. quantity per colour */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
         <div>
-          <span className="block text-[13px] font-semibold text-ink-2">Cases per colour</span>
+          <span className="block text-[13px] font-semibold text-ink-2">{w.cases}</span>
           <span className="block text-[13px] text-muted tabular-nums">
-            {picked.length > 1 ? `${picked.length} colours × ${cases} cases · ` : `${cases} cases · `}
-            <b className="text-ink">{fmt(pairs)} pairs</b>
+            {picked.length > 1 ? fill(w.colours, { n: picked.length, cases: nCases(cases) }) : nCases(cases)} ·{" "}
+            <b className="text-ink">{nPairs(pairs)}</b>
           </span>
         </div>
-        <div className="flex items-center gap-1 rounded-full bg-surface p-1" role="group" aria-label="Cases per colour">
+        <div className="flex items-center gap-1 rounded-full bg-surface p-1" role="group" aria-label={w.cases}>
           <button type="button" onClick={() => change(-1)} aria-label="Fewer cases" className="hit-44 relative grid size-9 place-items-center rounded-full hover:bg-chip">
             <Icon name="minus" />
           </button>
@@ -138,25 +140,25 @@ export function BuyBox({ id }: { id: string }) {
         {dirty ? (
           <button type="button" onClick={save} disabled={!picked.length && !inList.length} className="btn btn-line h-12">
             <Icon name={inList.length ? "check" : "plus"} />
-            {inList.length ? (picked.length ? "Update list" : "Remove from list") : "Add to list"}
+            {inList.length ? (picked.length ? w.update : w.remove) : w.add}
           </button>
         ) : (
           <button type="button" onClick={() => openDrawer()} className="btn btn-line h-12">
             <Icon name="check" />
-            In your list
+            {w.added}
           </button>
         )}
         <button type="button" onClick={send} disabled={!picked.length} className="btn btn-dark h-12">
-          Send inquiry <Icon name="arrow" className="size-4" />
+          {w.send} <Icon name="arrow" className="size-4" />
         </button>
       </div>
       <div className="mt-3 flex flex-wrap gap-x-5">
         {/* just an email: the box sends this style's details (and the list's) to the buyer */}
         <AskInquiryButton product={id} className="inline-flex min-h-11 items-center gap-2 text-[13px] font-semibold text-ink-2 hover:text-ink">
-          <Icon name="mail" className="size-4" /> Ask inquiry by email
+          <Icon name="mail" className="size-4" /> {w.email}
         </AskInquiryButton>
         <button type="button" onClick={() => openDrawer(undefined, undefined, `Sample request: ${picked.map((x) => byId[x].name).join(", ") || p.name}. One pair each.`)} className="inline-flex min-h-11 items-center gap-2 text-[13px] font-semibold text-ink-2 hover:text-ink">
-          <Icon name="sample" className="size-4" /> Request a sample first
+          <Icon name="sample" className="size-4" /> {w.sample}
         </button>
       </div>
     </div>

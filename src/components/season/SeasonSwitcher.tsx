@@ -8,6 +8,7 @@ import { onSeason } from "./live";
 import { usePickSeason } from "./pickSeason";
 import { useCountryName } from "./SeasonContext";
 import { isSeason, SEASON_COOKIE, SEASON_IDS, SEASONS } from "@/lib/season";
+import { SEASON_WORDS, words, SMALL } from "@/lib/site-words";
 
 const read = (name: string) => document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`))?.[1];
 /** The season on show (the theme script set it) and whether the visitor picked it by hand. */
@@ -60,7 +61,7 @@ export function SeasonSwitcher() {
           id={`${uid}-menu`}
           className="absolute top-full right-0 z-[60] mt-2 w-64 rounded-card bg-white p-2 text-left text-ink shadow-float ring-1 ring-ink/8"
         >
-          <p className="px-3 pt-2 pb-1 text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">Show styles for</p>
+          <p className="px-3 pt-2 pb-1 text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">{words(SEASON_WORDS).menu}</p>
           <ul>
             <li>
               <button
@@ -72,7 +73,7 @@ export function SeasonSwitcher() {
                 className={clsx("flex min-h-11 w-full items-center gap-2.5 rounded-ph px-3 text-[14px] hover:bg-tile", mode === "auto" && "font-semibold")}
               >
                 <Icon name="pin" className="size-4!" />
-                <span className="flex-1 text-left">Auto{country ? ` (${country})` : ", by location"}</span>
+                <span className="flex-1 text-left">{words(SEASON_WORDS).auto}{country ? ` (${country})` : words(SMALL).location}</span>
                 {mode === "auto" && <Icon name="check" className="size-4! text-brand" />}
               </button>
             </li>

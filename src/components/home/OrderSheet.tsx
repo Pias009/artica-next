@@ -11,6 +11,7 @@ import { SectionHead } from "../ui/SectionHead";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { byId, CASE_PACK, LEAD, LINE_LABEL, PACK } from "@/lib/products";
 import { useInquiry, useUI } from "@/lib/store";
+import { CARD, fill, HOME_SHEETS, nCases, nStyles, words } from "@/lib/site-words";
 
 const EXAMPLE = [
   { id: "p04", cases: 25 },
@@ -74,7 +75,7 @@ export function OrderSheet() {
         <TxtCatalog items={[["example", "Note over the example sheet", "Example sheet. Add styles with + to build your own."]]} />
         <p className="mb-5 flex items-center justify-center gap-2 text-[14px] text-ink-2">
           <span className={clsx("size-2 rounded-full", example ? "bg-muted" : "bg-glacier")} />
-          {example ? text("example", "Example sheet. Add styles with + to build your own.") : `Built from your inquiry list · ${rows.length} style${rows.length > 1 ? "s" : ""}`}
+          {example ? text("example", "Example sheet. Add styles with + to build your own.") : fill(words(HOME_SHEETS).built, { styles: nStyles(rows.length) })}
         </p>
 
         <article
@@ -86,7 +87,7 @@ export function OrderSheet() {
           <header className="flex flex-wrap items-start justify-between gap-6 border-b-2 border-ink pb-5">
             <div>
               <Logo />
-              <p className="mt-2 text-[13px] font-semibold text-brand">Guangzhou Chime Long Trading Co., Ltd</p>
+              <p className="mt-2 text-[13px] font-semibold text-brand">{words(HOME_SHEETS).company}</p>
               <Txt as="p" k="sheet" label="Sheet title" className="mt-4 text-[clamp(26px,3vw,36px)] leading-none font-semibold tracking-[-0.03em]">Order sheet</Txt>
               <Txt as="p" k="sheet-sub" label="Under the sheet title" className="mt-1 text-[14px] text-muted">Wholesale · Trade buyers only</Txt>
             </div>
@@ -107,10 +108,10 @@ export function OrderSheet() {
 
           {/* column heads */}
           <div className="mt-6 hidden grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)_72px_80px] gap-4 border-b border-line pb-2 text-[12px] font-semibold tracking-[0.04em] text-muted uppercase md:grid">
-            <span>Style</span>
-            <span>Pairs per size</span>
-            <span className="text-right">Cases</span>
-            <span className="text-right">Pairs</span>
+            <span>{words(HOME_SHEETS).style}</span>
+            <span>{words(HOME_SHEETS).size}</span>
+            <span className="text-right">{words(HOME_SHEETS).cases}</span>
+            <span className="text-right">{words(HOME_SHEETS).pairs}</span>
           </div>
 
           <ol>
@@ -128,7 +129,7 @@ export function OrderSheet() {
                       <Image src={p.outer.src} alt="" fill sizes="56px" className="object-contain p-1" />
                     </span>
                     <span className="min-w-0 leading-tight">
-                      <b className="block truncate text-[15px] font-semibold">Chime Long {p.name}</b>
+                      <b className="block truncate text-[15px] font-semibold">{words(CARD).brand} {p.name}</b>
                       <span className="block truncate text-[12.5px] text-muted">
                         {p.color.name} · {LINE_LABEL[p.line]} · {p.sizes}
                       </span>
@@ -136,7 +137,7 @@ export function OrderSheet() {
                   </div>
 
                   <table className="col-span-2 w-full max-w-[420px] border-collapse text-center text-[12.5px] tabular-nums md:col-span-1">
-                    <caption className="sr-only">Pairs per size for Chime Long {p.name}</caption>
+                    <caption className="sr-only">{words(HOME_SHEETS).size}: {words(CARD).brand} {p.name}</caption>
                     <thead>
                       <tr>
                         {pack.map(([size]) => (
@@ -158,7 +159,7 @@ export function OrderSheet() {
                   </table>
 
                   <p className="col-start-2 row-start-1 self-center text-right text-[15px] tabular-nums md:col-auto md:row-auto">
-                    <span className="text-muted md:hidden">Cases </span>
+                    <span className="text-muted md:hidden">{words(HOME_SHEETS).cases} </span>
                     <b className="font-semibold">{l.cases}</b>
                   </p>
                   <p className="hidden text-right text-[15px] font-semibold tabular-nums md:block">{fmt(l.cases * PACK)}</p>
@@ -171,11 +172,15 @@ export function OrderSheet() {
           <div className="mt-5 grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
             <div className="grid gap-1.5 text-[13px] text-ink-2">
               <p>
-                <b className="font-semibold text-ink">Prices:</b> <Txt k="prices" label="Prices note">tier pricing quoted on request, within 24 hours.</Txt>
+                <b className="font-semibold text-ink">{words(HOME_SHEETS).prices}</b> <Txt k="prices" label="Prices note">tier pricing quoted on request, within 24 hours.</Txt>
               </p>
               <p>
-                <b className="font-semibold text-ink">Lead time:</b> samples {LEAD.samples.replace("d", " days")}, production {LEAD.bulk.replace("d", " days")}, delivery{" "}
-                {LEAD.delivery.replace("d", " days")}.
+                <b className="font-semibold text-ink">{words(HOME_SHEETS).lead}</b>{" "}
+                {fill(words(HOME_SHEETS)["lead-text"], {
+                  samples: LEAD.samples.replace("d", " days"),
+                  production: LEAD.bulk.replace("d", " days"),
+                  delivery: LEAD.delivery.replace("d", " days"),
+                })}
               </p>
               <p className="mt-6 flex items-end gap-3">
                 <Txt k="signature" label="Signature line" className="text-muted">Buyer signature</Txt>
@@ -184,10 +189,10 @@ export function OrderSheet() {
             </div>
             <div className="min-w-[240px] text-right">
               <p className="text-[13px] text-muted">
-                {rows.length} style{rows.length > 1 ? "s" : ""} · {totalCases} cases
+                {nStyles(rows.length)} · {nCases(totalCases)}
               </p>
               <p className="mt-1 text-[40px] leading-none font-semibold tracking-[-0.04em] tabular-nums">
-                {fmt(totalCases * PACK)} <span className="text-[18px] tracking-normal text-ink-2">pairs</span>
+                {fmt(totalCases * PACK)} <span className="text-[18px] tracking-normal text-ink-2">{words(HOME_SHEETS).unit}</span>
               </p>
               <span data-total className="mt-2 block h-0.5 w-full bg-ink" />
               <span className="mt-1 block h-0.5 w-full bg-ink" />
@@ -202,7 +207,7 @@ export function OrderSheet() {
               example ? "border-ink/30 text-ink/35" : "border-glacier/80 text-glacier",
             )}
           >
-            {example ? "EXAMPLE" : "READY TO SEND"}
+            {example ? words(HOME_SHEETS).example : words(HOME_SHEETS).ready}
           </span>
         </article>
       </div>

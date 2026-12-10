@@ -10,6 +10,7 @@ import { NEW_NOW_PATH, newNowPageWords } from "@/lib/merch";
 import { isSeason, SEASON_COOKIE, SEASONS } from "@/lib/season";
 import { inSeason } from "@/lib/season-products";
 import { pageMeta } from "@/lib/site";
+import { CATALOG_VIEWS, fill, words } from "@/lib/site-words";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -29,6 +30,9 @@ const terms = `from ${MOQ_PAIRS} pairs per style, ${PACK} pairs per case`;
  * /catalog so search engines don't index every combination.
  */
 function view(s: CatalogState) {
+  // their words are the admin's to rewrite (Pages → Wholesale footwear catalog); {placeholders} filled in here
+  const w = words(CATALOG_VIEWS);
+  const base = { moq: MOQ_PAIRS, pack: PACK };
   const only = (k: keyof CatalogState) =>
     (Object.keys(EMPTY) as (keyof CatalogState)[]).every((x) => x === k || JSON.stringify(s[x]) === JSON.stringify(EMPTY[x]));
   // its words are set in the admin panel (Pages → New & Now page), its own until then
@@ -40,8 +44,8 @@ function view(s: CatalogState) {
     const withTerms = `${lead} ${terms[0].toUpperCase()}${terms.slice(1)}.`;
     return {
       path: `/catalog?season=${t.id}`,
-      title: `Wholesale ${t.name.toLowerCase()} footwear`,
-      h1: `${t.name} styles.`,
+      title: fill(w["season-title"], { season: t.name.toLowerCase() }),
+      h1: fill(w["season-h1"], { season: t.name }),
       text: t.line,
       // the terms only when they fit within ~160 characters
       description: withTerms.length <= 160 ? withTerms : lead,
@@ -50,34 +54,28 @@ function view(s: CatalogState) {
   if (s.features.length === 1 && s.line === "all" && only("features")) {
     const f = s.features[0];
     const n = products.filter((p) => p.tags.includes(f)).length;
-    return f === "waterproof"
-      ? {
-          path: "/catalog?line=waterproof",
-          title: "Wholesale waterproof boots",
-          h1: "Waterproof boots.",
-          text: `${n} styles built to keep water out, for wet-weather and winter shelves. Sold by the case, ${terms}.`,
-          description: `Wholesale waterproof boots for women, men and kids: ${n} styles for wet and winter weather, ${terms}. Samples in 10 days.`,
-        }
-      : {
-          path: "/catalog?line=insulated",
-          title: "Wholesale insulated winter boots",
-          h1: "Insulated winter boots.",
-          text: `${n} warm-lined styles for the coldest weeks of the year. Sold by the case, ${terms}.`,
-          description: `Wholesale insulated winter boots for women, men and kids: ${n} warm-lined styles, ${terms}. Samples in 10 days.`,
-        };
+    const v = { ...base, n };
+    return {
+      path: `/catalog?line=${f}`,
+      title: fill(w[`${f}-title`], v),
+      h1: fill(w[`${f}-h1`], v),
+      text: fill(w[`${f}-text`], v),
+      description: fill(w[`${f}-desc`], v),
+    };
   }
   if (s.line !== "all" && only("line")) {
     const line = s.line;
     const who = { women: "women's", men: "men's", kids: "kids'" }[line];
     const cats = categories(line);
     const n = count(line);
-    const title = line === "men" ? "Wholesale men's boots" : `Wholesale ${who} shoes and boots`;
+    const v = { ...base, n, line: who, sizes: SIZES[line] };
+    const one = (t: string) => (n === 1 ? t.replace(/^1 (\S+) styles/, "1 $1 style") : t);
     return {
       path: `/catalog?line=${line}`,
-      title,
-      h1: `${title}.`,
-      text: `${n} ${who} ${n === 1 ? "style" : "styles"}: ${cats.join(", ")}. Sold by the ${PACK}-pair case in ${SIZES[line]}, from ${MOQ_PAIRS} pairs per style.`,
-      description: `${n} wholesale ${who} styles: ${cats.slice(0, 4).join(", ")}. ${terms[0].toUpperCase()}${terms.slice(1)}, ${SIZES[line]}.`,
+      title: fill(w[`${line}-title`], v),
+      h1: fill(w[`${line}-h1`], v),
+      text: one(fill(w[`${line}-text`], { ...v, categories: cats.join(", ") })),
+      description: fill(w[`${line}-desc`], { ...v, categories: cats.slice(0, 4).join(", ") }),
     };
   }
   return {

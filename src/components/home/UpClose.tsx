@@ -11,6 +11,7 @@ import { OpenInquiryButton } from "../OpenInquiryButton";
 import { QuickViewButton } from "../ui/QuickViewButton";
 import { gsap } from "@/lib/gsap";
 import { byId } from "@/lib/products";
+import { HOME_LABELS, words } from "@/lib/site-words";
 
 const P = byId.p04;
 
@@ -522,7 +523,7 @@ export function UpClose() {
 
                   {/* Lens Spec Badge */}
                   <div className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-ink/90 px-2.5 py-0.5 text-[13px] font-boldr text-white backdrop-blur-sm shadow-xs">
-                    3.6× Macro
+                    {words(HOME_LABELS).macro}
                   </div>
                 </div>
               )}

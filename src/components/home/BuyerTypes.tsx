@@ -10,6 +10,7 @@ import { SectionHead } from "../ui/SectionHead";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { CASES_PER_PALLET, LEAD, MOQ_CASES, MOQ_PAIRS, PACK, PRIVATE_LABEL_MIN, STEP_CASES, TIERS } from "@/lib/products";
 import type { BuyerType } from "@/lib/store";
+import { HOME_LABELS, words } from "@/lib/site-words";
 
 type Box = { x: number; y: number; z: number; w: number; d: number; h: number };
 const U = 26;
@@ -63,7 +64,7 @@ function StoreScene() {
   return (
     <Scene boxes={[...boxes, shoe]}>
       {[...boxes].sort(byDepth).map((b, i) => (
-        <Carton key={i} b={b} label={i === 4 ? "YOUR STORE" : undefined} />
+        <Carton key={i} b={b} label={i === 4 ? words(HOME_LABELS).store : undefined} />
       ))}
       <g data-drop>
         <IsoBox {...shoe} u={U} {...WHITE_BOX} />
@@ -119,7 +120,7 @@ function BrandScene() {
         <IsoBox {...carton} u={U} {...KRAFT} stroke="rgb(90 70 40 / .25)">
           <IsoQuad u={U} fill="#ffffff" c={[[0.2, 2.4, 0.4], [3.4, 2.4, 0.4], [3.4, 2.4, 1.55], [0.2, 2.4, 1.55]]} />
           <FaceText x={0.4} y={2.4} z={1.12} size={8} weight={800}>
-            YOUR BRAND
+            {words(HOME_LABELS).carton}
           </FaceText>
           <FaceText x={0.4} y={2.4} z={0.74} size={4.8} weight={600}>
             12 PRS · MIXED SIZES

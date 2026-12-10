@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import { Copy } from "./ui/Copy";
+import { crumbWord } from "@/lib/site-words";
 
 /**
  * Page opening: breadcrumb, a calm sentence-case title and one supporting line.
@@ -34,11 +35,11 @@ export function PageIntro({
           {i > 0 && <span aria-hidden="true">/</span>}
           {c.href ? (
             <Link href={c.href} className="hover:text-ink hover:underline">
-              {c.label}
+              {crumbWord(c.label)}
             </Link>
           ) : (
             <span aria-current="page" className="font-medium text-ink">
-              {c.label}
+              {crumbWord(c.label)}
             </span>
           )}
         </Fragment>

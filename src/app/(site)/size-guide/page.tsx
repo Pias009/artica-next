@@ -11,6 +11,7 @@ import { SectionText } from "@/components/ui/SectionText";
 import { Txt } from "@/components/ui/Txt";
 import { SIZE_CHART, sizeRange, sizeTable } from "@/lib/buyer-desk";
 import { LINE_LABEL, PACK, type ProductLine } from "@/lib/products";
+import { fill, SIZES, words } from "@/lib/site-words";
 
 export const generateMetadata = (): Promise<Metadata> =>
   editableMeta({
@@ -50,7 +51,7 @@ function SizeTrio() {
             <span className="px-3 pb-3 text-center">
               <b className="block text-[14px] font-semibold">{LINE_LABEL[t.line]}</b>
               <span className="block text-[13px] text-ink-2 tabular-nums">
-                US {t.us} = EU {eu}
+                {fill(words(SIZES).eq, { us: t.us, eu })}
               </span>
             </span>
           </li>
@@ -109,7 +110,7 @@ export default function SizeGuidePage() {
                           </th>
                           <td className="px-5 py-3">{r.eu}</td>
                           <td className="px-5 py-3">{r.uk}</td>
-                          <td className="px-5 py-3">{r.cm} cm</td>
+                          <td className="px-5 py-3">{r.cm} {words(SIZES).cm}</td>
                           <td className="px-5 py-3">
                             <span className="flex items-center gap-2.5">
                               <span className="flex gap-0.5 max-sm:hidden" aria-hidden="true">

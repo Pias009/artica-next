@@ -5,6 +5,7 @@
  */
 
 import { LEAD } from "./products";
+import { fill, STOCK, words } from "./site-words";
 
 export type Availability = {
   status: "order" | "stock" | "production" | "soldout";
@@ -32,16 +33,17 @@ export function describe(a: Availability | undefined, today = new Date()) {
   const s = a?.status ?? "order";
   const note = a?.note?.trim();
   const tail = note ? ` ${note.replace(/\.?$/, ".")}` : "";
-  if (s === "stock") return { label: "In stock", tone: "good" as const, text: `In stock: ships in about ${a?.days ?? 7} days, no production wait.${tail}` };
+  const w = words(STOCK);
+  if (s === "stock") return { label: w.stock, tone: "good" as const, text: `${fill(w["stock-text"], { days: a?.days ?? 7 })}${tail}` };
   if (s === "production") {
     const past = a?.shipsFrom && new Date(`${a.shipsFrom}T23:59:59Z`) < today;
     return a?.shipsFrom && !past
-      ? { label: `Ships from ${date(a.shipsFrom)}`, tone: "info" as const, text: `In production: ships from ${date(a.shipsFrom)}. Order now to be in this run.${tail}` }
-      : { label: "In production", tone: "info" as const, text: `In production now; the trade desk confirms the ship date.${tail}` };
+      ? { label: fill(w.ships, { date: date(a.shipsFrom) }), tone: "info" as const, text: `${fill(w["ships-text"], { date: date(a.shipsFrom) })}${tail}` }
+      : { label: w.production, tone: "info" as const, text: `${w["production-text"]}${tail}` };
   }
-  if (s === "soldout") return { label: "Sold out", tone: "warn" as const, text: `Sold out for this season. Send an inquiry to reserve it from the next production run.${tail}` };
+  if (s === "soldout") return { label: w.soldout, tone: "warn" as const, text: `${w["soldout-text"]}${tail}` };
   const days = a?.days && a.days !== BULK ? a.days : BULK;
-  return { label: STATUS_LABEL.order, tone: "plain" as const, text: `Made to order: about ${days} days of production after you confirm.${tail}` };
+  return { label: w.order, tone: "plain" as const, text: `${fill(w["order-text"], { days })}${tail}` };
 }
 
 /** Only a status other than the usual (made to order, usual lead time, no note) is worth showing on a card. */

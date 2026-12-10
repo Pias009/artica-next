@@ -2,7 +2,7 @@
 
 import type { ElementType, ReactNode } from "react";
 import { accent, plain } from "./copy-text";
-import { useScopePath, useSectionScope } from "./SectionScope";
+import { useQuietScope, useScopePath, useSectionScope } from "./SectionScope";
 import { pageCopy } from "@/lib/content/live";
 
 /**
@@ -14,11 +14,12 @@ import { pageCopy } from "@/lib/content/live";
 export function Txt({ k, as: Tag = "span", label, rich = false, className, children }: { k: string; as?: ElementType; label?: string; rich?: boolean; className?: string; children?: ReactNode }) {
   const scope = useSectionScope();
   const path = useScopePath();
+  const quiet = useQuietScope();
   if (!scope) return <Tag className={className}>{children}</Tag>;
   const key = `${scope}.${k}`;
   const own = pageCopy(path, key);
   return (
-    <Tag className={className} data-copy={key} data-default={plain(children)} {...(label && { "data-label": label })}>
+    <Tag className={className} {...(!quiet && { "data-copy": key, "data-default": plain(children), ...(label && { "data-label": label }) })}>
       {own ? (rich ? accent(own) : own) : children}
     </Tag>
   );
@@ -36,6 +37,7 @@ export function useTxt(k: string, fallback: string) {
  * admin panel finds and edits it like the rest. Nothing shows on the page.
  */
 export function TxtCatalog({ items }: { items: [k: string, label: string, text: string][] }) {
+  if (useQuietScope()) return null;
   return (
     <div hidden aria-hidden="true">
       {items.map(([k, label, text]) => (

@@ -6,6 +6,7 @@ import { Icon } from "../Icon";
 import { FEATURES, LINES, type CatalogState, type Facets, type Feature } from "@/lib/catalog-filters";
 import { NEW_NOW_LABEL, newNowSettings } from "@/lib/merch";
 import { SEASONS } from "@/lib/season";
+import { CATALOG, words } from "@/lib/site-words";
 
 type Toggle = (key: "features" | "cats" | "colors", value: string) => void;
 
@@ -19,7 +20,7 @@ function Group({ title, picked, onClear, children }: { title: string; picked: nu
         </h3>
         {picked > 0 && (
           <button type="button" onClick={onClear} className="hit-44 relative text-[12.5px] font-semibold text-brand hover:text-brand-deep">
-            Clear
+            {words(CATALOG).clear}
           </button>
         )}
       </div>
@@ -32,7 +33,7 @@ const Count = ({ n, on }: { n: number; on?: boolean }) => (
   <span className={clsx("ml-auto text-[12px] font-semibold tabular-nums", on ? "text-white/80" : "text-muted")}>{n}</span>
 );
 
-const None = () => <p className="text-[13px] text-muted">Nothing here matches the search.</p>;
+const None = () => <p className="text-[13px] text-muted">{words(CATALOG).none}</p>;
 
 /** Line, features, category and colour facets. Used in the desktop sidebar and the mobile sheet. */
 export function FilterPanel({
@@ -50,15 +51,16 @@ export function FilterPanel({
   onSet: (patch: Partial<CatalogState>) => void;
   showLine?: boolean;
 }) {
+  const w = words(CATALOG) as Record<string, string>;
   return (
     <div className="grid grid-cols-1 gap-5">
       {showLine && (
-        <Group title="Line" picked={s.line === "all" ? 0 : 1} onClear={() => onLine("all")}>
+        <Group title={w.line} picked={s.line === "all" ? 0 : 1} onClear={() => onLine("all")}>
           <LineSwitch value={s.line} counts={f.lines} onChange={onLine} className="w-full" />
         </Group>
       )}
 
-      <Group title="Built for" picked={s.features.length} onClear={() => onSet({ features: [] })}>
+      <Group title={w.built} picked={s.features.length} onClear={() => onSet({ features: [] })}>
         <div className="grid grid-cols-1 gap-2">
           {FEATURES.map((x) => {
             const on = s.features.includes(x.id);
@@ -80,21 +82,21 @@ export function FilterPanel({
                   <Icon name={x.icon} className="size-4" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[14px] font-semibold">{x.label}</span>
-                  <span className="block truncate text-[12px] text-muted">{x.hint}</span>
+                  <span className="block text-[14px] font-semibold">{w[x.id]}</span>
+                  <span className="block truncate text-[12px] text-muted">{w[`${x.id}-hint`]}</span>
                 </span>
                 {/* switch track */}
                 <span aria-hidden className={clsx("relative ml-auto h-6 w-10 flex-none rounded-full transition-colors", on ? "bg-brand" : "bg-ink/12")}>
                   <span className={clsx("absolute top-1 left-1 size-4 rounded-full bg-white shadow transition-transform duration-300 ease-soft", on && "translate-x-4")} />
                 </span>
-                <span className="sr-only">{n} styles</span>
+                <span className="sr-only">{n} {w.styles}</span>
               </button>
             );
           })}
         </div>
       </Group>
 
-      <Group title="Category" picked={s.cats.length} onClear={() => onSet({ cats: [] })}>
+      <Group title={w.category} picked={s.cats.length} onClear={() => onSet({ cats: [] })}>
         {!f.cats.length && <None />}
         <div className="flex flex-wrap gap-1.5">
           {f.cats.map((c) => {
@@ -120,7 +122,7 @@ export function FilterPanel({
         </div>
       </Group>
 
-      <Group title="Colour" picked={s.colors.length} onClear={() => onSet({ colors: [] })}>
+      <Group title={w.colour} picked={s.colors.length} onClear={() => onSet({ colors: [] })}>
         {!f.colors.length && <None />}
         <div className="grid grid-cols-2 gap-1.5">
           {f.colors.map((c) => {
@@ -163,6 +165,7 @@ export function LineSwitch({
   onChange: (line: CatalogState["line"]) => void;
   className?: string;
 }) {
+  const w = words(CATALOG) as Record<string, string>;
   return (
     <div role="group" aria-label="Product line" className={clsx("flex gap-1 rounded-full bg-white/45 p-1 ring-1 ring-white/80", className)}>
       {LINES.map((l) => {
@@ -181,7 +184,7 @@ export function LineSwitch({
             )}
           >
             <Icon name={l.icon} className="size-4 max-sm:hidden" />
-            {l.label}
+            {w[l.id]}
             <span className={clsx("text-[11.5px] tabular-nums", on ? "text-white/70" : "text-muted")}>{n}</span>
           </button>
         );
@@ -202,12 +205,13 @@ export function ActiveChips({
   onToggle: Toggle;
   onSet: (patch: Partial<CatalogState>) => void;
 }) {
+  const w = words(CATALOG) as Record<string, string>;
   const chips: { key: string; label: ReactNode; remove: () => void }[] = [
     ...(s.q.trim() ? [{ key: "q", label: <>“{s.q.trim()}”</>, remove: () => onSet({ q: "" }) }] : []),
     ...(s.fresh ? [{ key: "new", label: newNowSettings().navLabel || NEW_NOW_LABEL, remove: () => onSet({ fresh: false }) }] : []),
     ...(s.season ? [{ key: "season", label: `${SEASONS[s.season].name} styles`, remove: () => onSet({ season: null }) }] : []),
-    ...(s.line !== "all" ? [{ key: "line", label: LINES.find((l) => l.id === s.line)?.label, remove: () => onLine("all") }] : []),
-    ...s.features.map((x: Feature) => ({ key: x, label: FEATURES.find((f) => f.id === x)?.label, remove: () => onToggle("features", x) })),
+    ...(s.line !== "all" ? [{ key: "line", label: w[s.line], remove: () => onLine("all") }] : []),
+    ...s.features.map((x: Feature) => ({ key: x, label: w[x], remove: () => onToggle("features", x) })),
     ...s.cats.map((x) => ({ key: `c:${x}`, label: x, remove: () => onToggle("cats", x) })),
     ...s.colors.map((x) => ({ key: `k:${x}`, label: x, remove: () => onToggle("colors", x) })),
   ];
@@ -232,7 +236,7 @@ export function ActiveChips({
           onClick={() => onSet({ q: "", line: "all", features: [], cats: [], colors: [], season: null, fresh: false })}
           className="h-9 px-2 text-[13px] font-semibold text-brand underline-offset-4 hover:underline"
         >
-          Clear all
+          {w["clear-all"]}
         </button>
       )}
     </div>

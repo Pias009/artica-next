@@ -4,47 +4,28 @@ import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 import { CookieSettingsButton } from "./MarketingTags";
 import { COMPANY, SOCIAL, tel, whatsappLink } from "@/lib/company";
+import { FOOTER, menuLinks, words } from "@/lib/site-words";
+import type { IconName } from "./Icon";
 
-const COLS: { title: string; links: [string, string][] }[] = [
-  {
-    title: "Catalog",
-    links: [
-      ["Men", "/catalog?line=men"],
-      ["Women", "/catalog?line=women"],
-      ["Kids", "/catalog?line=kids"],
-      ["Waterproof", "/catalog?line=waterproof"],
-      ["All products", "/catalog"],
-    ],
-  },
-  {
-    title: "For buyers",
-    links: [
-      ["Send inquiry", "/send-inquiry"],
-      ["Line sheet", "/inquiry"],
-      ["Buyer desk", "/buyer-desk"],
-      ["Size guide", "/size-guide"],
-      ["Business planner", "/business-plan"],
-      ["Order calendar", "/order-calendar"],
-      ["Container planner", "/container-planner"],
-      ["Ships to your country", "/ship-to"],
-      ["Private label", "/private-label"],
-      ["Shipping terms", "/shipping"],
-      ["Buyer FAQ", "/faq"],
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      ["About", "/about"],
-      ["Quality", "/quality"],
-      ["Verify us", "/verify"],
-      ["Meet us", "/meet"],
-      ["Contact", "/contact"],
-    ],
-  },
+const range = (col: string, n: number) => Array.from({ length: n }, (_, i) => `${col}-${i + 1}`);
+/** The footer's columns and their links: the words, addresses and switches are in site-words.ts (Pages → Footer). */
+const COLS = [
+  { k: "c1", links: range("c1", 6) },
+  { k: "c2", links: range("c2", 12) },
+  { k: "c3", links: range("c3", 6) },
+];
+const PROFILES: { icon: IconName; label: string; k: string }[] = [
+  { icon: "linkedin", label: "LinkedIn", k: "link-linkedin" },
+  { icon: "instagram", label: "Instagram", k: "link-instagram" },
+  { icon: "youtube", label: "YouTube", k: "link-youtube" },
 ];
 
 export function Footer() {
+  const w = words(FOOTER) as Record<string, string>;
+  const cols = COLS.filter((c) => w[`show-${c.k}`] !== "off").map((c) => ({ ...c, title: w[c.k], links: menuLinks(w, c.links) }));
+  // only profiles that exist: the admin's, else src/lib/company.ts
+  const social = [...SOCIAL, ...PROFILES.filter((p) => w[p.k]).map((p) => ({ icon: p.icon, label: p.label, href: w[p.k] }))];
+  const whatsapp = w["link-whatsapp"] || whatsappLink();
   return (
     <footer id="footer" data-deco="footer" className="mt-sec bg-tile px-(--shell-pad) pt-16 pb-10">
       <div className="wrap">
@@ -53,12 +34,11 @@ export function Footer() {
           <div>
             <Logo className="h-14 sm:h-16" />
             <p className="mt-5 max-w-[34ch] text-[15px] text-ink-2">
-              Guangzhou Chime Long Trading Co., Ltd. Footwear for retailers, distributors and private-label brands worldwide.
+              {w.about}
             </p>
-            {/* only profiles that exist (src/lib/company.ts) */}
-            {SOCIAL.length > 0 && (
+            {social.length > 0 && (
               <div className="mt-6 flex gap-2">
-                {SOCIAL.map((x) => (
+                {social.map((x) => (
                   <a
                     key={x.label}
                     href={x.href}
@@ -72,12 +52,12 @@ export function Footer() {
             )}
           </div>
           <div className="grid grid-cols-2 gap-10 sm:grid-cols-[1fr_1fr_1fr_1.7fr]">
-            {COLS.map((c) => (
-              <div key={c.title}>
+            {cols.map((c) => (
+              <div key={c.k}>
                 <h2 className="mb-4 text-[14px] font-semibold">{c.title}</h2>
                 <ul className="grid gap-2.5 text-[15px] text-ink-2">
-                  {c.links.map(([label, href]) => (
-                    <li key={label}>
+                  {c.links.map(({ key, label, href }) => (
+                    <li key={key}>
                       <Link href={href} className="transition-colors hover:text-ink hover:underline">
                         {label}
                       </Link>
@@ -86,8 +66,8 @@ export function Footer() {
                 </ul>
               </div>
             ))}
-            <div className="col-span-2 sm:col-span-1">
-              <h2 className="mb-4 text-[14px] font-semibold">Contact</h2>
+            {w["show-contact"] !== "off" && (<div className="col-span-2 sm:col-span-1">
+              <h2 className="mb-4 text-[14px] font-semibold">{w.contact}</h2>
               <ul className="grid gap-2.5 text-[15px] text-ink-2">
                 <li>
                   <a href={tel(COMPANY.phone)} className="flex items-center gap-2.5 transition-colors hover:text-ink">
@@ -101,11 +81,11 @@ export function Footer() {
                     {COMPANY.email.general}
                   </a>
                 </li>
-                {whatsappLink() && (
+                {whatsapp && (
                   <li>
-                    <a href={whatsappLink()!} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 transition-colors hover:text-ink">
+                    <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 transition-colors hover:text-ink">
                       <Icon name="whatsapp" className="size-4 flex-none text-muted" />
-                      WhatsApp
+                      {w.wa}
                     </a>
                   </li>
                 )}
@@ -114,18 +94,14 @@ export function Footer() {
                   {COMPANY.hours}
                 </li>
               </ul>
-            </div>
+            </div>)}
           </div>
         </div>
         <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6 text-[13px] text-muted">
-          <span>© 2026 Guangzhou Chime Long Trading Co., Ltd. Trade buyers only.</span>
+          <span>{w.copyright}</span>
           <span className="flex flex-wrap gap-x-5 gap-y-2">
-            {[
-              ["Terms of trade", "/terms"],
-              ["Privacy policy", "/privacy"],
-              ["Shipping terms", "/shipping"],
-            ].map(([label, href]) => (
-              <Link key={href} href={href} className="hover:text-ink">
+            {menuLinks(w, ["l1", "l2", "l3"]).map(({ key, label, href }) => (
+              <Link key={key} href={href} className="hover:text-ink">
                 {label}
               </Link>
             ))}

@@ -17,6 +17,8 @@ import { canSpeak, setVoiceOn, speak, stopSpeaking, useSpeaking, useVoiceOn } fr
 import { ASSISTANT, PLAN_STARTERS, STARTERS } from "@/lib/assistant/persona";
 import type { BackOption } from "@/lib/assistant/skills";
 import type { KaiMessage } from "@/lib/assistant/tools";
+import { fill, words } from "@/lib/site-words";
+import { KAI } from "@/lib/site-words-tools";
 
 type Part = KaiMessage["parts"][number];
 
@@ -163,7 +165,7 @@ export function KaiChat({ mode = "trade", wide = false, autoFocus = false }: { m
                         className="-mt-1 inline-flex min-h-11 w-fit items-center gap-1.5 rounded-full px-2 text-[12.5px] font-semibold text-ink-2 hover:text-ink md:min-h-8"
                       >
                         <SpeakerIcon on={speaking !== m.id} className="size-4" />
-                        {speaking === m.id ? "Stop" : "Listen"}
+                        {speaking === m.id ? words(KAI).stop : words(KAI).listen}
                       </button>
                     )}
                   </div>
@@ -186,16 +188,16 @@ export function KaiChat({ mode = "trade", wide = false, autoFocus = false }: { m
         {mode === "trade" && !busy && deskOn("plan") && PLAN_QUESTION.test(lastUserText) && <PlanOffer question={lastUserText} />}
         {error && (
           <div role="alert" className="kai-rise mt-3 rounded-[16px] bg-blush/90 px-4 py-3 text-[13px] text-danger ring-1 ring-white/70">
-            <p>{/429|a lot of messages/.test(error.message) ? "You've sent a lot of messages; please wait a few minutes." : `${ASSISTANT.name} couldn't answer just then.`}</p>
+            <p>{/429|a lot of messages/.test(error.message) ? words(KAI).busy : fill(words(KAI).failed, { name: ASSISTANT.name })}</p>
             <div className="mt-1 flex flex-wrap gap-x-3">
               <button type="button" onClick={() => (clearError(), setMessages(messages.filter((m) => m !== lastUser)), send(lastUserText))} className="min-h-11 font-semibold underline md:min-h-8">
-                Try again
+                {words(KAI).retry}
               </button>
               <button type="button" onClick={() => (clearError(), setMessages(messages.filter((m) => m !== lastUser)), send(lastUserText, true))} className="min-h-11 font-semibold underline md:min-h-8">
-                Quick answer without AI
+                {words(KAI).quick}
               </button>
               <Link href="/inquiry" className="inline-flex min-h-11 items-center font-semibold underline md:min-h-8">
-                Send an inquiry
+                {words(KAI).inquiry}
               </Link>
             </div>
           </div>
@@ -222,7 +224,7 @@ export function KaiChat({ mode = "trade", wide = false, autoFocus = false }: { m
             }}
             rows={1}
             maxLength={2000}
-            placeholder={mode === "plan" ? "Your market, budget, or a question about timing and costs…" : `Ask ${ASSISTANT.name} about styles, seasons, MOQ, shipping…`}
+            placeholder={mode === "plan" ? words(KAI)["hint-plan"] : fill(words(KAI).hint, { name: ASSISTANT.name })}
             aria-label={`Message ${ASSISTANT.name}`}
             className="max-h-32 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-[16px] outline-none [field-sizing:content] placeholder:text-muted md:min-h-10 md:text-[14px]"
           />
@@ -250,7 +252,7 @@ export function KaiChat({ mode = "trade", wide = false, autoFocus = false }: { m
                 onClick={() => setVoiceOn(!voiceOn)}
                 aria-pressed={voiceOn}
                 aria-label={voiceOn ? "Stop reading replies aloud" : "Read replies aloud"}
-                title={voiceOn ? "Voice on" : "Voice off"}
+                title={voiceOn ? words(KAI).von : words(KAI).voff}
                 className={clsx("grid size-11 place-items-center rounded-full md:size-8", voiceOn ? "text-brand" : "text-ink-2 hover:text-ink")}
               >
                 <SpeakerIcon on={voiceOn} className="size-[18px]" />
@@ -268,7 +270,7 @@ export function KaiChat({ mode = "trade", wide = false, autoFocus = false }: { m
                 }}
                 className="min-h-11 px-2 font-semibold underline md:min-h-8"
               >
-                New chat
+                {words(KAI).new}
               </button>
             )}
           </span>
@@ -320,7 +322,7 @@ function AssistantPart({ part, wide, writing, onAsk }: { part: Part; wide: boole
   const tool = part as Extract<Part, { type: `tool-${string}` }>;
   const name = tool.type.slice(5);
   if (tool.state === "input-streaming" || tool.state === "input-available") {
-    return <p className="text-[13px] text-ink-2 motion-safe:animate-pulse">{WORKING[name] ?? "Checking…"}</p>;
+    return <p className="text-[13px] text-ink-2 motion-safe:animate-pulse">{WORKING[name] ?? words(KAI).checking}</p>;
   }
   if (tool.state !== "output-available") return null;
   switch (tool.type) {
@@ -390,14 +392,14 @@ export function KaiModeTabs({ className }: { className?: string }) {
   return (
     <div className={clsx("kai-pane flex items-center justify-between gap-2 rounded-full p-1 pl-4", className)}>
       <span className="truncate text-[13px] font-semibold" title={plan.hint}>
-        {plan.label} desk
+        {fill(words(KAI).desk, { name: plan.label })}
       </span>
       <button
         type="button"
         onClick={() => setMode("trade")}
         className="min-h-10 shrink-0 rounded-full px-3 text-[13px] font-semibold text-ink-2 transition-colors hover:text-ink md:min-h-9"
       >
-        <span aria-hidden="true">← </span>Back to trade help
+        <span aria-hidden="true">← </span>{words(KAI).back}
       </button>
     </div>
   );
@@ -414,11 +416,11 @@ function PlanOffer({ question }: { question: string }) {
   return (
     <div className="kai-rise kai-pane mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[18px] px-4 py-3">
       <p className="min-w-0 flex-1 text-[13.5px] text-ink-2">
-        <b className="block text-ink">Planning a season?</b>
-        The business plan desk works out {plan.hint.charAt(0).toLowerCase() + plan.hint.slice(1)}.
+        <b className="block text-ink">{words(KAI).offer}</b>
+        {fill(words(KAI)["offer-text"], { what: plan.hint.charAt(0).toLowerCase() + plan.hint.slice(1) })}
       </p>
       <button type="button" onClick={() => show("plan", question)} className="kai-ink min-h-10 shrink-0 rounded-full px-4 text-[13px] font-semibold text-white">
-        Open the business plan desk
+        {words(KAI)["offer-go"]}
       </button>
     </div>
   );

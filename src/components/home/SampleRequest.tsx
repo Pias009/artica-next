@@ -10,6 +10,7 @@ import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { byId, getProduct, LEAD, products } from "@/lib/products";
 import { DataCatalog, ProductsShown, useSectionData } from "../ui/SectionData";
 import { useUI } from "@/lib/store";
+import { fill, HOME_LABELS, nStyles, words } from "@/lib/site-words";
 
 /* Open sample box geometry (units), projected at U px per unit. */
 const U = 50;
@@ -118,7 +119,7 @@ export function SampleRequest() {
               <Txt k="pick" label="Above the style list">Choose styles</Txt> <Txt k="pick-note" label="Next to it" className="font-normal text-muted">· one pair each</Txt>
             </p>
             <span aria-live="polite" className="text-[13px] font-medium text-muted tabular-nums">
-              {picked.length ? `${picked.length} selected` : `${products.length} styles`}
+              {picked.length ? fill(words(HOME_LABELS).chosen, { n: picked.length }) : nStyles(products.length)}
             </span>
           </div>
           {/* every style in one scrolling box, so the long range doesn't push the rest of the page down */}

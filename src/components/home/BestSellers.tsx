@@ -20,6 +20,7 @@ import { bySeason } from "@/lib/season-products";
 import { useInCart, useInquiry } from "@/lib/store";
 import { offTilt, onTilt } from "@/lib/tilt";
 import { useAutoCycle } from "@/lib/useAutoCycle";
+import { BUY, CARD, fill, HOME_LABELS, nStyles, QUICK, words } from "@/lib/site-words";
 
 const TONE: Record<Scene, string> = { sage: "bg-sage", sand: "bg-sand", blush: "bg-blush", stone: "bg-stone" };
 const AUTOPLAY_MS = 5200;
@@ -119,7 +120,7 @@ export function BestSellers() {
 
             <div key={p.id} aria-live={autoplay ? "off" : "polite"} className="pointer-events-none relative z-[2] flex animate-rise-in flex-wrap items-end justify-between gap-x-6 gap-y-4">
               <div className="min-w-0">
-                <h3 className="text-[clamp(26px,2.6vw,36px)] leading-tight font-semibold tracking-[-0.03em]">Chime Long {p.name}</h3>
+                <h3 className="text-[clamp(26px,2.6vw,36px)] leading-tight font-semibold tracking-[-0.03em]">{words(CARD).brand} {p.name}</h3>
                 <p className="mt-1 text-[15px] text-ink-2">
                   {p.type} · {p.sizes}
                 </p>
@@ -127,7 +128,7 @@ export function BestSellers() {
               <div className="pointer-events-auto flex items-center gap-2">
                 <button type="button" onClick={() => toggle(p.id)} aria-pressed={inCart} className="btn btn-dark">
                   <Icon name={inCart ? "check" : "plus"} className="size-4" />
-                  {inCart ? "In inquiry list" : "Add to inquiry"}
+                  {inCart ? words(QUICK).added : words(QUICK).add}
                 </button>
                 <Link
                   href={`/products/${p.slug}`}
@@ -143,7 +144,7 @@ export function BestSellers() {
           {/* ranked list: same height as the stage on desktop, scrolls inside */}
           <div className="flex flex-col lg:h-[560px]">
             <p className="mb-3 flex flex-none items-center justify-between text-[13px] text-muted">
-              {list.length} style{list.length > 1 ? "s" : ""} · ranked by reorders
+              {nStyles(list.length)} {words(HOME_LABELS).rank}
             </p>
             <ol
               ref={listRef}
@@ -189,13 +190,13 @@ function RankRow({
           <Image src={p.outer.src} alt="" fill sizes="64px" className={clsx("object-contain p-1.5 transition-transform duration-500 ease-soft", on && "scale-110 -rotate-3")} />
         </span>
         <span className="min-w-0">
-          <span className="block truncate text-[16px] font-semibold tracking-[-0.01em]">Chime Long {p.name}</span>
+          <span className="block truncate text-[16px] font-semibold tracking-[-0.01em]">{words(CARD).brand} {p.name}</span>
           <span className="block truncate text-[15px] text-muted">
             {p.type} · {LINE_LABEL[p.line]}
           </span>
           {inCart && (
             <span className="mt-0.5 inline-flex items-center gap-1 text-[13px] font-semibold text-glacier">
-              <Icon name="check" className="size-3" /> In your list
+              <Icon name="check" className="size-3" /> {words(BUY).added}
             </span>
           )}
         </span>
@@ -296,7 +297,7 @@ function LineRow({ line, from }: { line: ProductLine; from: "left" | "right" }) 
           {label}
           {/* the count sits beside the line name on wide screens and under it on phones, never broken mid-phrase */}
           <span className="mt-1.5 block font-sans text-[15px] font-normal tracking-normal whitespace-nowrap text-muted sm:mt-0 sm:ml-2.5 sm:inline sm:text-[15px]">
-            {inLine(line).length} styles · {styles.length} {styles.length > 1 ? "categories" : "category"}
+            {fill(words(HOME_LABELS)[styles.length > 1 ? "row" : "row-1"], { styles: nStyles(inLine(line).length), n: styles.length })}
           </span>
         </h3>
         <div className="flex items-center gap-2">
@@ -315,7 +316,7 @@ function LineRow({ line, from }: { line: ProductLine; from: "left" | "right" }) 
               </button>
             ))}
           <Link href={`/catalog?line=${line}`} className="btn btn-line h-11 px-5 text-[15px]">
-            View all {label.toLowerCase()}
+            {fill(words(HOME_LABELS)["row-all"], { line: label.toLowerCase() })}
           </Link>
         </div>
       </div>
@@ -344,8 +345,8 @@ function LineRow({ line, from }: { line: ProductLine; from: "left" | "right" }) 
             className="group relative flex h-[90cqw] flex-col justify-between overflow-hidden rounded-card bg-tile p-6 transition-colors hover:bg-chip-hover sm:h-[55cqw] md:h-[37.5cqw] lg:h-[23.75cqw]"
           >
             <span className="relative z-[2]">
-              <span className="block text-[20px] leading-tight font-semibold tracking-[-0.02em]">View all {label.toLowerCase()}</span>
-              <span className="mt-1 block text-[15px] text-muted">Every {label.toLowerCase()} style in the catalog</span>
+              <span className="block text-[20px] leading-tight font-semibold tracking-[-0.02em]">{fill(words(HOME_LABELS)["row-all"], { line: label.toLowerCase() })}</span>
+              <span className="mt-1 block text-[15px] text-muted">{fill(words(HOME_LABELS)["row-every"], { line: label.toLowerCase() })}</span>
             </span>
             <span aria-hidden="true" className="absolute inset-x-[6%] top-[30%] bottom-[18%] flex items-end justify-center gap-[3%]">
               {styles.map((x) => (

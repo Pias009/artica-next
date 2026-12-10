@@ -6,6 +6,7 @@ import { byDepth, iso, IsoBox, IsoQuad, KRAFT, viewBoxFor, WHITE_BOX, WOOD } fro
 import { SectionHead } from "../ui/SectionHead";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { CASE_PACK, CASES_PER_PALLET, LEAD, PACK } from "@/lib/products";
+import { fill, HOME_LABELS, words } from "@/lib/site-words";
 
 const U = 30;
 const LEAD_DAYS = LEAD.delivery.replace("d", "");
@@ -192,7 +193,7 @@ export function HowItShips() {
                 <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Pairs per size in one men's case">
                   {CASE_PACK.men.map(([size, n]) => (
                     <li key={size} data-ratio className="rounded-full bg-tile px-2.5 py-1 text-[13px] font-medium tabular-nums">
-                      US {size} <span className="text-muted">×{n}</span>
+                      {fill(words(HOME_LABELS).size, { size })} <span className="text-muted">×{n}</span>
                     </li>
                   ))}
                 </ul>

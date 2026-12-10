@@ -16,6 +16,7 @@ import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { getProduct, type Product } from "@/lib/products";
 import { isSeason, SEASON_IDS, type SeasonId } from "@/lib/season";
 import { useUI } from "@/lib/store";
+import { fill, HOME_LABELS, words } from "@/lib/site-words";
 
 export type SeasonCampaignConfig = {
   id: SeasonId;
@@ -252,7 +253,7 @@ export function EditorialCampaignBanner() {
                   )}
                 >
                   <Icon name={c.icon} className={clsx("size-3.5 transition-transform group-hover:scale-110", isSelected ? "text-brand" : "text-white/70")} />
-                  <span>{c.label}</span>
+                  <span>{words(HOME_LABELS)[`camp-${c.id}`]}</span>
                 </button>
               );
             })}
@@ -290,7 +291,7 @@ export function EditorialCampaignBanner() {
           {/* Season pairs worn in this shot */}
           <div className="flex flex-col gap-2">
             <span className="text-[13px] font-boldr text-white/75 sm:text-right">
-              Modeled in this {campaign.label.toLowerCase()} shot
+              {fill(words(HOME_LABELS).worn, { season: words(HOME_LABELS)[`camp-${campaign.id}`].toLowerCase() })}
             </span>
             <ul aria-label="Worn in this shot" className="flex flex-wrap gap-2.5">
               {wornProducts.map((p) => (

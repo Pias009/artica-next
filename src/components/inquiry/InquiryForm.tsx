@@ -12,6 +12,7 @@ import { useInquiry, useUI, type BuyerType } from "@/lib/store";
 import { tagEvent } from "@/lib/marketing/tags";
 import { TxtCatalog } from "../ui/Txt";
 import { useSectionData } from "../ui/SectionData";
+import { DRAWER, words } from "@/lib/site-words";
 
 /** Where the order ships: the main markets first, then "Other" for anywhere else. */
 export const SHIP_TO = [
@@ -45,7 +46,7 @@ const BUYER_TYPES: [BuyerType, string][] = [
 
 type Variant = "drawer" | "page";
 
-/** The form's words. Editable in Admin → Pages → Inquiry list (the "form" section); the drawer keeps these defaults. */
+/** The form's words. Editable in Admin → Pages → Inquiry list (the "form" section); the drawer shows the same. */
 const FORM_WORDS: [k: string, label: string, text: string][] = [
   ["details", "Form heading", "Your details"],
   ["iam", "Buyer type question", "I am a"],
@@ -277,7 +278,7 @@ function InquiryForm({ variant, onNavigate, onReset }: { variant: Variant; onNav
       <small className="text-center text-[12px] text-muted">{w("small")}</small>
       {isDrawer && (
         <Link href="/send-inquiry" onClick={onNavigate} className="text-center text-[13px] font-semibold text-ink-2 underline hover:text-ink">
-          Only want to leave your email? Send a quick inquiry
+          {words(DRAWER).quick}
         </Link>
       )}
       {/* the notice that lets the desk send existing buyers trade updates (soft opt-in; Admin → Marketing) */}

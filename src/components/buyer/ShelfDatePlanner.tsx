@@ -8,6 +8,7 @@ import { useSectionData } from "../ui/SectionData";
 import { backPlan, fmtDate, LEAD_DAYS, REVIEW_DAYS, SHELF_DAYS } from "@/lib/buyer-desk";
 import { useUI } from "@/lib/store";
 import { useToday } from "@/lib/useToday";
+import { CALENDAR, fill, words } from "@/lib/site-words";
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const fromIso = (s: string) => {
@@ -74,8 +75,7 @@ export function ShelfDatePlanner() {
           className="field mt-3 max-w-[280px] tabular-nums"
         />
         <p className="mt-4 max-w-[40ch] text-[14px] text-ink-2">
-          Samples take {LEAD_DAYS.samples} days, production {LEAD_DAYS.bulk}, delivery {LEAD_DAYS.delivery}. We allow {REVIEW_DAYS} days for you to approve
-          the sample and {SHELF_DAYS} to get the delivery onto the shelf.
+          {fill(words(CALENDAR).text, { samples: LEAD_DAYS.samples, bulk: LEAD_DAYS.bulk, delivery: LEAD_DAYS.delivery, review: REVIEW_DAYS, shelf: SHELF_DAYS })}
         </p>
         {today && (
           <p className="mt-3 text-[14px] text-ink-2">

@@ -9,6 +9,8 @@ import { submitInquiry, type InquiryResult } from "@/app/actions";
 import type { Card, draftInquiry } from "@/lib/assistant/skills";
 import { MOQ_CASES, PACK, STEP_CASES } from "@/lib/products";
 import { useInCart, useInquiry, useUI } from "@/lib/store";
+import { fill, nCases, SMALL, words } from "@/lib/site-words";
+import { KAI } from "@/lib/site-words-tools";
 
 /** Styles Kai shows: a row that scrolls sideways in the panel, a grid on the full page. */
 export function KaiCards({ cards, wide }: { cards: Card[]; wide?: boolean }) {
@@ -51,7 +53,7 @@ function StyleCard({ c }: { c: Card }) {
           )}
         >
           <Icon name={listed ? "check" : "plus"} className="size-3.5" />
-          {listed ? "On your list" : "Add to inquiry"}
+          {listed ? words(KAI).listed : words(KAI).add}
         </button>
       </div>
     </div>
@@ -102,7 +104,7 @@ export function DraftCard({ draft }: { draft: Draft }) {
     return (
       <div className="kai-pane kai-rise rounded-[20px] p-4 text-[13.5px]">
         <p className="flex items-center gap-1.5 font-semibold">
-          <Icon name="check" className="size-4" /> Inquiry sent{result.ref ? ` · ${result.ref}` : ""}
+          <Icon name="check" className="size-4" /> {words(KAI).sent}{result.ref ? ` · ${result.ref}` : ""}
         </p>
         <p className="mt-1 text-ink-2">{result.summary}</p>
         {result.demo && <p className="mt-1 text-[12px] text-muted">Demo mode: email isn&rsquo;t connected yet, so it wasn&rsquo;t delivered.</p>}
@@ -115,7 +117,7 @@ export function DraftCard({ draft }: { draft: Draft }) {
 
   return (
     <div className="kai-pane kai-rise rounded-[20px] p-4 text-[13.5px]">
-      <p className="text-[12px] font-bold tracking-[.12em] text-muted uppercase">Inquiry draft · {INTENT[draft.intent]}</p>
+      <p className="text-[12px] font-bold tracking-[.12em] text-muted uppercase">{words(KAI).draft} · {INTENT[draft.intent]}</p>
       {draft.lines.length ? (
         <ul className="mt-2 grid gap-1.5">
           {draft.lines.map((l) => {
@@ -129,7 +131,7 @@ export function DraftCard({ draft }: { draft: Draft }) {
                   <button type="button" aria-label={`Fewer cases of ${l.name}`} disabled={n <= MOQ_CASES} onClick={() => setCases((c) => ({ ...c, [l.id]: Math.max(MOQ_CASES, n - STEP_CASES) }))} className="grid size-11 place-items-center rounded-full bg-white/80 ring-1 ring-ink/10 hover:bg-white disabled:opacity-40 md:size-8">
                     <Icon name="minus" className="size-3" />
                   </button>
-                  <span className="w-16 text-center tabular-nums">{n} cases</span>
+                  <span className="w-16 text-center tabular-nums">{nCases(n)}</span>
                   <button type="button" aria-label={`More cases of ${l.name}`} onClick={() => setCases((c) => ({ ...c, [l.id]: n + STEP_CASES }))} className="grid size-11 place-items-center rounded-full bg-white/80 ring-1 ring-ink/10 hover:bg-white md:size-8">
                     <Icon name="plus" className="size-3" />
                   </button>
@@ -139,16 +141,16 @@ export function DraftCard({ draft }: { draft: Draft }) {
           })}
         </ul>
       ) : (
-        <p className="mt-2 text-ink-2">No styles yet: the trade desk will send the full line sheet.</p>
+        <p className="mt-2 text-ink-2">{words(KAI).none}</p>
       )}
-      {draft.unknown.length > 0 && <p className="mt-1.5 text-[12px] text-muted">Not in the range: {draft.unknown.join(", ")}.</p>}
-      {pairs > 0 && <p className="mt-2 text-[12.5px] text-ink-2">{pairs.toLocaleString("en-US")} pairs in all</p>}
-      {draft.note && <p className="mt-1.5 text-[12.5px] text-ink-2">Note: {draft.note}</p>}
+      {draft.unknown.length > 0 && <p className="mt-1.5 text-[12px] text-muted">{fill(words(KAI).unknown, { styles: draft.unknown.join(", ") })}</p>}
+      {pairs > 0 && <p className="mt-2 text-[12.5px] text-ink-2">{fill(words(KAI).all, { n: pairs.toLocaleString("en-US") })}</p>}
+      {draft.note && <p className="mt-1.5 text-[12.5px] text-ink-2">{words(KAI).note} {draft.note}</p>}
 
       {step === "review" ? (
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" onClick={() => setStep("send")} className="btn btn-dark h-11 px-4 text-[14px] md:h-9 md:text-[13px]">
-            Send this inquiry
+            {words(KAI).send}
           </button>
           {draft.lines.length > 0 && (
             <button
@@ -159,7 +161,7 @@ export function DraftCard({ draft }: { draft: Draft }) {
               }}
               className="btn btn-line h-11 px-4 text-[14px] md:h-9 md:text-[13px]"
             >
-              Add to my list
+              {words(KAI).keep}
             </button>
           )}
         </div>
@@ -178,27 +180,27 @@ export function DraftCard({ draft }: { draft: Draft }) {
             start(async () => setResult(await submitInquiry({ status: "idle" }, fd)));
           }}
         >
-          <Field label="Company" error={errors.company}>
-            <input name="company" required maxLength={200} autoComplete="organization" placeholder="Store or company" aria-invalid={!!errors.company} className={INPUT} />
+          <Field label={words(KAI)["f-company"]} error={errors.company}>
+            <input name="company" required maxLength={200} autoComplete="organization" placeholder={words(KAI)["h-company"]} aria-invalid={!!errors.company} className={INPUT} />
           </Field>
-          <Field label="Work email" error={errors.email}>
+          <Field label={words(KAI)["f-email"]} error={errors.email}>
             <input name="email" type="email" required maxLength={200} autoComplete="email" inputMode="email" placeholder="name@company.com" aria-invalid={!!errors.email} className={INPUT} />
           </Field>
-          <Field label="Ship to">
-            <input name="country" required maxLength={80} autoComplete="country-name" defaultValue={draft.country ?? ""} placeholder="Country" className={INPUT} />
+          <Field label={words(KAI)["f-country"]}>
+            <input name="country" required maxLength={80} autoComplete="country-name" defaultValue={draft.country ?? ""} placeholder={words(KAI)["h-country"]} className={INPUT} />
           </Field>
           <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] size-px opacity-0" />
           {errors.form && <span role="alert" className="text-[12px] text-danger">{errors.form}</span>}
           <div className="flex gap-2">
             <button type="submit" disabled={pending} className="btn btn-dark h-11 px-4 text-[14px] md:h-9 md:text-[13px]">
-              {pending ? "Sending…" : "Send to the trade desk"}
+              {pending ? words(SMALL).sending : words(KAI).submit}
             </button>
             <button type="button" onClick={() => setStep("review")} className="btn btn-ghost h-11 px-3 text-[14px] md:h-9 md:text-[13px]">
-              Back
+              {words(KAI)["f-back"]}
             </button>
           </div>
           <p className="text-[12px] text-muted">
-            Tier pricing comes back within 24 hours. See our <Link href="/privacy" className="underline">privacy policy</Link>.
+            {words(KAI).foot} <Link href="/privacy" className="underline">{words(KAI).privacy}</Link>.
           </p>
         </form>
       )}

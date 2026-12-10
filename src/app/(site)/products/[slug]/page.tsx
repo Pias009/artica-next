@@ -15,7 +15,8 @@ import { sizeRange } from "@/lib/buyer-desk";
 import { aboutStyle, lc, LINE_POSSESSIVE, styleDescription, styleTitle } from "@/lib/product-copy";
 import { categoryOf, getProduct, LINE_LABEL, MOQ_PAIRS, PACK, products, related, type Product } from "@/lib/products";
 import { absoluteUrl, ORG_ID, pageMeta, SITE_NAME } from "@/lib/site";
-import { TECH } from "@/lib/tech";
+import { crumbWord, fill, menuLinks, partHidden, PRODUCT, SPECS, words } from "@/lib/site-words";
+import { TECH, type TechSpec } from "@/lib/tech";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -73,11 +74,16 @@ function structuredData(p: Product) {
   ];
 }
 
-const ASSURANCE: [IconName, string, string][] = [
-  ["truck", "Ships worldwide", "DDP, FOB or EXW"],
-  ["sample", "Samples in 10 days", "Before your bulk order"],
-  ["shield", "Every batch inspected", "Photo report included"],
-];
+/** A spec tile with the admin's words (Pages → Product pages and cards → performance specs). */
+const SPEC_KEY: Partial<Record<IconName, string>> = { drop: "waterproof", snow: "lining", grid: "grip", bolt: "flex", boot: "heel", shield: "zip" };
+function specOf(t: TechSpec): TechSpec {
+  const w = words(SPECS) as Record<string, string>;
+  const k = SPEC_KEY[t.icon];
+  if (!k) return t;
+  // a figure that starts with a number counts up to it; anything else shows as written
+  const m = /^([−-]?\d+)(?![\d.,])(.*)$/.exec(w[`${k}-value`]);
+  return { ...t, title: w[k], note: w[`${k}-note`], ...(m ? { value: Number(m[1].replace("−", "-")), suffix: m[2] } : { text: w[`${k}-value`] }) };
+}
 
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
@@ -91,7 +97,13 @@ export default async function ProductPage({ params }: Props) {
     ...(p.zip ? [{ src: p.zip.src, alt: `${p.name}, zip side view`, label: "Zip side view" }] : []),
   ];
   // Always-on specs plus the ones that match this style's tags.
-  const specs = TECH.filter((t) => !t.tag || p.tags.includes(t.tag));
+  const specs = TECH.filter((t) => !t.tag || p.tags.includes(t.tag)).map(specOf);
+  const w = words(PRODUCT);
+  const assurance: [IconName, string, string][] = [
+    ["truck", w.a1, w["a1-sub"]],
+    ["sample", w.a2, w["a2-sub"]],
+    ["shield", w.a3, w["a3-sub"]],
+  ];
 
   return (
     <>
@@ -99,7 +111,7 @@ export default async function ProductPage({ params }: Props) {
         <JsonLd key={d["@type"]} data={d} />
       ))}
       <nav aria-label="Breadcrumb" className="mt-8 mb-6 flex flex-wrap items-center gap-2 text-[14px] text-ink-2">
-        <Link href="/" className="hover:text-ink">Home</Link>
+        <Link href="/" className="hover:text-ink">{crumbWord("Home")}</Link>
         <span aria-hidden="true">/</span>
         <Link href={`/catalog?line=${p.line}`} className="capitalize hover:text-ink">{p.line}</Link>
         <span aria-hidden="true">/</span>
@@ -121,7 +133,7 @@ export default async function ProductPage({ params }: Props) {
               {p.name} {lc(p.type)}
             </h1>
             <p className="mt-2 text-[18px] text-ink-2">
-              {SITE_NAME} · Wholesale {LINE_POSSESSIVE[p.line]} {categoryOf(p).toLowerCase()}
+              {fill(w.wholesale, { line: LINE_POSSESSIVE[p.line], category: categoryOf(p).toLowerCase() })}
             </p>
             <p className="mt-4 max-w-[46ch] text-[16px] text-ink-2">{p.desc}.</p>
           </div>
@@ -132,9 +144,9 @@ export default async function ProductPage({ params }: Props) {
 
           <dl data-reveal className="grid grid-cols-3 gap-2">
             {[
-              ["MOQ", `${MOQ_PAIRS} pairs`],
-              ["Pack", `${PACK} / case`],
-              ["Sizes", p.sizes],
+              [w.moq, fill(w["moq-value"], { moq: MOQ_PAIRS })],
+              [w.pack, fill(w["pack-value"], { pack: PACK })],
+              [w.sizes, p.sizes],
             ].map(([k, v]) => (
               <div key={k} className="rounded-ph bg-tile px-4 py-3">
                 <dt className="text-[13px] text-muted">{k}</dt>
@@ -146,10 +158,10 @@ export default async function ProductPage({ params }: Props) {
           <div data-reveal>
             <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <h2 className="text-[15px] font-semibold">
-                Size run <span className="font-normal text-muted">· US · {sizeRange(p.line)}</span>
+                {w.run} <span className="font-normal text-muted">· US · {sizeRange(p.line)}</span>
               </h2>
               <Link href="/size-guide" className="-my-3 inline-flex min-h-11 items-center text-[13px] font-semibold text-ink-2 underline-offset-4 hover:text-ink hover:underline">
-                Size guide
+                {w.guide}
               </Link>
             </div>
             <ul className="flex flex-wrap gap-1.5">
@@ -177,7 +189,7 @@ export default async function ProductPage({ params }: Props) {
           </ul>
 
           <div data-reveal className="grid gap-2 border-t border-line pt-4 sm:grid-cols-3">
-            {ASSURANCE.map(([icon, title, sub]) => (
+            {assurance.map(([icon, title, sub]) => (
               <div key={title} className="flex items-start gap-2.5">
                 <Icon name={icon} className="mt-0.5 size-5 stroke-[1.4] text-ink-2" />
                 <span>
@@ -192,7 +204,7 @@ export default async function ProductPage({ params }: Props) {
 
       <Reveal as="section" aria-labelledby="h-about" className="mt-[clamp(28px,4vw,44px)] max-w-[68ch]">
         <h2 id="h-about" data-reveal className="h-sec">
-          About the {p.name}
+          {fill(w.about, { name: p.name })}
         </h2>
         <div data-reveal className="mt-4 grid gap-3 text-[16px] leading-relaxed text-ink-2">
           {aboutStyle(p).map((para) => (
@@ -201,14 +213,16 @@ export default async function ProductPage({ params }: Props) {
         </div>
       </Reveal>
 
-      <TechGrid id="specs" items={specs} title="Performance specs" />
+      {!partHidden(SPECS) && <TechGrid id="specs" items={specs} title={words(SPECS).title} />}
 
       <Reveal as="section" aria-labelledby="h-related" className="mt-[clamp(28px,4vw,44px)]">
         <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 id="h-related" className="h-sec">You may also stock</h2>
-          <Link href="/catalog" className="inline-flex items-center gap-2 text-[13px] font-semibold text-ink-2 hover:text-ink">
-            Full catalog <Icon name="arrow" />
-          </Link>
+          <h2 id="h-related" className="h-sec">{w.related}</h2>
+          {menuLinks(w, ["catalog"]).map((l) => (
+            <Link key={l.key} href={l.href} className="inline-flex items-center gap-2 text-[13px] font-semibold text-ink-2 hover:text-ink">
+              {l.label} <Icon name="arrow" />
+            </Link>
+          ))}
         </div>
         <div className="grid grid-cols-1 gap-3.5 min-[26rem]:grid-cols-2 lg:grid-cols-4">
           {related(p).map((r) => (

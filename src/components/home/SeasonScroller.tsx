@@ -5,19 +5,16 @@ import Link from "next/link";
 import { useRef, type ReactNode } from "react";
 import { Icon } from "../Icon";
 import { Txt } from "../ui/Txt";
-import { backPlan, SEASONS, type Milestone } from "@/lib/buyer-desk";
+import { backPlan, SEASONS } from "@/lib/buyer-desk";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
+import { HOME_LABELS, words } from "@/lib/site-words";
 
 /** Where the section pins: just under the header. */
 const PIN_TOP = 96;
 
 /** What happens at each step, in a line (no dates: the order calendar counts them from today). */
-const STEP_TEXT: Record<Milestone["key"], string> = {
-  samples: "Pick the styles and check the fit and finish in hand.",
-  order: "Sizes, colours and quantities locked in.",
-  ships: "Inspected, packed and loaded at the factory.",
-  shelf: "In store before the season's first rush.",
-};
+const STEP: Record<string, "samples" | "order" | "ships" | "shelf"> = { samples: "samples", order: "order", ships: "ships", shelf: "shelf" };
+const stepWord = (key: string, part: "" | "-text" = "") => words(HOME_LABELS)[`s-${STEP[key]}${part}`];
 
 const pad = (i: number) => String(i + 1).padStart(2, "0");
 
@@ -118,8 +115,8 @@ export function SeasonScroller({ head }: { head: ReactNode }) {
                         {i < steps.length - 1 && <span aria-hidden="true" className="absolute top-8 -bottom-4 left-[13.5px] w-px bg-line" />}
                         <span className="grid size-7 place-items-center rounded-full bg-ink text-[12px] font-semibold text-white tabular-nums">{i + 1}</span>
                         <span className="min-w-0 pt-0.5">
-                          <span className="block text-[14.5px] font-semibold">{m.label}</span>
-                          <span className="mt-0.5 block text-[13px] leading-snug text-ink-2">{STEP_TEXT[m.key]}</span>
+                          <span className="block text-[14.5px] font-semibold">{stepWord(m.key)}</span>
+                          <span className="mt-0.5 block text-[13px] leading-snug text-ink-2">{stepWord(m.key, "-text")}</span>
                         </span>
                       </li>
                     ))}
@@ -159,7 +156,7 @@ export function SeasonScroller({ head }: { head: ReactNode }) {
             <span data-bar className="block h-full origin-left scale-x-0 bg-ink" />
           </span>
           <span className="inline-flex items-center gap-1.5">
-            Scroll <Icon name="arrow" className="size-3.5" />
+            {words(HOME_LABELS).scroll} <Icon name="arrow" className="size-3.5" />
           </span>
         </div>
       </div>

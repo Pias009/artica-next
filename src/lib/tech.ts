@@ -1,6 +1,6 @@
 import type { IconName } from "@/components/Icon";
 
-export type TechSpec = { icon: IconName; title: string; value: number; suffix: string; note: string; tag?: string };
+export type TechSpec = { icon: IconName; title: string; value: number; suffix: string; note: string; tag?: string; /** Shown as written, instead of the number. */ text?: string };
 
 export const TECH: TechSpec[] = [
   { icon: "drop", title: "Waterproof", value: 6, suffix: " h", note: "Water immersion test", tag: "waterproof" },

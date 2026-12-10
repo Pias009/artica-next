@@ -12,6 +12,7 @@ import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { byId, CASE_PACK, cropsFor, LEAD, LINE_LABEL, MOQ_PAIRS, PACK, type Product } from "@/lib/products";
 import { useInCart, useInquiry, useUI } from "@/lib/store";
 import { VersionPicker } from "./VersionPicker";
+import { CARD, fill, QUICK, words } from "@/lib/site-words";
 
 /** The one product detail dialog every boot on the site opens. */
 export function QuickView() {
@@ -69,6 +70,7 @@ function Panel({ p, onClose }: { p: Product; onClose: () => void }) {
   ];
   const [view, setView] = useState("outer");
   const crop = crops.find((c) => c.id === view);
+  const w = words(QUICK);
   const inCart = useInCart(p.id);
   const toggle = useInquiry((s) => s.toggle);
   const openDrawer = useUI((s) => s.openDrawer);
@@ -139,7 +141,7 @@ function Panel({ p, onClose }: { p: Product; onClose: () => void }) {
       <div className="scrollbar-soft relative flex flex-col gap-5 p-5 md:max-h-[min(780px,92dvh)] md:overflow-y-auto md:overscroll-contain md:p-8">
         <div className="md:pr-12">
           <h2 id="qv-title" className="font-headline text-[clamp(28px,3vw,38px)] leading-tight font-semibold tracking-[-0.015em]">
-            Chime Long {p.name}
+            {words(CARD).brand} {p.name}
           </h2>
           <p className="mt-1 text-[16px] text-ink-2">
             {p.type} · {LINE_LABEL[p.line]} · {p.sizes}
@@ -150,9 +152,9 @@ function Panel({ p, onClose }: { p: Product; onClose: () => void }) {
 
         <dl className="grid grid-cols-3 gap-2.5">
           {[
-            [String(MOQ_PAIRS), "Pairs MOQ"],
-            [String(PACK), "Pairs / case"],
-            [LEAD.bulk, "Lead time"],
+            [String(MOQ_PAIRS), w.moq],
+            [String(PACK), w.pack],
+            [LEAD.bulk, w.lead],
           ].map(([v, k]) => (
             <div key={k} className="flex flex-col-reverse justify-end rounded-ph bg-tile px-4 py-3.5">
               <dt className="mt-0.5 text-[13px] text-muted">{k}</dt>
@@ -163,7 +165,7 @@ function Panel({ p, onClose }: { p: Product; onClose: () => void }) {
 
         <section aria-labelledby="qv-mat">
           <h3 id="qv-mat" className="mb-3 text-[15px] font-semibold">
-            Materials
+            {w.materials}
           </h3>
           <ul className="grid gap-x-4 gap-y-2.5 sm:grid-cols-2">
             {p.materials.map((m) => (
@@ -185,22 +187,22 @@ function Panel({ p, onClose }: { p: Product; onClose: () => void }) {
         <div className="flex items-center gap-3 text-[13px]">
           <span className="size-6 rounded-full ring-2 ring-white ring-offset-1 ring-offset-line" style={{ background: p.color.hex }} />
           <span className="font-semibold">{p.color.name}</span>
-          <span className="text-muted">· more on request</span>
+          <span className="text-muted">· {w.colours}</span>
         </div>
 
         <div className="mt-auto grid gap-2 sm:grid-cols-2">
           <button type="button" onClick={() => toggle(p.id)} aria-pressed={inCart} className="btn btn-dark h-12">
             <Icon name={inCart ? "check" : "plus"} />
-            {inCart ? "In inquiry list" : "Add to inquiry"}
+            {inCart ? w.added : w.add}
           </button>
           <button type="button" onClick={() => openDrawer()} className="btn btn-ghost h-12">
             <Icon name="sample" />
-            Request sample
+            {w.sample}
           </button>
         </div>
         <div className="-mt-2 flex flex-wrap items-center gap-x-6">
           <Link href={`/products/${p.slug}`} onClick={onClose} className="py-2 text-[14px] font-semibold text-ink underline decoration-ink/25 underline-offset-[6px] hover:decoration-ink">
-            Full product page →
+            {w.full} →
           </Link>
           <AskInquiryButton product={p.id} className="inline-flex items-center gap-2 py-2 text-[14px] font-semibold text-ink-2 hover:text-ink" />
         </div>
@@ -212,12 +214,13 @@ function Panel({ p, onClose }: { p: Product; onClose: () => void }) {
 /** Pairs per size inside one case: a single-series bar chart, glacier on snow. */
 function CasePackChart({ p }: { p: Product }) {
   const pack = CASE_PACK[p.line];
+  const w = words(QUICK);
   const max = Math.max(...pack.map(([, n]) => n));
   return (
     <figure className="rounded-ph bg-tile p-4">
       <figcaption className="flex items-baseline justify-between gap-3">
-        <span className="text-[13px] font-bold">Case pack · {p.sizes}</span>
-        <span className="text-xs text-muted">{PACK} pairs per case</span>
+        <span className="text-[13px] font-bold">{w.case} · {p.sizes}</span>
+        <span className="text-xs text-muted">{fill(w["case-note"], { pack: PACK })}</span>
       </figcaption>
       <div className="mt-6 flex h-20 items-end gap-[2px] border-b border-ink/15" aria-hidden="true">
         {pack.map(([size, n]) => (

@@ -65,7 +65,7 @@ async function readOne(origin: string, path: string) {
   if (!res.ok) throw new Error(`${path}: ${res.status}`);
   return blocksIn(await res.text());
 }
-const cachedOne = unstable_cache(readOne, ["page-blocks-v5"], { revalidate: 600 });
+const cachedOne = unstable_cache(readOne, ["page-blocks-v6"], { revalidate: 600 });
 
 async function read(origin: string, paths: string[]) {
   const out: Record<string, Block[] | null> = {};

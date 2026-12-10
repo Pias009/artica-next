@@ -6,6 +6,8 @@ import { Icon } from "../Icon";
 import { InquiryPanel } from "./InquiryForm";
 import { MOQ_CASES, MOQ_PAIRS } from "@/lib/products";
 import { useInquiry, useUI } from "@/lib/store";
+import { SectionScope } from "../ui/SectionScope";
+import { DRAWER, fill, words } from "@/lib/site-words";
 
 export function InquiryDrawer() {
   const open = useUI((s) => s.drawerOpen);
@@ -32,6 +34,7 @@ export function InquiryDrawer() {
     };
   }, [open, close]);
 
+  const w = words(DRAWER);
   return (
     <>
       <div
@@ -53,16 +56,19 @@ export function InquiryDrawer() {
       >
         <div className="flex items-center justify-between px-6 pt-[22px] pb-3.5">
           <h2 id="d-title" className="text-[20px] font-semibold tracking-[-0.02em]">
-            Inquiry list
+            {w.title}
             <small className="mt-0.5 block text-xs font-medium text-muted">
-              {count ? `Minimum ${MOQ_CASES} cases (${MOQ_PAIRS} pairs) per style` : "Add styles, set cases, send once"}
+              {count ? fill(w.filled, { cases: MOQ_CASES, moq: MOQ_PAIRS }) : w.empty}
             </small>
           </h2>
           <button ref={closeBtn} type="button" onClick={close} aria-label="Close" className="grid size-11 place-items-center rounded-full bg-chip transition-colors hover:bg-chip-hover">
             <Icon name="close" />
           </button>
         </div>
-        <InquiryPanel variant="drawer" onNavigate={close} />
+        {/* the form's words are the Inquiry list page's (quiet: they are listed there, not on every page) */}
+        <SectionScope id="form" path="/inquiry" quiet>
+          <InquiryPanel variant="drawer" onNavigate={close} />
+        </SectionScope>
       </aside>
     </>
   );

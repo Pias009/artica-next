@@ -1,6 +1,7 @@
 import { SectionScope } from "./ui/SectionScope";
 import { SectionText } from "./ui/SectionText";
 import { Txt } from "./ui/Txt";
+import { fill, SMALL, words } from "@/lib/site-words";
 
 /**
  * A legal page's body: numbered sections of plain paragraphs, set for reading. With `path`, every clause is its own
@@ -37,7 +38,7 @@ export function LegalText({ updated, sections, path }: { updated: string; sectio
           </p>
         </SectionScope>
       ) : (
-        <p className="text-[14px] text-muted">Last updated {updated}</p>
+        <p className="text-[14px] text-muted">{fill(words(SMALL).updated, { date: updated })}</p>
       )}
       <div className="mt-8 grid max-w-[760px] gap-10">
         {path

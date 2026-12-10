@@ -8,7 +8,8 @@ import { InDock, useCompactDock } from "./Dock";
 import { Icon } from "./Icon";
 import { AskInquiryButton } from "./inquiry/AskInquiry";
 import { prefersReducedMotion } from "@/lib/gsap";
-import { useInquiry, useUI } from "@/lib/store";
+import { FLOATING, words } from "@/lib/site-words";
+import { useUI } from "@/lib/store";
 
 /** Seconds each face of the button shows before it turns over. */
 const FLIP_EVERY = 4;
@@ -23,7 +24,6 @@ export function Fab() {
   const [visible, setVisible] = useState(false);
   const drawerOpen = useUI((s) => s.drawerOpen);
   const asking = useUI((s) => s.ask !== null);
-  const listed = useInquiry((s) => s.lines.length) > 0;
   const [face, setFace] = useState<0 | 1>(0);
   const [held, setHeld] = useState(false);
   const pathname = usePathname();
@@ -70,14 +70,15 @@ export function Fab() {
     return () => clearInterval(id);
   }, [still]);
 
-  if (pathname === "/inquiry" || pathname === "/send-inquiry") return null;
+  const w = words(FLOATING);
+  if (w["show-inquiry"] === "off" || pathname === "/inquiry" || pathname === "/send-inquiry") return null;
 
   return (
     <InDock slot="inquiry">
       <AskInquiryButton
         tabIndex={shown ? 0 : -1}
         aria-hidden={!shown}
-        aria-label={listed ? "Ask inquiry about your list" : "Ask inquiry"}
+        aria-label={w.ask}
         onPointerEnter={() => setHeld(true)}
         onPointerLeave={() => setHeld(false)}
         onFocus={() => setHeld(true)}
@@ -90,12 +91,12 @@ export function Fab() {
         <span aria-hidden="true" className="grid [perspective:300px] [&>*]:col-start-1 [&>*]:row-start-1">
           {(
             [
-              ["mail", "Send inquiry"],
-              ["chat", "Ask inquiry"],
+              ["mail", w.send],
+              ["chat", w.ask],
             ] as const
           ).map(([icon, label], i) => (
             <span
-              key={label}
+              key={icon}
               className={clsx(
                 "flip-face flex items-center gap-2 whitespace-nowrap",
                 face === i ? "[transform:rotateX(0deg)] opacity-100" : i ? "[transform:rotateX(-90deg)] opacity-0" : "[transform:rotateX(90deg)] opacity-0",

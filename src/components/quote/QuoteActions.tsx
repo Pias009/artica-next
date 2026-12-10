@@ -3,36 +3,17 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { respondToQuote } from "@/app/quote-actions";
 import type { BuyerAction } from "@/lib/leads/db";
+import { QUOTE, SMALL, words } from "@/lib/site-words";
 
 const MAX = 2000;
 
-/** What each answer opens: its heading, the hint above the message and the send button's label. */
-const FORMS: Record<BuyerAction, { button: string; title: string; hint: string; placeholder: string; send: string; required: boolean }> = {
-  accept: {
-    button: "Accept this quote",
-    title: "Accept this quote",
-    hint: "The trade desk will confirm the order and the next steps with you. Anything to add, such as a delivery date or a change of size run?",
-    placeholder: "Optional: delivery date, size runs, labels…",
-    send: "Accept quote",
-    required: false,
-  },
-  samples: {
-    button: "Request samples first",
-    title: "Request samples first",
-    hint: "We'll send one pair per style before you commit. Tell us where to ship them, or anything else the desk should know.",
-    placeholder: "Optional: shipping address, courier account, styles you want to see…",
-    send: "Request samples",
-    required: false,
-  },
-  question: {
-    button: "Ask a question",
-    title: "Ask a question",
-    hint: "Prices, materials, size runs, lead times: the desk answers by email.",
-    placeholder: "Your question",
-    send: "Send question",
-    required: true,
-  },
-};
+/** What each answer opens: its heading, the hint above the message and the send button's label (Pages → Quote). */
+const KEY: Record<BuyerAction, string> = { accept: "accept", samples: "sample", question: "question" };
+function formOf(a: BuyerAction) {
+  const w = words(QUOTE) as Record<string, string>;
+  const k = KEY[a];
+  return { button: w[k], title: w[k], hint: w[`${k}-hint`], placeholder: w[`${k}-ph`], send: w[`${k}-send`], done: w[`${k}-done`], required: a === "question" };
+}
 
 /**
  * The three answers under a quote (or only "Ask a question" while it is being prepared). Each opens a small form with
@@ -60,7 +41,7 @@ export function QuoteActions({ refId, token, actions }: { refId: string; token: 
     e.preventDefault();
     if (!open) return;
     const text = message.trim();
-    if (FORMS[open].required && !text) {
+    if (formOf(open).required && !text) {
       setError("Write your question so the desk can answer it.");
       field.current?.focus();
       return;
@@ -81,16 +62,16 @@ export function QuoteActions({ refId, token, actions }: { refId: string; token: 
     return (
       <div role="status" className="rounded-shell bg-sage p-6">
         <p className="font-headline text-[22px] leading-tight font-semibold">
-          {done === "accept" ? "Quote accepted." : done === "samples" ? "Samples requested." : "Question sent."}
+          {formOf(done).done}
         </p>
-        <p className="mt-2 text-[15px] text-ink-2">We&apos;ve told the trade desk. Expect a reply within one working day.</p>
+        <p className="mt-2 text-[15px] text-ink-2">{words(QUOTE).done}</p>
         <button type="button" onClick={() => setDone(null)} className="mt-4 text-[14px] font-semibold text-brand underline-offset-4 hover:underline">
-          Send another message
+          {words(QUOTE).again}
         </button>
       </div>
     );
 
-  const form = open ? FORMS[open] : null;
+  const form = open ? formOf(open) : null;
   return (
     <div>
       <div className="grid gap-2.5">
@@ -103,7 +84,7 @@ export function QuoteActions({ refId, token, actions }: { refId: string; token: 
             aria-controls="quote-answer"
             className={`btn w-full ${i === 0 && actions.length > 1 ? "btn-dark" : "btn-line"} ${open === a ? "ring-2 ring-brand ring-offset-2" : ""}`}
           >
-            {FORMS[a].button}
+            {formOf(a).button}
           </button>
         ))}
       </div>
@@ -137,10 +118,10 @@ export function QuoteActions({ refId, token, actions }: { refId: string; token: 
           )}
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="submit" disabled={pending} className="btn btn-dark">
-              {pending ? "Sending…" : form.send}
+              {pending ? words(SMALL).sending : form.send}
             </button>
             <button type="button" disabled={pending} onClick={() => setOpen(null)} className="btn btn-ghost">
-              Cancel
+              {words(SMALL).cancel}
             </button>
           </div>
         </form>

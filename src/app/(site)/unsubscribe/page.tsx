@@ -3,6 +3,8 @@ import Link from "next/link";
 import { PageIntro } from "@/components/PageIntro";
 import { unsubscribeAction } from "@/app/actions";
 import { unsubscribeTokenOk } from "@/lib/marketing/unsubscribe";
+import { loadContent } from "@/lib/content/store";
+import { fill, UNSUBSCRIBE, words } from "@/lib/site-words";
 
 export const metadata: Metadata = { title: "Unsubscribe", robots: { index: false, follow: false } };
 
@@ -15,6 +17,8 @@ const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "
  * unsubscribe goes to /api/unsubscribe instead.
  */
 export default async function UnsubscribePage({ searchParams }: Props) {
+  await loadContent();
+  const w = words(UNSUBSCRIBE);
   const sp = await searchParams;
   const sid = one(sp.s);
   const token = one(sp.t);
@@ -25,15 +29,15 @@ export default async function UnsubscribePage({ searchParams }: Props) {
     <>
       <PageIntro
         crumbs={[{ href: "/", label: "Home" }, { label: "Unsubscribe" }]}
-        title={done ? "You're unsubscribed." : "Unsubscribe."}
-        text={done ? "You won't get any more line sheets or updates from us. Inquiries you send still get their replies." : "Stop the line-sheet and season emails."}
+        title={done ? w["done-title"] : w.title}
+        text={done ? w["done-text"] : w.text}
       />
       <div className="mx-auto max-w-[640px] pb-24">
         {done ? (
           <p className="text-[15px] text-ink-2">
-            Changed your mind? Sign up again at the bottom of the{" "}
+            {w.back}{" "}
             <Link href="/" className="font-semibold text-brand underline-offset-4 hover:underline">
-              home page
+              {w["back-link"]}
             </Link>
             .
           </p>
@@ -42,15 +46,15 @@ export default async function UnsubscribePage({ searchParams }: Props) {
             <input type="hidden" name="s" value={sid} />
             <input type="hidden" name="t" value={token} />
             <p className="text-[15px] text-ink-2">
-              Take subscriber <strong className="text-ink tabular-nums">{sid}</strong> off our mailing list?
+              {fill(w.ask, { id: sid })}
             </p>
             <button type="submit" className="mt-5 min-h-12 rounded-full bg-accent px-6 text-[15px] font-semibold text-on-accent transition-colors hover:bg-accent-hover">
-              Unsubscribe
+              {w.button}
             </button>
           </form>
         ) : (
           <p className="text-[15px] text-ink-2">
-            This link isn&apos;t complete or has expired. Use the unsubscribe link at the bottom of our latest email, or reply to it with &ldquo;unsubscribe&rdquo; and we&apos;ll take you off the list.
+            {w.bad}
           </p>
         )}
       </div>

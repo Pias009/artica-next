@@ -14,6 +14,7 @@ import { addRequestInfo, sendInquiry, type SendResult } from "@/app/actions";
 import { tagEvent } from "@/lib/marketing/tags";
 import { byId, MOQ_PAIRS, PACK, products } from "@/lib/products";
 import { useInquiry } from "@/lib/store";
+import { fill, nCases, nPairs, nStyles, SEND_PAGE, SMALL, words } from "@/lib/site-words";
 
 /** Styles shown from the buyer's list before "and N more"; with no list, how many of the range preview the line sheet. */
 const SHOWN = 4;
@@ -117,25 +118,25 @@ function DataBox({ lines }: { lines: Line[] }) {
                     </span>
                   </span>
                   <span className="text-right text-[13px] text-ink-2 tabular-nums">
-                    <b className="block font-semibold text-ink">{(cases * PACK).toLocaleString("en-US")} pairs</b>
-                    {cases} cases
+                    <b className="block font-semibold text-ink">{nPairs(cases * PACK)}</b>
+                    {nCases(cases)}
                   </span>
                 </li>
               );
             })}
           </ul>
-          {lines.length > SHOWN && <p className="mt-2 px-1 text-[13px] text-muted">and {lines.length - SHOWN} more</p>}
+          {lines.length > SHOWN && <p className="mt-2 px-1 text-[13px] text-muted">{fill(words(SMALL).more, { n: lines.length - SHOWN })}</p>}
           <p className="mt-3 flex justify-between border-t border-line px-1 pt-3 text-[14px] text-ink-2">
             <span>
-              {lines.length} style{lines.length > 1 ? "s" : ""} · {cases} cases
+              {nStyles(lines.length)} · {nCases(cases)}
             </span>
-            <b className="text-ink tabular-nums">{(cases * PACK).toLocaleString("en-US")} pairs</b>
+            <b className="text-ink tabular-nums">{nPairs(cases * PACK)}</b>
           </p>
         </>
       ) : (
         <>
           <p className="mt-1 text-[14px] text-muted">
-            {products.length} styles · from {MOQ_PAIRS} pairs per style · {PACK} pairs per case
+            {fill(words(SEND_PAGE).none, { n: products.length, moq: MOQ_PAIRS, pack: PACK })}
           </p>
           <ul className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6">
             {products.slice(0, PREVIEW).map((p) => (

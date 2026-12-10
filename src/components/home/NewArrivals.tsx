@@ -10,6 +10,7 @@ import { Icon } from "../Icon";
 import { useSeason } from "../season/SeasonContext";
 import { categoryOf, LINE_LABEL, MOQ_PAIRS, PACK, type Product, type ProductLine } from "@/lib/products";
 import { useInCart, useInquiry, useUI } from "@/lib/store";
+import { CARD, fill, HOME_LABELS, words } from "@/lib/site-words";
 
 /** Just in for FW26 (client placeholder list). */
 
@@ -86,7 +87,7 @@ export function NewArrivals() {
                 }}
                 className={`h-10 rounded-full px-4 text-[13.5px] font-semibold transition-colors disabled:opacity-40 ${on ? "bg-ink text-white" : "text-ink-2 hover:text-ink"}`}
               >
-                {f === "all" ? "All" : LINE_LABEL[f]}
+                {f === "all" ? words(HOME_LABELS)["new-all"] : LINE_LABEL[f]}
                 <span className={`ml-1.5 text-[11.5px] tabular-nums ${on ? "text-white/60" : "text-muted"}`}>{count}</span>
               </button>
             );
@@ -149,11 +150,11 @@ export function NewArrivals() {
                     {LINE_LABEL[x.line]} · {categoryOf(x)}
                   </p>
                   <h3 className="mt-1 font-headline text-[26px] leading-[1.05] font-semibold tracking-[-0.015em] sm:text-[clamp(28px,2.6vw,38px)]">
-                    Chime Long {x.name}
+                    {words(CARD).brand} {x.name}
                   </h3>
                   <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[13.5px] text-ink-2">
                     <span className="size-2.5 rounded-full ring-2 ring-white" style={{ background: x.color.hex }} />
-                    {x.color.name} · <b className="font-semibold text-ink">{MOQ_PAIRS} pairs</b> MOQ · {PACK} per case · {x.sizes}
+                    {x.color.name} · <b className="font-semibold text-ink">{fill(words(CARD).moq, { moq: MOQ_PAIRS })}</b> · {fill(words(CARD).pack, { pack: PACK })} · {x.sizes}
                   </p>
                 </div>
                 {on && (
@@ -221,8 +222,8 @@ export function NewArrivals() {
             {String(index + 1).padStart(2, "0")} <span className="text-ink/25">/ {String(n).padStart(2, "0")}</span>
           </span>
         </div>
-        <Link href="/catalog" className="group inline-flex h-10 items-center gap-1.5 text-[14px] font-semibold">
-          Shop all new <Icon name="arrow" className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+        <Link href={words(HOME_LABELS)["link-new-link"]} className="group inline-flex h-10 items-center gap-1.5 text-[14px] font-semibold">
+          {words(HOME_LABELS)["new-link"]} <Icon name="arrow" className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
         </Link>
       </div>
       <TxtCatalog items={[["tag", "Tag on the open panel", "New"], ["added", "Button once added", "On your list"], ["add", "Add button", "Add to inquiry"]]} />

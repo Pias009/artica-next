@@ -15,6 +15,7 @@ import { ProductsPayload } from "@/lib/admin/product-schema";
 import { normalTrackerId, TRACKER_IDS, trackerIdOk, type TrackerId } from "@/lib/marketing/model";
 import { SEASON_IDS } from "@/lib/season";
 import { EDITABLE_PAGES } from "@/lib/site-pages";
+import { SAFE_LINK } from "@/lib/site-words";
 
 /*
  * Saving from the admin panel's views. Each action checks the session, validates every field (unknown styles, pages
@@ -51,11 +52,14 @@ const PageEdit = z.object({
   // names ("<section>.style-<k>": a style's address, or "none")
   copy: z
     .record(z.string().regex(/^[\w-]{1,40}(\.[\w-]{1,40}){1,3}$/, "Unknown text"), text(600))
-    .refine((r) => Object.keys(r).length <= 600, "Too many changes on one page")
+    .refine((r) => Object.keys(r).length <= 1500, "Too many changes on one page")
     .refine((r) => Object.entries(r).every(([k, v]) => !/\.img-[\w-]+$/.test(k) || IMAGE_SRC.test(v)), "Use a site photo or one uploaded here")
     .refine((r) => Object.entries(r).every(([k, v]) => !/\.style-[\w-]+$/.test(k) || /^[a-z0-9-]{1,60}$/.test(v)), "Unknown style")
+    // the header's, footer's and other shared links and switches (lib/site-words.ts)
+    .refine((r) => Object.entries(r).every(([k, v]) => !/^site-[\w-]+\.link-/.test(k) || SAFE_LINK.test(v)), "A link must start with / (a page here), https://, mailto: or tel:")
+    .refine((r) => Object.entries(r).every(([k, v]) => !/^site-[\w-]+\.show-/.test(k) || v === "on" || v === "off"), "A switch is on or off")
     .optional(),
-  hidden: z.array(z.string().regex(/^[\w-]{1,40}$/)).max(40).optional(),
+  hidden: z.array(z.string().regex(/^[\w-]{1,40}$/)).max(80).optional(),
 });
 const Pages = z.record(z.string(), PageEdit).refine((r) => Object.keys(r).every((p) => PATHS.has(p)), "Unknown page");
 

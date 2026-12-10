@@ -8,6 +8,7 @@ import { Txt } from "../ui/Txt";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { byId, PACK } from "@/lib/products";
 import { useInquiry } from "@/lib/store";
+import { CARD, nCases, nPairs, nStyles, SMALL, words } from "@/lib/site-words";
 
 export function InquiryLines({ onNavigate }: { onNavigate?: () => void }) {
   const lines = useInquiry((s) => s.lines);
@@ -52,13 +53,13 @@ export function InquiryLines({ onNavigate }: { onNavigate?: () => void }) {
               </span>
               <span className="min-w-0">
                 <Link href={`/products/${p.slug}`} onClick={onNavigate} className="block text-[14px] font-semibold hover:underline">
-                  Chime Long {p.name}
+                  {words(CARD).brand} {p.name}
                 </Link>
                 <span className="block text-[11.5px] text-muted tabular-nums">
-                  {cases} cases · {cases * PACK} pairs · {p.sizes}
+                  {nCases(cases)} · {nPairs(cases * PACK)} · {p.sizes}
                 </span>
                 <button type="button" onClick={() => remove(id)} className="mt-0.5 -ml-1 px-1 py-1 text-xs text-muted underline hover:text-ink">
-                  Remove
+                  {words(SMALL).remove}
                 </button>
               </span>
               <span className="flex items-center gap-0.5 rounded-full bg-surface p-[3px]" role="group" aria-label={`Cases for ${p.name}`}>
@@ -76,9 +77,9 @@ export function InquiryLines({ onNavigate }: { onNavigate?: () => void }) {
       </ul>
       <div className="flex justify-between px-1 pt-3.5 pb-1 text-[13px] text-ink-2">
         <span>
-          {lines.length} style{lines.length > 1 ? "s" : ""} · {totalCases} cases
+          {nStyles(lines.length)} · {nCases(totalCases)}
         </span>
-        <b className="text-ink tabular-nums">{(totalCases * PACK).toLocaleString("en-US")} pairs</b>
+        <b className="text-ink tabular-nums">{nPairs(totalCases * PACK)}</b>
       </div>
     </div>
   );

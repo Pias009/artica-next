@@ -5,6 +5,7 @@ import { SectionText } from "../ui/SectionText";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Icon } from "../Icon";
 import { useUI } from "@/lib/store";
+import { fill, HOME_LANES, words } from "@/lib/site-words";
 /** The map is centred on the Pacific, so every lane runs the way the ships do (west through Suez, east to the Americas). */
 const CENTER_LON = 160;
 const at = (lon: number, lat: number) => ({ x: (((lon - CENTER_LON + 540) % 360) / 360) * 1000, y: ((90 - lat) / 180) * 500 });
@@ -19,6 +20,12 @@ const LANES = [
   { port: "New York", region: "North America", days: "26–34 days", ...at(-74, 40.7) },
   { port: "Santos", region: "South America", days: "35–42 days", ...at(-46.3, -24) },
 ];
+
+/** The lanes with the admin's words (Pages → Home → Worldwide: ports and transit times). */
+function lanes() {
+  const w = words(HOME_LANES);
+  return LANES.map((l, i) => ({ ...l, port: w[`p${i + 1}`], region: w[`r${i + 1}`], days: w[`d${i + 1}`] }));
+}
 
 /** A lane as a shallow arc, bowed away from the equator so it reads as a great-circle route. */
 function arc(to: { x: number; y: number }) {
@@ -49,7 +56,8 @@ export function GlobalReach() {
     return () => clearInterval(t);
   }, [still]);
 
-  const lane = LANES[active];
+  const all = lanes();
+  const lane = all[active];
 
   return (
     <section id="worldwide" aria-labelledby="h-worldwide" className="mt-sec scroll-mt-24">
@@ -76,11 +84,11 @@ export function GlobalReach() {
               </defs>
               <image href="/images/world-dots-pacific.svg" x="0" y="0" width="1000" height="500" opacity="0.16" />
 
-              {LANES.map((l, i) => {
+              {all.map((l, i) => {
                 const on = i === active;
                 const d = arc(l);
                 return (
-                  <g key={l.port}>
+                  <g key={i}>
                     <path
                       d={d}
                       fill="none"
@@ -162,10 +170,10 @@ export function GlobalReach() {
               )}
             </div>
             <ul className="mt-3 grid gap-1 max-lg:grid-cols-2 max-sm:grid-cols-1">
-              {LANES.map((l, i) => {
+              {all.map((l, i) => {
                 const on = i === active;
                 return (
-                  <li key={l.port}>
+                  <li key={i}>
                     <button
                       type="button"
                       aria-pressed={on}
@@ -193,7 +201,7 @@ export function GlobalReach() {
               onClick={() => openDrawer(undefined, undefined, `Shipping lane: Guangzhou to ${lane.port} (${lane.region}).`)}
               className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-ink text-[13px] font-semibold text-white transition-colors hover:bg-brand"
             >
-              Get pricing to {lane.port} <Icon name="arrow" className="size-3.5" />
+              {fill(words(HOME_LANES).button, { port: lane.port })} <Icon name="arrow" className="size-3.5" />
             </button>
             <Txt as="p" k="note" label="Note under the lanes" className="mt-2.5 text-center text-[12px] text-muted">Indicative ocean transit. Confirmed on every quote.</Txt>
           </div>

@@ -14,6 +14,7 @@ import { categoryOf, LINE_LABEL, MOQ_PAIRS, PACK, type Product } from "@/lib/pro
 import type { SeasonId } from "@/lib/season";
 import { useUI } from "@/lib/store";
 import { offTilt, onTilt } from "@/lib/tilt";
+import { CARD, fill, words } from "@/lib/site-words";
 
 /**
  * The season's most-reordered styles, best first (client placeholder list: the first three carry the catalogue's own
@@ -254,11 +255,11 @@ function Card({ p, rank, onView }: { p: Product; rank: number; onView: () => voi
           {LINE_LABEL[p.line]} · {categoryOf(p)}
         </p>
         <h3 className="mt-1 truncate font-headline text-[19px] leading-tight font-semibold sm:text-[21px]">
-          <span className="max-sm:hidden">Chime Long </span>
+          <span className="max-sm:hidden">{words(CARD).brand} </span>
           {p.name}
         </h3>
         <p className="mt-1 truncate text-[13px] text-ink-2">
-          <b className="font-semibold text-ink">{MOQ_PAIRS} pairs</b> MOQ<span className="max-sm:hidden"> · {PACK} per case</span>
+          <b className="font-semibold text-ink">{fill(words(CARD).moq, { moq: MOQ_PAIRS })}</b><span className="max-sm:hidden"> · {fill(words(CARD).pack, { pack: PACK })}</span>
         </p>
       </div>
     </article>

@@ -21,40 +21,36 @@ import { COMPANY, tel } from "@/lib/company";
 import { homeHidden } from "@/lib/content/live";
 import { newNowSettings } from "@/lib/merch";
 import { inLine, MOQ_PAIRS, stylesIn, type ProductLine } from "@/lib/products";
+import { fill, HEADER, menuLink, menuLinks, MOBILE, partHidden, TOPBAR, words } from "@/lib/site-words";
 import { useUI } from "@/lib/store";
 
-type NavItem = { href: string; label: string; line?: ProductLine; dot?: boolean };
+type NavItem = { key: string; href: string; label: string; line?: ProductLine; dot?: boolean };
 /** New & Now opens the catalog filtered to the home page's New & Now styles (catalog-filters.ts, `fresh`). */
 const NEW_NOW_HREF = "/catalog?new=1";
 
-const NAV: NavItem[] = [
-  { href: "/catalog?line=men", label: "Men's", line: "men" },
-  { href: "/catalog?line=women", label: "Women's", line: "women" },
-  { href: "/catalog?line=kids", label: "Kid's", line: "kids" },
-  { href: "/catalog", label: "All products" },
-  // the catalog showing the home page's New & Now styles; a brand dot marks it as the fresh pick. Set in the admin panel: withNewNow
-  { href: NEW_NOW_HREF, label: "New & Now", dot: true },
-  // Buyer desk, Shipping and About sit behind the "Company" dropdown that follows these (nav/NavMore.tsx)
-];
+const LINES: ProductLine[] = ["men", "women", "kids"];
+/** The phone menu's own links, after the main menu's (site-words.ts MOBILE). */
+const MOBILE_LINKS = ["desk", "plan", "ship", "about", "faq", "contact"];
 
-/** Mobile menu: the lines as photo tiles, then the pages as a list. */
-const LINE_ITEMS = NAV.filter((n): n is NavItem & { line: ProductLine } => !!n.line);
-const PAGE_ITEMS: NavItem[] = [
-  ...NAV.filter((n) => !n.line),
-  { href: "/buyer-desk", label: "Buyer desk" },
-  { href: "/business-plan", label: "Business planner" },
-  { href: "/shipping", label: "Shipping" },
-  { href: "/about", label: "About" },
-  { href: "/faq", label: "FAQ" },
-  { href: "/contact", label: "Contact" },
-];
-
-/** The New & Now link as set in the admin panel (Pages → Home → New & Now): its words, or left out while it's switched
- * off there or the section itself is hidden. */
-function withNewNow(list: NavItem[]): NavItem[] {
+/**
+ * The main menu as set in the admin panel (Pages → Header): the three lines, All products, New & Now and one extra
+ * link, each with its words, address and switch. Buyer desk, Shipping and About sit behind the "Company" dropdown that
+ * follows these (nav/NavMore.tsx).
+ */
+function mainNav(): NavItem[] {
+  const w = words(HEADER);
+  // New & Now: the catalog showing the home page's New & Now styles, with a brand dot. Its words and switch are the
+  // section's (Pages → Home → New & Now), and it steps aside while the section is hidden
   const o = newNowSettings();
-  const on = o.nav && !homeHidden("new");
-  return list.flatMap((n) => (n.href !== NEW_NOW_HREF ? [n] : on ? [{ ...n, label: o.navLabel || n.label }] : []));
+  return [
+    ...LINES.flatMap((line) => {
+      const l = menuLink(w, line);
+      return l ? [{ ...l, line }] : [];
+    }),
+    ...menuLinks(w, ["all"]),
+    ...(o.nav && !homeHidden("new") ? [{ key: "new", href: NEW_NOW_HREF, label: o.navLabel || "New & Now", dot: true }] : []),
+    ...menuLinks(w, ["extra"]),
+  ];
 }
 
 /** Below this the bar always shows; past it, scrolling down hides it and scrolling up brings it back. */
@@ -106,8 +102,20 @@ function Chevron({ open }: { open: boolean }) {
 
 export function Header() {
   const season = useSeason();
-  const nav = withNewNow(NAV);
-  const pageItems = withNewNow(PAGE_ITEMS);
+  const w = words(HEADER);
+  const bar = words(TOPBAR);
+  const m = words(MOBILE);
+  const nav = mainNav();
+  // the phone menu: the lines as photo tiles, then the pages as a list
+  const lineItems = nav.filter((n): n is NavItem & { line: ProductLine } => !!n.line);
+  const pageItems: NavItem[] = [...nav.filter((n) => !n.line), ...menuLinks(m, MOBILE_LINKS)];
+  // the announcement bar's messages, the later ones only where there is room for them
+  const messages = [
+    { k: "p1", from: "" },
+    { k: "p2", from: "max-sm:hidden" },
+    { k: "p3", from: "max-md:hidden" },
+    { k: "p4", from: "max-xl:hidden" },
+  ].filter(({ k }) => (bar as Record<string, string>)[`show-${k}`] !== "off");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -276,24 +284,19 @@ export function Header() {
   return (
     <>
       {/* the promise in the middle, the season the site is dressed for on the right */}
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 bg-gradient-to-r from-[color:var(--color-season)] via-[color:var(--color-season)] to-[color:var(--color-season)] px-(--shell-pad) py-1.5 font-nav text-[13px] font-semibold tracking-[0.01em] text-white shadow-sm max-sm:grid-cols-[1fr_auto]">
+      {!partHidden(TOPBAR) && <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 bg-gradient-to-r from-[color:var(--color-season)] via-[color:var(--color-season)] to-[color:var(--color-season)] px-(--shell-pad) py-1.5 font-nav text-[13px] font-semibold tracking-[0.01em] text-white shadow-sm max-sm:grid-cols-[1fr_auto]">
         <span aria-hidden="true" className="max-sm:hidden" />
         <p className="py-1.5 text-center max-sm:text-left">
-          Samples in 10 days
-          <span className="max-sm:hidden">
-            <span className="mx-2.5 text-white/50">✦</span> Door-to-door worldwide
-          </span>
-          <span className="max-md:hidden">
-            <span className="mx-2.5 text-white/50">✦</span> From 300 pairs per style
-          </span>
-          <span className="max-xl:hidden">
-            <span className="mx-2.5 text-white/50">✦</span> Trade buyers only
-          </span>
+          {messages.map(({ k, from }, i) => (
+            <span key={k} className={i ? from : undefined}>
+              {i > 0 && <span className="mx-2.5 text-white/50">✦</span>} {(bar as Record<string, string>)[k]}
+            </span>
+          ))}
         </p>
         <div className="justify-self-end">
           <SeasonSwitcher />
         </div>
-      </div>
+      </div>}
 
       <header
         ref={headerRef}
@@ -382,9 +385,9 @@ export function Header() {
                 const active = n.href === "/catalog" ? pathname === "/catalog" : pathname === n.href;
                 const open = !!n.line && openLine === n.line;
                 return (
-                  <Fragment key={n.label}>
+                  <Fragment key={n.key}>
                     {/* a hairline between the three lines and the plain links */}
-                    {n.href === "/catalog" && <span aria-hidden="true" className="mx-1.5 h-5 w-px bg-ink/10" />}
+                    {i > 0 && !n.line && nav[i - 1].line && <span aria-hidden="true" className="mx-1.5 h-5 w-px bg-ink/10" />}
                     <Link
                       href={n.href}
                       aria-current={active ? "page" : undefined}
@@ -407,7 +410,7 @@ export function Header() {
                 );
               })}
               {/* Buyer desk, Shipping and About behind one trigger: hover (or click, or Enter) to open */}
-              <button
+              {w["show-company"] !== "off" && <button
                 ref={moreBtn}
                 type="button"
                 data-mark
@@ -426,19 +429,19 @@ export function Header() {
                 className={clsx(NAV_LINK, "max-lg:hidden!")}
                 style={{ animationDelay: `${nav.length * 40}ms` }}
               >
-                <WaveText text="Company" start={nav.reduce((sum, m) => sum + m.label.length, 0)} />
+                <WaveText text={w.company} start={nav.reduce((sum, m) => sum + m.label.length, 0)} />
                 <Chevron open={moreOpen} />
-              </button>
+              </button>}
             </nav>
 
             <div className="flex items-center gap-1.5 justify-self-end">
-              <button
+              {w["show-search"] !== "off" && <button
                 ref={searchBtn}
                 type="button"
                 onClick={() => (panel?.kind === "search" ? closeSearch() : openSearch())}
                 aria-expanded={panel?.kind === "search"}
                 aria-controls="nav-panel"
-                aria-label="Search styles"
+                aria-label={w.search}
                 onPointerEnter={() => panel && panel.kind !== "search" && later(closePanel, CLOSE_DELAY)}
                 className={clsx(
                   "flex h-11 items-center gap-2 rounded-full text-ink transition-[background-color,box-shadow,color] duration-300",
@@ -447,16 +450,16 @@ export function Header() {
                 )}
               >
                 <Icon name="search" className="size-5 xl:size-4" />
-                <span className="flex-1 text-left font-nav text-[15px] font-semibold max-xl:hidden">Search styles</span>
+                <span className="flex-1 text-left font-nav text-[15px] font-semibold max-xl:hidden">{w.search}</span>
                 <kbd className="rounded-full bg-white px-2 font-nav text-[12px] font-semibold text-muted shadow-[0_1px_2px_rgb(18_20_22/.12)] max-xl:hidden">/</kbd>
-              </button>
+              </button>}
               <button
                 type="button"
                 onClick={() => openDrawer()}
                 data-inquiry-target
                 className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full whitespace-nowrap bg-[linear-gradient(180deg,#b5559f,var(--color-brand-deep))] pr-1.5 pl-4 font-nav text-[15px] font-bold text-white shadow-[inset_0_1px_0_rgb(255_255_255/.28),inset_0_-2px_0_rgb(0_0_0/.25),0_0_0_1px_rgb(255_255_255/.06),0_10px_26px_-10px_rgb(200_90_170/.75)] transition-[background,box-shadow,translate] duration-300 ease-soft hover:-translate-y-px hover:bg-[linear-gradient(180deg,#c968b3,var(--color-brand))] hover:shadow-[inset_0_1px_0_rgb(255_255_255/.32),inset_0_-2px_0_rgb(0_0_0/.25),0_0_0_1px_rgb(255_255_255/.1),0_14px_32px_-10px_rgb(214_110_190/.9)] active:translate-y-px active:shadow-[inset_0_2px_4px_rgb(0_0_0/.4),0_2px_6px_-2px_rgb(18_20_22/.5)] lg:pl-5"
               >
-                <span className="max-lg:sr-only font-nav text-[15px] font-bold">Inquiry list</span>
+                <span className="max-lg:sr-only font-nav text-[15px] font-bold">{w.inquiry}</span>
                 <Icon name="list" className="size-4 lg:hidden" />
                 <CartCount />
               </button>
@@ -489,7 +492,7 @@ export function Header() {
           >
             <div
               role="region"
-              aria-label="Company"
+              aria-label={w.company}
               className="origin-top animate-[nav-drop_.4s_cubic-bezier(.22,1,.36,1)_both] overflow-hidden rounded-shell bg-white/92 shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgb(255_255_255/.6),0_2px_6px_rgb(18_20_22/.05),0_30px_60px_-24px_rgb(18_20_22/.38),0_40px_80px_-48px_rgb(122_52_112/.35)] ring-1 ring-ink/5 backdrop-blur-2xl backdrop-saturate-150 motion-reduce:animate-none"
             >
               <NavMore focusFirst={panel.kb} />
@@ -502,7 +505,7 @@ export function Header() {
             <div
               key={panel.kind === "line" ? panel.line : "search"}
               role={panel.kind === "search" ? "dialog" : "region"}
-              aria-label={panel.kind === "search" ? "Search styles" : "Line preview"}
+              aria-label={panel.kind === "search" ? w.search : "Line preview"}
               className={clsx(
                 "mx-auto max-h-[calc(100dvh-110px)] origin-top animate-[nav-drop_.45s_cubic-bezier(.22,1,.36,1)_both] overflow-y-auto overscroll-contain rounded-shell bg-white/90 shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgb(255_255_255/.6),0_30px_60px_-24px_rgb(18_20_22/.35)] ring-1 ring-ink/5 backdrop-blur-2xl backdrop-saturate-150 motion-reduce:animate-none",
                 panel.kind === "search" ? "max-w-[720px]" : "max-w-[1280px]",
@@ -524,16 +527,16 @@ export function Header() {
         >
           {/* the three lines as photo tiles, so the menu opens on product */}
           <ul className="grid grid-cols-3 gap-2">
-            {LINE_ITEMS.map((n, i) => {
+            {lineItems.map((n, i) => {
               const cover = stylesIn(n.line)[0];
               return (
-                <li key={n.label} className="animate-rise-in" style={{ animationDelay: `${i * 50}ms` }}>
+                <li key={n.key} className="animate-rise-in" style={{ animationDelay: `${i * 50}ms` }}>
                   <Link href={n.href} className="group block rounded-card bg-tile p-2 pb-3 transition-colors active:bg-chip-hover">
                     <span className="relative block aspect-square">
                       {cover && <Image src={cover.outer.src} alt="" fill sizes="120px" className="object-contain p-1.5 drop-shadow-boot transition-transform duration-500 ease-soft group-active:scale-95" />}
                     </span>
                     <span className="mt-1 block px-1 text-[17px] leading-tight font-semibold tracking-[-0.01em]">{n.label}</span>
-                    <span className="block px-1 text-[13px] text-muted tabular-nums">{inLine(n.line).length} styles</span>
+                    <span className="block px-1 text-[13px] text-muted tabular-nums">{fill(m.count, { n: inLine(n.line).length })}</span>
                   </Link>
                 </li>
               );
@@ -542,7 +545,7 @@ export function Header() {
 
           <ul className="mt-4 divide-y divide-line">
             {pageItems.map((n, i) => (
-              <li key={n.label} className="animate-rise-in" style={{ animationDelay: `${150 + i * 35}ms` }}>
+              <li key={n.key} className="animate-rise-in" style={{ animationDelay: `${150 + i * 35}ms` }}>
                 <Link href={n.href} className="flex items-center justify-between py-3.5 text-[20px] font-medium tracking-[-0.02em]">
                   {n.label}
                   <Icon name="arrow" className="size-4 text-muted" />
@@ -552,15 +555,19 @@ export function Header() {
           </ul>
 
           <div className="mt-6 animate-rise-in rounded-shell bg-brand-soft p-5 [animation-delay:400ms]">
-            <p className="text-[18px] leading-snug font-semibold tracking-[-0.01em] text-brand-deep">Tier pricing within 24 hours.</p>
-            <p className="mt-1 text-[14px] text-ink-2">From {MOQ_PAIRS} pairs per style, samples in 10 days.</p>
+            <p className="text-[18px] leading-snug font-semibold tracking-[-0.01em] text-brand-deep">{m.title}</p>
+            <p className="mt-1 text-[14px] text-ink-2">{fill(m.sub, { moq: MOQ_PAIRS })}</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Link href="/send-inquiry" className="btn btn-dark h-11! px-5! text-[14px]!">
-                Send inquiry <Icon name="arrow" className="size-4" />
-              </Link>
-              <a href={tel(COMPANY.phone)} className="btn h-11! bg-white px-4! text-[14px]! text-ink">
-                <Icon name="phone" className="size-4" /> Call us
-              </a>
+              {menuLinks(m, ["send"]).map((l) => (
+                <Link key={l.key} href={l.href} className="btn btn-dark h-11! px-5! text-[14px]!">
+                  {l.label} <Icon name="arrow" className="size-4" />
+                </Link>
+              ))}
+              {m["show-call"] !== "off" && (
+                <a href={tel(COMPANY.phone)} className="btn h-11! bg-white px-4! text-[14px]! text-ink">
+                  <Icon name="phone" className="size-4" /> {m.call}
+                </a>
+              )}
             </div>
           </div>
         </nav>

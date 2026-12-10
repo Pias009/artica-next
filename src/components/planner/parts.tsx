@@ -3,20 +3,22 @@
 import clsx from "clsx";
 import { useId, useState, type ReactNode } from "react";
 import { addDays, fmt, seasonName, windowKey, type CashMonth, type Timed, type Verdict } from "@/lib/planner";
+import { fill, words } from "@/lib/site-words";
+import { PLANNER } from "@/lib/site-words-tools";
 
 /* The business planner's building blocks: numbered steps, number fields, the season timeline and the cash chart. */
 
-export const VERDICT: Record<Verdict, { label: string; tone: string; dot: string }> = {
-  "on-time": { label: "On time", tone: "text-[#24734a]", dot: "bg-[#2f8f5b]" },
-  tight: { label: "Tight", tone: "text-[#8a5a0b]", dot: "bg-[#c98a1b]" },
-  late: { label: "Too late", tone: "text-danger", dot: "bg-danger" },
+export const VERDICT: Record<Verdict, { tone: string; dot: string }> = {
+  "on-time": { tone: "text-[#24734a]", dot: "bg-[#2f8f5b]" },
+  tight: { tone: "text-[#8a5a0b]", dot: "bg-[#c98a1b]" },
+  late: { tone: "text-danger", dot: "bg-danger" },
 };
 
 export function VerdictTag({ v, className }: { v: Verdict; className?: string }) {
   return (
     <span className={clsx("inline-flex items-center gap-1.5 text-[13px] font-semibold whitespace-nowrap", VERDICT[v].tone, className)}>
       <span aria-hidden="true" className={clsx("size-2 rounded-full", VERDICT[v].dot)} />
-      {VERDICT[v].label}
+      {words(PLANNER)[`v-${v}`]}
     </span>
   );
 }
@@ -222,11 +224,11 @@ export function Timeline({
                     <span className="text-[15px] font-semibold">
                       {seasonName(w.season)} {w.start.getFullYear() !== today.getFullYear() && w.start.getFullYear()}
                     </span>
-                    {recommended === key && <span className="rounded-full bg-ink px-2 py-0.5 text-[11.5px] font-semibold text-white">Buy for this</span>}
+                    {recommended === key && <span className="rounded-full bg-ink px-2 py-0.5 text-[11.5px] font-semibold text-white">{words(PLANNER).now}</span>}
                   </span>
                   <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px] text-ink-2">
                     <VerdictTag v={w.verdict} />
-                    <span className="tabular-nums">{w.verdict === "late" ? "Order date passed" : `Order by ${fmt.date(w.orderBy)}`}</span>
+                    <span className="tabular-nums">{w.verdict === "late" ? words(PLANNER)["g-late"] : fill(words(PLANNER)["g-by"], { date: fmt.date(w.orderBy) })}</span>
                   </span>
                 </span>
                 <Track>
@@ -241,7 +243,7 @@ export function Timeline({
                       aria-hidden="true"
                       className="absolute top-0 bottom-0 w-0 border-l-2 border-dashed border-ink"
                       style={{ left: pct(x(w.orderBy)) }}
-                      title={`Order by ${fmt.date(w.orderBy)}`}
+                      title={fill(words(PLANNER)["g-by"], { date: fmt.date(w.orderBy) })}
                     />
                   )}
                 </Track>
@@ -253,12 +255,12 @@ export function Timeline({
           <span />
           <span className="relative">
             <span className="absolute -top-1 bottom-0 w-0 border-l border-ink/60" style={{ left: pct(x(today)) }}>
-              <span className="absolute -top-5 -translate-x-1/2 rounded bg-ink px-1.5 text-[11px] font-semibold text-white">Today</span>
+              <span className="absolute -top-5 -translate-x-1/2 rounded bg-ink px-1.5 text-[11px] font-semibold text-white">{words(PLANNER)["g-today"]}</span>
             </span>
             {arrival < end && (
               <span className="absolute -top-1 bottom-0 w-0 border-l-2 border-brand/70" style={{ left: pct(x(arrival)) }}>
                 <span className="absolute -bottom-6 -translate-x-1/2 rounded bg-brand px-1.5 text-[11px] font-semibold whitespace-nowrap text-white">
-                  Ordered today, lands
+                  {words(PLANNER)["g-lands"]}
                 </span>
               </span>
             )}
@@ -268,13 +270,13 @@ export function Timeline({
       <p className="mt-8 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-ink-2">
         <span>
           <span aria-hidden="true" className="mr-1.5 inline-block h-3 w-0 border-l-2 border-dashed border-ink align-middle" />
-          Order-by date
+          {words(PLANNER)["g-key"]}
         </span>
         <span className="hidden sm:inline">
           <span aria-hidden="true" className="mr-1.5 inline-block h-3 w-0 border-l-2 border-brand/70 align-middle" />
-          Stock ordered today on your shelf: {fmt.date(arrival)}
+          {fill(words(PLANNER)["g-shelf"], { date: fmt.date(arrival) })}
         </span>
-        <span className="sm:hidden">Ordered today, on your shelf {fmt.date(arrival)}</span>
+        <span className="sm:hidden">{fill(words(PLANNER)["g-shelf"], { date: fmt.date(arrival) })}</span>
       </p>
     </div>
   );
@@ -320,27 +322,27 @@ export function CashChart({ months, peak }: { months: CashMonth[]; peak: number 
       <figcaption className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-ink-2">
         <span>
           <span aria-hidden="true" className="mr-1.5 inline-block size-3 rounded-sm bg-ink/70 align-middle" />
-          Paid out
+          {words(PLANNER)["h-out"]}
         </span>
         <span>
           <span aria-hidden="true" className="mr-1.5 inline-block size-3 rounded-sm bg-[#2f8f5b]/75 align-middle" />
-          Sales in
+          {words(PLANNER)["h-in"]}
         </span>
         <span>
           <span aria-hidden="true" className="mr-1.5 inline-block h-0.5 w-4 bg-brand align-middle" />
-          Running balance
+          {words(PLANNER)["h-run"]}
         </span>
       </figcaption>
       <details className="mt-3 text-[14px]">
-        <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold">Show the numbers</summary>
+        <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold">{words(PLANNER)["h-show"]}</summary>
         <div className="overflow-x-auto">
           <table className="mt-2 w-full min-w-[420px] text-left tabular-nums">
             <thead className="text-[13px] text-muted">
               <tr>
-                <th className="py-1 font-normal">Month</th>
-                <th className="py-1 font-normal">Paid out</th>
-                <th className="py-1 font-normal">Sales in</th>
-                <th className="py-1 font-normal">Balance</th>
+                <th className="py-1 font-normal">{words(PLANNER)["h-month"]}</th>
+                <th className="py-1 font-normal">{words(PLANNER)["h-out"]}</th>
+                <th className="py-1 font-normal">{words(PLANNER)["h-in"]}</th>
+                <th className="py-1 font-normal">{words(PLANNER)["h-balance"]}</th>
               </tr>
             </thead>
             <tbody>

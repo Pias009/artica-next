@@ -6,17 +6,17 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../Icon";
 import { COMPANY, tel } from "@/lib/company";
+import { COMPANY_MENU, menuLinks, words } from "@/lib/site-words";
 
-type Item = { href: string; label: string; text: string; icon: "grid" | "truck" | "pin" };
+const ICONS = { desk: "grid", ship: "truck", about: "pin", extra: "tag" } as const;
 
-/** The three company pages folded into the "Company" dropdown in the main nav. */
-export const MORE_ITEMS: Item[] = [
-  { href: "/buyer-desk", label: "Buyer desk", text: "Size charts, order dates and import rules", icon: "grid" },
-  { href: "/shipping", label: "Shipping", text: "DDP, FOB and EXW terms and transit times", icon: "truck" },
-  { href: "/about", label: "About us", text: "Factory-direct from Guangzhou since 2016", icon: "pin" },
-];
+/** The company pages folded into the "Company" dropdown in the main nav (the admin's, Pages → Header → Company menu). */
+function moreItems() {
+  const w = words(COMPANY_MENU) as Record<string, string>;
+  return menuLinks(w, Object.keys(ICONS)).map((l) => ({ ...l, text: w[`${l.key}-text`], icon: ICONS[l.key as keyof typeof ICONS] }));
+}
 
-export const inMore = (pathname: string) => MORE_ITEMS.some((i) => i.href === pathname);
+export const inMore = (pathname: string) => moreItems().some((i) => i.href === pathname);
 
 /** A highlight that glides behind whichever row is pointed at or focused. */
 type Glide = { top: number; height: number; on: boolean };
@@ -27,6 +27,7 @@ type Glide = { top: number; height: number; on: boolean };
  */
 export function NavMore({ focusFirst }: { focusFirst?: boolean }) {
   const pathname = usePathname();
+  const w = words(COMPANY_MENU);
   const list = useRef<HTMLUListElement>(null);
   const [glide, setGlide] = useState<Glide>({ top: 0, height: 0, on: false });
 
@@ -42,7 +43,7 @@ export function NavMore({ focusFirst }: { focusFirst?: boolean }) {
 
   return (
     <div className="w-[min(400px,calc(100vw-24px))] font-nav">
-      <p className="px-5 pt-4 pb-1 font-nav text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">Working with us</p>
+      <p className="px-5 pt-4 pb-1 font-nav text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">{w.heading}</p>
       <ul
         ref={list}
         className="relative p-2"
@@ -59,10 +60,10 @@ export function NavMore({ focusFirst }: { focusFirst?: boolean }) {
           )}
           style={{ top: glide.top, height: glide.height }}
         />
-        {MORE_ITEMS.map((item, i) => {
+        {moreItems().map((item, i) => {
           const here = pathname === item.href;
           return (
-            <li key={item.href} className="relative animate-rise-in motion-reduce:animate-none" style={{ animationDelay: `${60 + i * 45}ms` }}>
+            <li key={item.key} className="relative animate-rise-in motion-reduce:animate-none" style={{ animationDelay: `${60 + i * 45}ms` }}>
               <Link
                 href={item.href}
                 aria-current={here ? "page" : undefined}
@@ -79,7 +80,7 @@ export function NavMore({ focusFirst }: { focusFirst?: boolean }) {
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2 font-nav text-[16px] leading-tight font-bold tracking-[-0.01em] text-ink">
                     {item.label}
-                    {here && <span className="rounded-full bg-brand-soft px-2 py-0.5 font-nav text-[11px] font-semibold text-brand-deep">You&rsquo;re here</span>}
+                    {here && <span className="rounded-full bg-brand-soft px-2 py-0.5 font-nav text-[11px] font-semibold text-brand-deep">{w.here}</span>}
                   </span>
                   <span className="mt-0.5 block font-nav text-[13px] leading-snug text-muted">{item.text}</span>
                 </span>
@@ -94,15 +95,17 @@ export function NavMore({ focusFirst }: { focusFirst?: boolean }) {
       </ul>
       <div className="flex animate-rise-in items-center justify-between gap-3 border-t border-line bg-tile/70 px-5 py-3.5 font-nav text-[13px] font-semibold [animation-delay:200ms] motion-reduce:animate-none">
         <span className="text-ink-2">
-          Questions?{" "}
+          {w.questions}{" "}
           <a href={tel(COMPANY.phone)} className="text-ink tabular-nums underline-offset-4 hover:text-brand hover:underline">
             {COMPANY.phone}
           </a>
         </span>
-        <Link href="/contact" className="group/c inline-flex items-center gap-1 text-brand hover:text-brand-deep">
-          Contact
-          <Icon name="arrow" className="size-3.5 transition-transform duration-300 ease-soft group-hover/c:translate-x-0.5" />
-        </Link>
+        {menuLinks(w, ["contact"]).map((l) => (
+          <Link key={l.key} href={l.href} className="group/c inline-flex items-center gap-1 text-brand hover:text-brand-deep">
+            {l.label}
+            <Icon name="arrow" className="size-3.5 transition-transform duration-300 ease-soft group-hover/c:translate-x-0.5" />
+          </Link>
+        ))}
       </div>
     </div>
   );
