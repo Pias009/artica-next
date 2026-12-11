@@ -246,7 +246,7 @@ export function HeroSpotlight() {
           <p data-hero-in="copy" className="mt-5 max-w-[26rem] text-[16px] leading-[1.6] text-ink-2 max-lg:mx-auto lg:text-[18px]">
             {copy.description}
           </p>
-          <div data-hero-in="cta" className="mt-9 flex flex-wrap items-center gap-3 max-lg:justify-center">
+          <div data-hero-in="cta" className="mt-9 flex flex-wrap items-center gap-3 max-lg:justify-center max-sm:mt-6 max-sm:gap-2.5">
             <OpenInquiryButton className="group inline-flex h-12 items-center gap-2 rounded-full bg-ink px-7 text-[15px] font-semibold text-white shadow-[0_14px_30px_-14px_rgb(18_20_22/.6)] transition-[background-color,translate] duration-300 ease-soft hover:-translate-y-0.5 hover:bg-brand">
               <Txt k="button" label="Button 1">Get wholesale pricing</Txt> <Icon name="arrow" className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
             </OpenInquiryButton>
@@ -261,7 +261,7 @@ export function HeroSpotlight() {
 
         {/* the stage with spatial mouse tilt */}
         <div
-          className="relative min-h-[clamp(320px,56vh,620px)] max-lg:min-h-[380px] sm:max-lg:mt-8 sm:max-lg:min-h-[400px]"
+          className="relative min-h-[clamp(320px,56vh,620px)] max-lg:min-h-[350px] sm:max-lg:mt-8 sm:max-lg:min-h-[400px]"
           onPointerMove={handleStagePointerMove}
           onPointerLeave={handleStagePointerLeave}
         >
@@ -400,34 +400,34 @@ export function HeroSpotlight() {
           </div>
 
           {/* what is on show, and the controls */}
-          <div data-dock-avoid className="absolute bottom-1 z-[3] flex items-center gap-2.5 lg:right-2 max-lg:right-1/2 max-lg:translate-x-1/2 animate-[hero-float-counter_5.8s_ease-in-out_infinite] motion-reduce:animate-none">
+          <div data-dock-avoid className="absolute bottom-1 z-[3] flex items-center gap-2.5 max-lg:inset-x-0 max-lg:justify-center lg:right-2 animate-[hero-float-counter_5.8s_ease-in-out_infinite] motion-reduce:animate-none">
             <button
               type="button"
               onClick={() => go(cur - 1)}
               aria-label="Previous style"
-              className="group grid size-11 place-items-center rounded-full border border-ink/10 bg-white text-ink shadow-soft transition-colors duration-300 hover:border-ink/40"
+              className="group grid size-11 flex-none max-sm:hidden place-items-center rounded-full border border-ink/10 bg-white text-ink shadow-soft transition-colors duration-300 hover:border-ink/40"
             >
               <Icon name="arrow" className="size-3.5 rotate-180 transition-transform duration-200 group-hover:-translate-x-0.5" />
             </button>
 
             <div
               key={`info-${cur}`}
-              className="relative flex items-center gap-3.5 overflow-hidden rounded-full border border-white/85 bg-white/85 px-4 py-2 shadow-[0_16px_36px_-10px_rgb(18_20_22/.16),0_0_0_1px_rgb(18_20_22/.05),inset_0_1px_1px_rgb(255_255_255/.9)] backdrop-blur-sm animate-rise-in motion-reduce:animate-none"
+              className="relative flex min-w-0 max-w-full items-center gap-3.5 overflow-hidden rounded-full border border-white/85 bg-white/85 px-4 py-2 shadow-[0_16px_36px_-10px_rgb(18_20_22/.16),0_0_0_1px_rgb(18_20_22/.05),inset_0_1px_1px_rgb(255_255_255/.9)] backdrop-blur-sm animate-rise-in motion-reduce:animate-none"
               aria-live="polite"
             >
-              <div className="flex flex-col text-left">
+              <div className="flex min-w-0 flex-col text-left">
                 <div className="flex items-center gap-1.5">
                   <span className="text-[13px] font-bold text-muted">0{cur + 1}/0{spots.length}</span>
                   <span className="size-1 rounded-full bg-ink/20" />
                   <span className="text-[16px] font-semibold text-ink animate-rise-in">{s.p.name}</span>
                 </div>
-                <span className="text-[13px] text-muted whitespace-nowrap">
+                <span className="truncate text-[13px] text-muted">
                   {LINE_LABEL[s.p.line]} · {categoryOf(s.p)} · <strong className="font-semibold text-ink-2">{nPairs(MOQ_PAIRS)}</strong>
                 </span>
               </div>
 
               {/* 5-Indicator Progress Track with glowing active pill */}
-              <div className="flex items-center gap-1.5 px-0.5" aria-hidden="true">
+              <div className="flex items-center gap-1.5 px-0.5 max-sm:hidden" aria-hidden="true">
                 {spots.map((_, i) => (
                   <button
                     key={i}
@@ -446,7 +446,7 @@ export function HeroSpotlight() {
               <button
                 type="button"
                 onClick={() => openQuickView(s.p.id)}
-                className="group/btn hit-44 pointer-events-auto relative inline-flex h-8 items-center gap-1.5 rounded-full bg-ink px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-brand"
+                className="group/btn hit-44 pointer-events-auto relative inline-flex h-8 flex-none items-center gap-1.5 rounded-full bg-ink px-3.5 max-sm:h-10 text-[13px] font-semibold text-white transition-colors hover:bg-brand"
               >
                 <span className="relative z-[1] flex items-center gap-1">
                   <Txt k="view" label="Spotlight button">View</Txt>
@@ -459,7 +459,7 @@ export function HeroSpotlight() {
               type="button"
               onClick={() => go(cur + 1)}
               aria-label="Next style"
-              className="group grid size-11 place-items-center rounded-full bg-ink text-white shadow-soft transition-colors duration-300 hover:bg-accent-hover"
+              className="group grid size-11 flex-none max-sm:hidden place-items-center rounded-full bg-ink text-white shadow-soft transition-colors duration-300 hover:bg-accent-hover"
             >
               <Icon name="arrow" className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
             </button>
@@ -470,7 +470,7 @@ export function HeroSpotlight() {
       {/* every spotlight photo loads up front, so a switch never shows an empty stage */}
       <div aria-hidden="true" className="pointer-events-none absolute size-px overflow-hidden opacity-0">
         {spots.map((x) => (
-          <Image key={x.slug} src={x.p.outer.src} alt="" width={8} height={8} sizes="(min-width: 64rem) 50vw, 90vw" loading="eager" />
+          <Image key={x.slug} src={x.p.outer.src} alt="" width={8} height={8} sizes="(min-width: 64rem) 50vw, 66vw" loading="eager" />
         ))}
       </div>
 
@@ -488,7 +488,7 @@ export function HeroSpotlight() {
                 <Link
                   href={`/catalog?line=${c.line}`}
                   data-deco="card"
-                  className="group relative flex h-[116px] overflow-hidden rounded-2xl border border-ink/[0.05] bg-tile text-ink shadow-[0_12px_32px_-20px_rgb(18_20_22/.25)] transition-all duration-400 ease-soft hover:-translate-y-2 hover:shadow-[0_24px_48px_-16px_rgb(18_20_22/.32),0_0_0_1px_rgb(152_64_128/.15)] hover:border-brand/25"
+                  className="group relative flex h-[128px] overflow-hidden sm:h-[116px] rounded-2xl border border-ink/[0.05] bg-tile text-ink shadow-[0_12px_32px_-20px_rgb(18_20_22/.25)] transition-all duration-400 ease-soft hover:-translate-y-2 hover:shadow-[0_24px_48px_-16px_rgb(18_20_22/.32),0_0_0_1px_rgb(152_64_128/.15)] hover:border-brand/25"
                 >
                   <span className="relative block w-[38%] shrink-0 overflow-hidden" style={{ background: c.block }}>
                     {/* Subtle light sheen on hover */}
@@ -508,7 +508,7 @@ export function HeroSpotlight() {
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col justify-center px-4">
                     <span className="font-headline text-[20px] leading-tight font-semibold transition-colors duration-200 group-hover:text-brand">{LINE_LABEL[c.line]}</span>
-                    <Txt k={`${c.line}.kinds`} label={`${LINE_LABEL[c.line]} card: kinds of shoe`} className="mt-0.5 truncate text-[13px] text-muted">{c.kinds}</Txt>
+                    <Txt k={`${c.line}.kinds`} label={`${LINE_LABEL[c.line]} card: kinds of shoe`} className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-muted sm:line-clamp-1">{c.kinds}</Txt>
                     <span className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[13px] font-semibold">
                       <span className="whitespace-nowrap">
                         {fill(words(HOME_LABELS)["hero-card"], { n: inLine(c.line).length, pack: PACK })}
@@ -575,7 +575,7 @@ function Pair({
         alt={`Chime Long ${p.name}: ${p.desc}`}
         fill
         preload={preload}
-        sizes="(min-width: 64rem) 50vw, 90vw"
+        sizes="(min-width: 64rem) 50vw, 66vw"
         className="-scale-x-100 object-contain drop-shadow-[0_26px_26px_rgb(18_20_22/.22)] will-change-transform"
       />
     </span>

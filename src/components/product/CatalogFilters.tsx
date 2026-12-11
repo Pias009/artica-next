@@ -179,13 +179,13 @@ export function LineSwitch({
             disabled={!on && n === 0}
             onClick={() => onChange(l.id)}
             className={clsx(
-              "inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] font-semibold whitespace-nowrap transition-[background-color,color,box-shadow] duration-300 disabled:opacity-40",
+              "inline-flex h-11 flex-1 items-center justify-center gap-1 rounded-full px-2 sm:h-10 sm:gap-1.5 sm:px-3 text-[13px] font-semibold whitespace-nowrap transition-[background-color,color,box-shadow] duration-300 disabled:opacity-40",
               on ? "bg-ink text-white shadow-soft" : "text-ink-2 hover:bg-white/80 hover:text-ink",
             )}
           >
             <Icon name={l.icon} className="size-4 max-sm:hidden" />
             {w[l.id]}
-            <span className={clsx("text-[11.5px] tabular-nums", on ? "text-white/70" : "text-muted")}>{n}</span>
+            <span className={clsx("text-[12px] tabular-nums", on ? "text-white/70" : "text-muted")}>{n}</span>
           </button>
         );
       })}

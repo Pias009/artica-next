@@ -251,7 +251,7 @@ function Card({ p, rank, onView }: { p: Product; rank: number; onView: () => voi
         <AddButton id={p.id} className="absolute right-3 bottom-3 z-[3] size-10 shadow-soft ring-1 ring-ink/10 sm:right-4 sm:bottom-4 sm:size-11" />
       </div>
       <div data-meta className="px-1 pt-3.5">
-        <p className="truncate text-[11.5px] font-semibold tracking-[0.12em] text-muted uppercase">
+        <p className="text-[13px] leading-snug font-medium text-muted sm:truncate sm:text-[12px] sm:font-semibold sm:tracking-[0.12em] sm:uppercase">
           {LINE_LABEL[p.line]} · {categoryOf(p)}
         </p>
         <h3 className="mt-1 truncate font-headline text-[19px] leading-tight font-semibold sm:text-[21px]">

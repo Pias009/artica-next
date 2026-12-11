@@ -133,7 +133,7 @@ export function LookbookFittingBanner() {
                 className={`h-10 shrink-0 rounded-full px-4 text-[13.5px] font-semibold transition-colors ${on ? "bg-ink text-white" : "text-ink-2 hover:text-ink"}`}
               >
                 <Txt k={`filter-${f.key}`} label={`Filter: ${f.label}`}>{f.label}</Txt>
-                <span className={`ml-1.5 text-[11.5px] tabular-nums ${on ? "text-white/60" : "text-muted"}`}>{f.key === "all" ? all.length : all.filter((l) => l.group === f.key).length}</span>
+                <span className={`ml-1.5 text-[12px] tabular-nums ${on ? "text-white/60" : "text-muted"}`}>{f.key === "all" ? all.length : all.filter((l) => l.group === f.key).length}</span>
               </button>
             );
           })}
@@ -219,8 +219,8 @@ export function LookbookFittingBanner() {
         </button>
 
         <div key={`${filter}-${cur.n}`} aria-live="polite" className="min-w-0 animate-rise-in text-center motion-reduce:animate-none">
-          <Txt as="p" k={`look-${cur.n}.kicker`} label={`Look ${cur.n}: small label`} className="text-[11.5px] font-semibold tracking-[0.14em] text-muted uppercase">{cur.kicker}</Txt>
-          <p className="mt-1 truncate font-headline text-[24px] leading-tight font-semibold sm:text-[28px]">
+          <Txt as="p" k={`look-${cur.n}.kicker`} label={`Look ${cur.n}: small label`} className="text-[12px] font-semibold tracking-[0.14em] text-muted uppercase">{cur.kicker}</Txt>
+          <p className="mt-1 font-headline text-[22px] sm:truncate leading-tight font-semibold sm:text-[28px]">
             {product ? `${words(CARD).brand} ${product.name}` : cur.title}
           </p>
           <div className="mt-2.5 flex items-center justify-center gap-3 text-[13.5px]">

@@ -70,7 +70,7 @@ export function NewArrivals() {
           </SectionText>
           <SectionText part="sub" className="mt-3 max-w-[52ch] text-[17px] text-ink-2" />
         </div>
-        <div role="tablist" aria-label="Filter New &amp; Now by line" className="glass inline-flex rounded-full p-1">
+        <div role="tablist" aria-label="Filter New &amp; Now by line" className="glass no-scrollbar inline-flex max-w-full overflow-x-auto rounded-full p-1">
           {FILTERS.map((f) => {
             const on = f === filter;
             const count = inFilter(f).length;
@@ -85,10 +85,10 @@ export function NewArrivals() {
                   setFilter(f);
                   setActiveId(inFilter(f)[0]?.id ?? "");
                 }}
-                className={`h-10 rounded-full px-4 text-[13.5px] font-semibold transition-colors disabled:opacity-40 ${on ? "bg-ink text-white" : "text-ink-2 hover:text-ink"}`}
+                className={`h-10 flex-none rounded-full px-3.5 text-[13.5px] sm:px-4 font-semibold transition-colors disabled:opacity-40 ${on ? "bg-ink text-white" : "text-ink-2 hover:text-ink"}`}
               >
                 {f === "all" ? words(HOME_LABELS)["new-all"] : LINE_LABEL[f]}
-                <span className={`ml-1.5 text-[11.5px] tabular-nums ${on ? "text-white/60" : "text-muted"}`}>{count}</span>
+                <span className={`ml-1.5 text-[12px] tabular-nums ${on ? "text-white/60" : "text-muted"}`}>{count}</span>
               </button>
             );
           })}
@@ -114,7 +114,7 @@ export function NewArrivals() {
                 className={`absolute z-[2] flex items-center gap-2 text-[12px] font-bold tracking-[0.16em] tabular-nums transition-colors ${on ? "top-5 left-5 text-ink sm:top-6 sm:left-7" : "top-1/2 left-4 -translate-y-1/2 text-ink/40 lg:top-5 lg:left-1/2 lg:-translate-x-1/2 lg:translate-y-0"}`}
               >
                 {String(i + 1).padStart(2, "0")}
-                {on && <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-[11.5px] font-semibold tracking-normal text-brand"><Txt k="tag" label="Tag on the open panel">New</Txt></span>}
+                {on && <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-[12px] font-semibold tracking-normal text-brand"><Txt k="tag" label="Tag on the open panel">New</Txt></span>}
               </span>
 
               {/* the pair: small in a closed panel, large in the open one */}

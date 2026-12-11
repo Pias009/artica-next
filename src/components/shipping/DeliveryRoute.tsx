@@ -129,7 +129,7 @@ export function DeliveryRoute() {
   return (
     <div ref={ref} data-deco="band" className="bleed relative isolate mb-12 overflow-hidden bg-sky px-(--shell-pad) pt-10 pb-14 md:pt-14 md:pb-20">
       <div className="wrap">
-        <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-[14px] text-ink-2">
+        <nav aria-label="Breadcrumb" className="max-md:[&_a]:-my-2.5 max-md:[&_a]:py-2.5 max-md:[&_a]:inline-block mb-6 flex flex-wrap items-center gap-2 text-[14px] text-ink-2">
           <Link href="/" className="hover:text-ink hover:underline">
             {crumbWord("Home")}
           </Link>

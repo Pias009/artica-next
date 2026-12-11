@@ -43,22 +43,23 @@ export function ProductCard({
       className={clsx(
         "group relative flex min-w-0 flex-col",
         glass &&
-          "glass rounded-[24px] p-2 pb-4 transition-[translate,box-shadow] duration-500 ease-soft hover:-translate-y-1 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.9),0_30px_60px_-30px_rgb(152_64_128/0.35)]",
+          "glass rounded-[20px] p-1.5 pb-3.5 sm:rounded-[24px] sm:p-2 sm:pb-4 transition-[translate,box-shadow] duration-500 ease-soft hover:-translate-y-1 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.9),0_30px_60px_-30px_rgb(152_64_128/0.35)]",
         className,
       )}
     >
       <div
         data-deco="card"
         className={clsx(
-          "relative aspect-[4/5] overflow-hidden",
-          glass ? "rounded-[18px] bg-[radial-gradient(80%_70%_at_50%_45%,rgb(255_255_255/0.95),rgb(255_255_255/0.35))]" : "rounded-card bg-tile",
+          "relative overflow-hidden",
+          glass ? "aspect-square rounded-[18px] sm:aspect-[4/5] bg-[radial-gradient(80%_70%_at_50%_45%,rgb(255_255_255/0.95),rgb(255_255_255/0.35))]" : "aspect-[4/5] rounded-card bg-tile",
         )}
       >
-        <Badge badge={p.badge} className="absolute top-3 left-3 z-[2]" />
+        <Badge badge={p.badge} className="absolute top-2.5 left-2.5 z-[2] sm:top-3 sm:left-3" />
         {notable(availabilityOf(p.id)) && availabilityOf(p.id)!.status !== "order" && (
           <span
             className={clsx(
-              "absolute top-3 right-3 z-[2] rounded-full px-2.5 py-1 text-[11.5px] font-semibold",
+              "absolute z-[2] max-w-[calc(100%-.5rem)] truncate rounded-full px-2 py-1 text-[12px] sm:px-2.5 font-semibold sm:top-3 sm:right-3",
+              p.badge ? "top-10 left-1 sm:left-auto" : "top-2.5 left-1 sm:left-auto",
               availabilityOf(p.id)!.status === "soldout" ? "bg-[#8a3b0a] text-white" : availabilityOf(p.id)!.status === "stock" ? "bg-[#1f6b45] text-white" : "bg-white/90 text-ink",
             )}
           >
@@ -69,15 +70,15 @@ export function ProductCard({
         {many ? (
           <GroupAddButton
             id={p.id}
-            className="absolute right-3 bottom-3 z-[3] size-11 shadow-soft md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 md:data-[on=true]:opacity-100"
+            className="absolute right-2 bottom-2 z-[3] size-11 shadow-soft sm:right-3 sm:bottom-3 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 md:data-[on=true]:opacity-100"
           />
         ) : (
           <AddButton
             id={p.id}
-            className="absolute right-3 bottom-3 z-[3] size-11 shadow-soft transition-[opacity,background-color,color,scale] md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 md:aria-pressed:opacity-100"
+            className="absolute right-2 bottom-2 z-[3] size-11 shadow-soft sm:right-3 sm:bottom-3 transition-[opacity,background-color,color,scale] md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 md:aria-pressed:opacity-100"
           />
         )}
-        <span className="absolute inset-[18%_9%] transition-transform duration-700 ease-soft group-hover:scale-[1.06]">
+        <span className="absolute inset-[12%_8%_20%] transition-transform sm:inset-[18%_9%] duration-700 ease-soft group-hover:scale-[1.06]">
           <Image
             src={p.outer.src}
             alt={p.desc}
@@ -91,14 +92,14 @@ export function ProductCard({
               alt=""
               fill
               sizes={sizes}
-              className="object-contain opacity-0 drop-shadow-boot transition-opacity duration-500 group-hover:opacity-100"
+              className="object-contain opacity-0 drop-shadow-boot transition-opacity duration-500 group-hover:opacity-100 pointer-coarse:hidden"
             />
           )}
         </span>
       </div>
 
-      <div className={clsx("mt-4 flex items-start justify-between gap-3", glass && "px-2")}>
-        <h3 className="text-[16px] font-semibold tracking-[-0.01em]">
+      <div className={clsx("mt-3 flex items-start justify-between gap-x-3 gap-y-1.5 max-sm:flex-col sm:mt-4", glass && "px-1.5 sm:px-2")}>
+        <h3 className="text-[15px] leading-snug font-semibold tracking-[-0.01em] sm:text-[16px] sm:leading-normal">
           <QuickViewLink
             id={p.id}
             slug={p.slug}
@@ -108,14 +109,14 @@ export function ProductCard({
             {many ? categoryOf(p) : `${w.brand} ${p.name}`}
           </QuickViewLink>
         </h3>
-        <span className="mt-1.5 flex flex-none items-center -space-x-1" title={(many ? group : [p]).map((x) => `${x.name} (${x.color.name})`).join(", ")}>
+        <span className="flex flex-none items-center -space-x-1 pl-0.5 sm:mt-1.5 sm:pl-0" title={(many ? group : [p]).map((x) => `${x.name} (${x.color.name})`).join(", ")}>
           {(many ? group : [p]).slice(0, DOTS).map((x) => (
             <span key={x.id} className="size-3.5 rounded-full ring-2 ring-white inset-ring inset-ring-ink/15" style={{ background: x.color.hex }} />
           ))}
           {many && group.length > DOTS && <span className="pl-2 text-[12px] font-semibold text-muted tabular-nums">+{group.length - DOTS}</span>}
         </span>
       </div>
-      <p className={clsx("mt-0.5 text-[13.5px] text-muted", glass && "px-2")}>
+      <p className={clsx("mt-1 text-[13px] leading-snug text-muted sm:mt-0.5 sm:text-[13.5px] sm:leading-normal", glass && "px-1.5 sm:px-2")}>
         {many ? (
           <>
             <span className="font-medium text-brand">{fill(w.styles, { n: group.length })}</span> · {fill(w.more, { name: p.name, n: group.length - 1 })} · {LINE_LABEL[p.line]}
@@ -126,7 +127,7 @@ export function ProductCard({
           </>
         )}
       </p>
-      <p className={clsx("mt-2 text-[13.5px] font-semibold tabular-nums", glass && "px-2")}>
+      <p className={clsx("mt-1.5 text-[13px] leading-snug font-semibold tabular-nums sm:mt-2 sm:text-[13.5px] sm:leading-normal", glass && "px-1.5 sm:px-2")}>
         {fill(w.moq, { moq: MOQ_PAIRS })}
         <span className="font-normal text-muted">
           {" "}

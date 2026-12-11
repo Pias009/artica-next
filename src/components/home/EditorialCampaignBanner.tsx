@@ -190,7 +190,7 @@ export function EditorialCampaignBanner() {
     <section ref={ref} id="campaign" aria-labelledby="h-campaign" className="mt-sec scroll-mt-24">
       <div
         data-campaign
-        className="relative isolate h-[min(165vw,680px)] overflow-hidden rounded-shell bg-photo sm:h-[clamp(520px,78vh,760px)] shadow-float"
+        className="relative isolate h-[clamp(610px,165vw,680px)] overflow-hidden rounded-shell bg-photo sm:h-[clamp(520px,78vh,760px)] shadow-float"
       >
         {/* All season banner background images with silky smooth cross-fade */}
         <span data-campaign-drift className="absolute -inset-y-[6%] inset-x-0 block pointer-events-none">
@@ -225,7 +225,7 @@ export function EditorialCampaignBanner() {
         />
 
         {/* Top Floating Bar: Season Switcher & Campaign Badges */}
-        <div className="absolute inset-x-4 top-4 z-20 flex flex-wrap items-center justify-between gap-3 sm:inset-x-8 sm:top-7 lg:inset-x-12">
+        <div className="absolute inset-x-4 top-4 z-20 flex flex-wrap items-center justify-between gap-2 sm:gap-3 sm:inset-x-8 sm:top-7 lg:inset-x-12">
           {/* Active campaign indicator */}
           <div className="flex items-center gap-2 rounded-full bg-black/40 px-3.5 py-1.5 text-[13px] font-semibold text-white backdrop-blur-sm ring-1 ring-white/20">
             <span className="size-2 rounded-full bg-brand animate-pulse" />
@@ -246,7 +246,7 @@ export function EditorialCampaignBanner() {
                   onClick={() => handleSelectSeason(id)}
                   aria-pressed={isSelected}
                   className={clsx(
-                    "group flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold whitespace-nowrap transition-all duration-200",
+                    "group flex min-h-11 items-center gap-1.5 rounded-full px-3.5 sm:min-h-9 text-[13px] font-semibold whitespace-nowrap transition-all duration-200",
                     isSelected
                       ? "bg-white text-ink shadow-sm"
                       : "text-white/80 hover:bg-white/20 hover:text-white"
@@ -261,7 +261,7 @@ export function EditorialCampaignBanner() {
         </div>
 
         {/* Bottom Content: Headline, Actions & Worn Shoes */}
-        <div className="absolute inset-x-5 bottom-5 z-20 flex flex-col gap-6 sm:inset-x-8 sm:bottom-8 lg:inset-x-12 lg:bottom-12 lg:flex-row lg:items-end lg:justify-between">
+        <div className="absolute inset-x-5 bottom-5 z-20 flex flex-col gap-4 sm:gap-6 sm:inset-x-8 sm:bottom-8 lg:inset-x-12 lg:bottom-12 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-[580px] text-white">
             <h2 id="h-campaign" className="type-section mt-2.5 text-white!">
               {campaign.headlineLead}

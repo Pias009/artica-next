@@ -136,7 +136,7 @@ export function RetailMerchandisingBanner() {
                     />
                     <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/50 to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-100" />
                     <span className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 text-white">
-                      <span className="truncate text-[12px] font-semibold tracking-[0.12em] uppercase sm:text-[11.5px]">
+                      <span className="text-[13px] leading-tight font-semibold sm:truncate sm:text-[12px] sm:tracking-[0.12em] sm:uppercase">
                         {/* phones keep just the category ("Tall boots"); the line shows from sm up */}
                         {l.label.includes(" · ") ? (
                           <>

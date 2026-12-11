@@ -461,6 +461,17 @@ h2[data-copy]:target {
   .btn {
     @apply inline-flex h-12 items-center justify-center gap-2.5 rounded-full px-6 text-[15px] font-semibold whitespace-nowrap transition-[background-color,color,box-shadow,scale] duration-300 ease-soft active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-60;
   }
+  /* a long label wraps on a phone instead of running off its card */
+  @media (max-width: 639px) {
+    .btn {
+      @apply h-auto min-h-12 max-w-full py-2.5 leading-snug whitespace-normal;
+    }
+  }
+  @media (max-width: 359px) {
+    .btn {
+      @apply gap-2 px-4;
+    }
+  }
   .btn-dark {
     @apply bg-ink text-white hover:bg-accent-hover;
   }
@@ -601,6 +612,12 @@ h2[data-copy]:target {
     inset 0 1px 0 rgb(255 255 255 / 0.85),
     0 1px 2px rgb(18 20 22 / 0.04),
     0 22px 48px -28px rgb(18 20 22 / 0.22);
+  /* phones: dozens of blurred panes make scrolling stutter, so a pane is a more solid white instead */
+  @media (max-width: 767px) {
+    background: var(--glass-bg, rgb(255 255 255 / 0.8));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 @utility glass-strong {
   background: var(--glass-bg, rgb(255 255 255 / 0.78));
@@ -617,9 +634,9 @@ h2[data-copy]:target {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--color-ink-2);
   &::before {
@@ -640,7 +657,7 @@ h2[data-copy]:target {
   margin-inline: auto;
 }
 @utility mt-sec {
-  margin-top: clamp(72px, 9vw, 136px);
+  margin-top: clamp(56px, 9vw, 136px);
 }
 @utility bg-banner {
   background: linear-gradient(180deg, var(--color-frost), var(--color-ice));
@@ -1326,6 +1343,20 @@ html[data-season="holiday"] [data-deco="bar"]::after {
 }
 html:is([data-season="winter"], [data-season="holiday"]) main#top {
   padding-top: 22px;
+}
+
+/*
+ * Phones. A grid with no columns of its own is one column as wide as its widest child (a long line, a table, an input),
+ * which pushes the rest off the side of the screen: let the children shrink to the column instead. And the season's
+ * corner ribbon is kept small enough to stay off the words.
+ */
+@media (max-width: 767px) {
+  :where(.grid) > :where(*) {
+    min-width: 0;
+  }
+  html[data-season="holiday"] [data-deco="card"]::before {
+    width: clamp(40px, 14%, 54px);
+  }
 }
 
 /* switched off in the season menu, or reduced motion: everything stays put */

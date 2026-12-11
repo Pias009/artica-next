@@ -301,8 +301,8 @@ export function BuyerTypes() {
 
         {/* program panel */}
         <div id="bt-panel" role="tabpanel" aria-labelledby={`bt-${p.key}`} className="glass-strong grid overflow-hidden rounded-shell md:grid-cols-2">
-          <div className={clsx("relative grid min-h-[300px] place-items-center px-[7%] pt-[7%] pb-16", p.tone)}>
-            <div className="size-full max-h-[440px]">
+          <div className={clsx("relative grid place-items-center px-[7%] pt-[7%] pb-16 sm:min-h-[300px]", p.tone)}>
+            <div className="size-full max-h-[440px] max-sm:max-w-[250px]">
               <Scene key={p.key} />
             </div>
             <Txt k={`${p.key}.tab`} label={`${p.tab}: tab name`} className="absolute bottom-4 left-4 rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold">
@@ -358,11 +358,11 @@ export function BuyerTypes() {
         ] as [string, string, string][])}
       />
       {/* order types */}
-      <Txt as="h3" k="ways" label="'Four ways to order' heading" className="mt-14 text-[20px] font-semibold tracking-[-0.02em]">Four ways to order</Txt>
-      <ol className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <Txt as="h3" k="ways" label="'Four ways to order' heading" className="mt-10 text-[20px] font-semibold sm:mt-14 tracking-[-0.02em]">Four ways to order</Txt>
+      <ol className="mt-5 grid gap-2.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
         {ORDER_TYPES.map((o, i) => (
-          <li key={o.title} data-reveal className="relative rounded-card bg-tile p-5">
-            <div className="flex items-center justify-between">
+          <li key={o.title} data-reveal className="relative rounded-card bg-tile p-4 max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:gap-4 sm:p-5">
+            <div className="flex justify-between max-sm:items-start sm:items-center">
               <span className="grid size-10 place-items-center rounded-full bg-white text-glacier">
                 <Icon name={o.icon} className="size-[18px]" />
               </span>
@@ -370,9 +370,11 @@ export function BuyerTypes() {
                 <Icon name="arrow" className="hidden size-4 text-muted lg:block" />
               )}
             </div>
-            <Txt as="p" k={`way${i + 1}.name`} label={`Way ${i + 1}: title`} className="mt-4 text-[18px] font-semibold">{o.title}</Txt>
-            <Txt as="p" k={`way${i + 1}.qty`} label={`Way ${i + 1}: quantity`} className="mt-0.5 text-[20px] font-semibold tracking-[-0.02em] text-glacier tabular-nums">{o.qty}</Txt>
-            <Txt as="p" k={`way${i + 1}.text`} label={`Way ${i + 1}: text`} className="mt-1.5 text-[15px] text-ink-2">{o.text}</Txt>
+            <div>
+            <Txt as="p" k={`way${i + 1}.name`} label={`Way ${i + 1}: title`} className="text-[17px] font-semibold sm:mt-4 sm:text-[18px]">{o.title}</Txt>
+            <Txt as="p" k={`way${i + 1}.qty`} label={`Way ${i + 1}: quantity`} className="mt-0.5 text-[18px] font-semibold tracking-[-0.02em] text-glacier sm:text-[20px] tabular-nums">{o.qty}</Txt>
+            <Txt as="p" k={`way${i + 1}.text`} label={`Way ${i + 1}: text`} className="mt-1 text-[15px] text-ink-2 sm:mt-1.5">{o.text}</Txt>
+            </div>
           </li>
         ))}
       </ol>

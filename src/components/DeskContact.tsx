@@ -170,7 +170,7 @@ function Box({ source }: { source: string }) {
               />
             </div>
           ) : (
-            <button type="button" onClick={() => setPhoneOpen(true)} className="mt-2.5 ml-5 inline-flex min-h-9 items-center gap-1.5 text-[13.5px] font-semibold text-brand hover:text-brand-deep">
+            <button type="button" onClick={() => setPhoneOpen(true)} className="mt-1.5 ml-5 inline-flex min-h-11 items-center gap-1.5 text-[13.5px] font-semibold text-brand hover:text-brand-deep">
               <Icon name="plus" className="size-3.5" />
               <Txt k="addPhone" label="Add WhatsApp link">
                 Add WhatsApp for a faster reply
@@ -178,7 +178,7 @@ function Box({ source }: { source: string }) {
             </button>
           )}
 
-          <fieldset className="mt-5" aria-describedby={err?.field === "want" ? `${uid}-err` : undefined}>
+          <fieldset className="mt-4" aria-describedby={err?.field === "want" ? `${uid}-err` : undefined}>
             <legend className="mb-2 pl-5 text-[13px] font-semibold">
               <Txt k="wantLabel" label="Choice label">
                 What would you like?

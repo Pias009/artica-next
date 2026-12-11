@@ -55,7 +55,7 @@ export function InquiryLines({ onNavigate }: { onNavigate?: () => void }) {
                 <Link href={`/products/${p.slug}`} onClick={onNavigate} className="block text-[14px] font-semibold hover:underline">
                   {words(CARD).brand} {p.name}
                 </Link>
-                <span className="block text-[11.5px] text-muted tabular-nums">
+                <span className="block text-[12px] text-muted tabular-nums">
                   {nCases(cases)} · {nPairs(cases * PACK)} · {p.sizes}
                 </span>
                 <button type="button" onClick={() => remove(id)} className="mt-0.5 -ml-1 px-1 py-1 text-xs text-muted underline hover:text-ink">

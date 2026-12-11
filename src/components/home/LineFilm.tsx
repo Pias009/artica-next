@@ -30,6 +30,8 @@ export function FactoryFilm() {
   const still = useReducedMotion();
   const [n, setN] = useState(0);
   const [inView, setInView] = useState(false);
+  // the stills and the clip are only fetched as the band comes near: it sits far down a long page
+  const [near, setNear] = useState(false);
   // the visitor's own pause wins over the autoplay; with reduced motion nothing plays until they press play
   const [held, setHeld] = useState(false);
   const [asked, setAsked] = useState(false);
@@ -47,7 +49,19 @@ export function FactoryFilm() {
     if (!el) return;
     const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.35 });
     io.observe(el);
-    return () => io.disconnect();
+    const ahead = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        setNear(true);
+        ahead.disconnect();
+      },
+      { rootMargin: "800px 0px" },
+    );
+    ahead.observe(el);
+    return () => {
+      io.disconnect();
+      ahead.disconnect();
+    };
   }, []);
 
   // play or stop as the band comes and goes, and when the clip changes
@@ -105,15 +119,15 @@ export function FactoryFilm() {
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
           <div ref={stage} className="group/stage relative aspect-video overflow-hidden rounded-shell bg-black shadow-[0_40px_80px_-40px_rgb(0_0_0/.8)]">
             {/* a tall clip sits on a blurred copy of its own first frame */}
-            <span aria-hidden="true" className="absolute inset-0 scale-110 bg-cover bg-center opacity-60 blur-2xl" style={{ backgroundImage: `url(${clip.poster})` }} />
+            <span aria-hidden="true" className="absolute inset-0 scale-110 bg-cover bg-center opacity-60 blur-2xl" style={near ? { backgroundImage: `url(${clip.poster})` } : undefined} />
             <video
               ref={video}
               key={clip.key}
               src={clip.src}
-              poster={clip.poster}
+              poster={near ? clip.poster : undefined}
               muted
               playsInline
-              preload="metadata"
+              preload={near ? "metadata" : "none"}
               aria-label={clip.title}
               onPlay={() => setPlaying(true)}
               onPause={() => setPlaying(false)}
@@ -156,7 +170,7 @@ export function FactoryFilm() {
 
             {/* the controls */}
             <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-gradient-to-t from-black/75 to-transparent px-4 pt-10 pb-3.5 sm:gap-4 sm:px-5">
-              <button type="button" onClick={toggle} aria-label={playing ? "Pause" : "Play"} className="grid size-9 shrink-0 place-items-center rounded-full bg-white/15 backdrop-blur-md hover:bg-white/25">
+              <button type="button" onClick={toggle} aria-label={playing ? "Pause" : "Play"} className="hit-44 relative grid size-9 shrink-0 place-items-center rounded-full bg-white/15 backdrop-blur-md hover:bg-white/25">
                 <Icon name={playing ? "pause" : "play"} className="size-4" />
               </button>
               <input
@@ -172,12 +186,12 @@ export function FactoryFilm() {
                 }}
                 aria-label="Seek"
                 aria-valuetext={`${clock(time)} of ${clock(dur)}`}
-                className="h-1 min-w-0 flex-1 cursor-pointer accent-white"
+                className="h-1 min-w-0 flex-1 cursor-pointer accent-white max-sm:h-8"
               />
               <span className="shrink-0 text-[12.5px] text-white/80 tabular-nums">
                 {clock(time)} / {clock(dur)}
               </span>
-              <button type="button" onClick={full} aria-label="Full screen" className="grid size-9 shrink-0 place-items-center rounded-full bg-white/15 backdrop-blur-md hover:bg-white/25">
+              <button type="button" onClick={full} aria-label="Full screen" className="hit-44 relative grid size-9 shrink-0 place-items-center rounded-full bg-white/15 backdrop-blur-md hover:bg-white/25">
                 <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 fill-none stroke-current stroke-[1.8]">
                   <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
@@ -204,13 +218,13 @@ export function FactoryFilm() {
                     )}
                   >
                     <span className="relative block aspect-[4/3] overflow-hidden rounded-ph bg-white/5">
-                      <span aria-hidden="true" className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105" style={{ backgroundImage: `url(${c.poster})` }} />
+                      <span aria-hidden="true" className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105" style={near ? { backgroundImage: `url(${c.poster})` } : undefined} />
                       {d ? <span className="absolute right-1.5 bottom-1.5 rounded bg-black/60 px-1.5 py-px text-[11px] font-semibold tabular-nums">{clock(d)}</span> : null}
                     </span>
                     <span className="min-w-0">
                       <span className="flex items-baseline gap-2">
                         <span className="text-[12px] font-semibold text-white/45 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-                        <span className="truncate text-[15px] font-semibold">{c.title}</span>
+                        <span className="text-[15px] leading-snug font-semibold sm:truncate">{c.title}</span>
                       </span>
                       <span className="mt-1 line-clamp-2 block text-[13px] leading-snug text-white/60">{c.text}</span>
                     </span>

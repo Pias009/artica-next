@@ -29,7 +29,7 @@ export function PageIntro({
   copyPath?: string;
 }) {
   const breadcrumb = (
-    <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-[14px] text-ink-2">
+    <nav aria-label="Breadcrumb" className="max-md:[&_a]:-my-2.5 max-md:[&_a]:py-2.5 max-md:[&_a]:inline-block mb-6 flex flex-wrap items-center gap-2 text-[14px] text-ink-2">
       {crumbs.map((c, i) => (
         <Fragment key={c.label}>
           {i > 0 && <span aria-hidden="true">/</span>}

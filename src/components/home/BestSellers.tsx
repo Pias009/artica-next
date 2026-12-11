@@ -296,11 +296,11 @@ function LineRow({ line, from }: { line: ProductLine; from: "left" | "right" }) 
         <h3 id={`row-${line}`} className="min-w-0 font-headline text-[clamp(26px,2.4vw,34px)] leading-none font-semibold tracking-[-0.015em]">
           {label}
           {/* the count sits beside the line name on wide screens and under it on phones, never broken mid-phrase */}
-          <span className="mt-1.5 block font-sans text-[15px] font-normal tracking-normal whitespace-nowrap text-muted sm:mt-0 sm:ml-2.5 sm:inline sm:text-[15px]">
+          <span className="mt-1.5 block font-sans text-[15px] font-normal tracking-normal text-muted sm:mt-0 sm:whitespace-nowrap sm:ml-2.5 sm:inline sm:text-[15px]">
             {fill(words(HOME_LABELS)[styles.length > 1 ? "row" : "row-1"], { styles: nStyles(inLine(line).length), n: styles.length })}
           </span>
         </h3>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-none items-center gap-2">
           {!(edges.start && edges.end) &&
             ([-1, 1] as const).map((d) => (
               <button
@@ -310,12 +310,12 @@ function LineRow({ line, from }: { line: ProductLine; from: "left" | "right" }) 
                 disabled={d === -1 ? edges.start : edges.end}
                 aria-label={d === -1 ? `Previous ${label.toLowerCase()} styles` : `More ${label.toLowerCase()} styles`}
                 aria-controls={`track-${line}`}
-                className="grid size-11 place-items-center rounded-full bg-chip transition-[background-color,opacity] hover:bg-chip-hover disabled:opacity-35"
+                className="hidden size-11 place-items-center rounded-full bg-chip transition-[background-color,opacity] sm:grid hover:bg-chip-hover disabled:opacity-35"
               >
                 <Icon name="arrow" className={clsx("size-4", d === -1 && "rotate-180")} />
               </button>
             ))}
-          <Link href={`/catalog?line=${line}`} className="btn btn-line h-11 px-5 text-[15px]">
+          <Link href={`/catalog?line=${line}`} className="btn btn-line h-11 px-4 text-[14px] sm:px-5 sm:text-[15px]">
             {fill(words(HOME_LABELS)["row-all"], { line: label.toLowerCase() })}
           </Link>
         </div>
@@ -328,21 +328,21 @@ function LineRow({ line, from }: { line: ProductLine; from: "left" | "right" }) 
         className="no-scrollbar @container -mx-(--shell-pad) flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-(--shell-pad) px-(--shell-pad) pb-1 [perspective:1400px] lg:gap-5"
       >
         {styles.map((x) => (
-          <li key={x.id} data-swing className="w-[72%] flex-none snap-start sm:w-[44%] md:w-[30%] lg:w-[19%]">
+          <li key={x.id} data-swing className="w-[62%] flex-none snap-start sm:w-[44%] md:w-[30%] lg:w-[19%]">
             <div
               onPointerMove={onTilt}
               onPointerLeave={offTilt}
               className="transition-transform duration-500 ease-soft [transform:perspective(1000px)_rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] hover:duration-150"
             >
-              <ProductCard p={x} sizes="(max-width: 864px) 72vw, 340px" />
+              <ProductCard p={x} sizes="(max-width: 639px) 62vw, (max-width: 864px) 44vw, 340px" />
             </div>
           </li>
         ))}
         {/* "View all": fills the rest of a short row, shrinks to a card when the row slides */}
-        <li data-swing className="min-w-[72%] flex-1 snap-start sm:min-w-[44%] md:min-w-[30%] lg:min-w-[19%]">
+        <li data-swing className="min-w-[62%] flex-1 snap-start sm:min-w-[44%] md:min-w-[30%] lg:min-w-[19%]">
           <Link
             href={`/catalog?line=${line}`}
-            className="group relative flex h-[90cqw] flex-col justify-between overflow-hidden rounded-card bg-tile p-6 transition-colors hover:bg-chip-hover sm:h-[55cqw] md:h-[37.5cqw] lg:h-[23.75cqw]"
+            className="group relative flex h-[77.5cqw] flex-col justify-between overflow-hidden rounded-card bg-tile p-6 transition-colors hover:bg-chip-hover sm:h-[55cqw] md:h-[37.5cqw] lg:h-[23.75cqw]"
           >
             <span className="relative z-[2]">
               <span className="block text-[20px] leading-tight font-semibold tracking-[-0.02em]">{fill(words(HOME_LABELS)["row-all"], { line: label.toLowerCase() })}</span>

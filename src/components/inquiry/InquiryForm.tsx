@@ -214,7 +214,7 @@ function InquiryForm({ variant, onNavigate, onReset }: { variant: Variant; onNav
                 onChange={() => setBuyerType(value)}
                 className="peer sr-only"
               />
-              <span className="block rounded-full bg-chip px-3 py-2 text-[12.5px] font-semibold text-ink-2 peer-checked:bg-accent peer-checked:text-on-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+              <span className="block rounded-full bg-chip px-3.5 py-2.5 text-[13px] font-semibold text-ink-2 peer-checked:bg-accent peer-checked:text-on-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
                 {text(`type-${i + 1}`, label)}
               </span>
             </label>
@@ -282,7 +282,7 @@ function InquiryForm({ variant, onNavigate, onReset }: { variant: Variant; onNav
         </Link>
       )}
       {/* the notice that lets the desk send existing buyers trade updates (soft opt-in; Admin → Marketing) */}
-      <small className="text-center text-[11.5px] text-muted">
+      <small className="text-center text-[12px] text-muted">
         {w("updates")}{" "}
         <a href="/privacy" className="underline hover:text-ink">
           {w("privacy")}

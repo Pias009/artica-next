@@ -187,8 +187,8 @@ export default function ShippingPage() {
             sub="Indicative sailing times from Ningbo and Shanghai on scheduled direct container ships. Each quote confirms the dates."
           />
           <div className="overflow-x-auto rounded-card bg-tile">
-            <table className="w-full min-w-[640px] text-left text-[15px]">
-              <thead>
+            <table className="w-full text-left text-[15px] max-sm:block sm:min-w-[640px]">
+              <thead className="max-sm:sr-only">
                 <tr className="border-b border-line">
                   {["Destination port", "Region", "Ocean transit", "Inland delivery"].map((h, i) => (
                     <th key={h} scope="col" className="type-label px-5 py-4 text-muted">
@@ -199,25 +199,25 @@ export default function ShippingPage() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line">
+              <tbody className="divide-y divide-line max-sm:block">
                 {TRANSIT.map((tr, i) => (
-                  <tr key={tr.port}>
-                    <th scope="row" className="px-5 py-4 font-semibold">
+                  <tr key={tr.port} className="max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-4 max-sm:gap-y-1 max-sm:px-5 max-sm:py-4">
+                    <th scope="row" className="px-5 py-4 font-semibold max-sm:p-0">
                       <Txt k={`lane-${i + 1}-port`} label={`Lane ${i + 1}: port`}>
                         {tr.port}
                       </Txt>
                     </th>
-                    <td className="px-5 py-4 text-ink-2">
+                    <td className="px-5 py-4 text-ink-2 max-sm:col-start-1 max-sm:row-start-2 max-sm:p-0 max-sm:text-[14px]">
                       <Txt k={`lane-${i + 1}-region`} label={`Lane ${i + 1}: region`}>
                         {tr.region}
                       </Txt>
                     </td>
-                    <td className="px-5 py-4 font-semibold tabular-nums">
+                    <td className="px-5 py-4 font-semibold tabular-nums max-sm:col-start-2 max-sm:row-start-1 max-sm:p-0 max-sm:text-right">
                       <Txt k={`lane-${i + 1}-days`} label={`Lane ${i + 1}: ocean transit`}>
                         {tr.days}
                       </Txt>
                     </td>
-                    <td className="px-5 py-4 text-[14px] text-ink-2">
+                    <td className="px-5 py-4 text-[14px] text-ink-2 max-sm:col-span-2 max-sm:p-0 max-sm:text-muted">
                       <Txt k={`lane-${i + 1}-inland`} label={`Lane ${i + 1}: inland delivery`}>
                         {tr.inland}
                       </Txt>

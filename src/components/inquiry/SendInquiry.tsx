@@ -96,7 +96,7 @@ function DataBox({ lines }: { lines: Line[] }) {
         <h2 id="inq-data" className="text-[18px] font-semibold tracking-[-0.01em]">
           {lines.length ? text("title-list", "Your inquiry") : text("title-empty", "The full line sheet")}
         </h2>
-        <Link href={lines.length ? "/inquiry" : "/catalog"} className="text-[13px] font-semibold text-ink-2 underline hover:text-ink">
+        <Link href={lines.length ? "/inquiry" : "/catalog"} className="text-[13px] font-semibold text-ink-2 underline hover:text-ink max-sm:-my-3 max-sm:py-3">
           {lines.length ? text("link-list", "Edit list") : text("link-empty", "Pick styles first")}
         </Link>
       </div>

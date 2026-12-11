@@ -102,7 +102,7 @@ export function BuyerDesk({ heading = true }: { heading?: boolean }) {
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {DESK.map((d) => (
           <li key={d.href}>
-            <Link href={d.href} className="group flex h-full items-center gap-4 rounded-card bg-tile p-2.5 pr-4 transition-colors hover:bg-chip-hover">
+            <Link href={d.href} className="group flex h-full items-center gap-3 rounded-card sm:gap-4 bg-tile p-2.5 pr-4 transition-colors hover:bg-chip-hover">
               <span className={clsx("relative block size-[84px] shrink-0 overflow-hidden rounded-ph sm:size-[92px]", d.image.fit === "cover" ? "bg-photo" : "bg-frost/70")}>
                 <SectionImage
                   k={slug(d.href)}
@@ -124,7 +124,7 @@ export function BuyerDesk({ heading = true }: { heading?: boolean }) {
                   <Txt k={`${slug(d.href)}.name`} label={`${d.title}: title`}>{d.title}</Txt>
                 </span>
                 <Txt k={`${slug(d.href)}.fact`} label={`${d.title}: big line`} className="mt-1 line-clamp-2 font-headline text-[17px] leading-snug font-semibold tracking-[-0.01em]">{d.fact}</Txt>
-                <Txt k={`${slug(d.href)}.text`} label={`${d.title}: text`} className="mt-0.5 line-clamp-1 text-[13px] text-muted">{d.text}</Txt>
+                <Txt k={`${slug(d.href)}.text`} label={`${d.title}: text`} className="mt-0.5 block text-[13px] leading-snug text-muted sm:line-clamp-1">{d.text}</Txt>
                 <span className="sr-only">
                   <Txt k={`${slug(d.href)}.link`} label={`${d.title}: link`}>{d.cta}</Txt>
                 </span>

@@ -39,7 +39,7 @@ const PATH = "/assistant";
 export default function AssistantPage() {
   return (
     <div className="wrap grid gap-6 pt-8 pb-10 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-10 lg:pt-12">
-      <aside className="grid content-start gap-5">
+      <aside className="grid content-start gap-5 max-lg:contents">
         <SectionScope id="intro" path={PATH}>
           <div className="flex items-center gap-3">
             <KaiAvatar className="size-14 text-[22px]" />
@@ -52,7 +52,7 @@ export default function AssistantPage() {
           </div>
         </SectionScope>
         <SectionScope id="help" path={PATH}>
-          <div className="grid content-start gap-5">
+          <div className="grid content-start gap-5 max-lg:order-last">
             {(
               [
                 ["trade", "Trade help", CAN],
@@ -75,7 +75,7 @@ export default function AssistantPage() {
                 </ul>
               </div>
             ))}
-            <Link href="/business-plan" className="text-[14px] font-semibold text-brand hover:underline">
+            <Link href="/business-plan" className="text-[14px] font-semibold text-brand hover:underline max-sm:py-3">
               <Txt k="planner-link" label="Link: the business planner">
                 Prefer forms? Open the business planner →
               </Txt>

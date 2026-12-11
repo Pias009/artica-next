@@ -43,7 +43,7 @@ export default function QualityPage() {
           <ol className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
             {QUALITY_STEPS.map((s, i) => (
               <li key={s.title} data-deco="card" className="rounded-card bg-tile p-5">
-                <span className="flex items-center justify-between">
+                <span className="flex items-center gap-3">
                   <Icon name={s.icon} className="size-6! stroke-[1.4] text-brand" />
                   <span className="text-[13px] font-semibold text-muted tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                 </span>

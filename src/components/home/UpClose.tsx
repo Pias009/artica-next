@@ -180,8 +180,8 @@ export function UpClose() {
             </SectionText>
           </div>
 
-          {/* Stepper Arrow Nav */}
-          <div className="flex items-center gap-2 rounded-full border border-ink/10 bg-white/90 p-1.5 shadow-soft backdrop-blur-sm">
+          {/* Stepper Arrow Nav (phones use the numbered buttons under the photo) */}
+          <div className="hidden items-center gap-2 sm:flex rounded-full border border-ink/10 bg-white/90 p-1.5 shadow-soft backdrop-blur-sm">
             <button
               type="button"
               onClick={() => activeStep !== null && focusStep(Math.max(0, activeStep - 1))}
@@ -339,15 +339,15 @@ export function UpClose() {
           </div>
 
           {/* RIGHT: Studio Stage with Pinned Zoom, Hotspots, and Loupe Mode */}
-          <div className="relative">
+          <div className="relative max-lg:order-first">
             <div
               ref={zoomStageRef}
               onMouseMove={handleMouseMove}
               onMouseLeave={handleMouseLeave}
               onTouchMove={handleTouchMove}
               onTouchEnd={handleMouseLeave}
-              className={`relative aspect-[1.28/1] overflow-hidden rounded-[28px] border border-ink/10 bg-gradient-to-b from-[#fdfdfc] via-[#f5f6f2] to-[#e8ece3] shadow-[0_24px_50px_-15px_rgba(0,0,0,0.12),inset_0_1px_2px_rgba(255,255,255,0.9)] select-none ${
-                loupeActive ? "cursor-crosshair" : "cursor-default"
+              className={`relative aspect-[1.05/1] overflow-hidden rounded-[28px] sm:aspect-[1.28/1] border border-ink/10 bg-gradient-to-b from-[#fdfdfc] via-[#f5f6f2] to-[#e8ece3] shadow-[0_24px_50px_-15px_rgba(0,0,0,0.12),inset_0_1px_2px_rgba(255,255,255,0.9)] select-none ${
+                loupeActive ? "cursor-crosshair touch-none" : "cursor-default"
               }`}
             >
               {/* Engineering Corner Grid Crosshairs */}
@@ -360,14 +360,14 @@ export function UpClose() {
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(152,64,128,0.06),transparent_70%)]" />
 
               {/* TOP HUD CONTROLS */}
-              <div className="absolute top-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-2.5">
+              <div className="absolute inset-x-3 top-3 z-20 flex items-center justify-between gap-2 sm:inset-x-4 sm:top-4 sm:flex-wrap sm:gap-2.5">
                 {/* Angle Toggle */}
                 <div className="flex items-center gap-1 rounded-full border border-ink/10 bg-white/85 p-1 shadow-soft backdrop-blur-sm">
                   <button
                     type="button"
                     onClick={() => setViewAngle("outer")}
                     aria-pressed={viewAngle === "outer"}
-                    className={`rounded-full px-3 py-1 text-[13px] font-bold transition-all ${
+                    className={`rounded-full px-3 py-1 text-[13px] font-bold whitespace-nowrap transition-all max-sm:min-h-10 ${
                       viewAngle === "outer"
                         ? "bg-ink text-white shadow-xs"
                         : "text-ink-2 hover:text-ink"
@@ -383,7 +383,7 @@ export function UpClose() {
                       resetToOverview();
                     }}
                     aria-pressed={viewAngle === "zip"}
-                    className={`rounded-full px-3 py-1 text-[13px] font-bold transition-all ${
+                    className={`rounded-full px-3 py-1 text-[13px] font-bold whitespace-nowrap transition-all max-sm:min-h-10 ${
                       viewAngle === "zip"
                         ? "bg-ink text-white shadow-xs"
                         : "text-ink-2 hover:text-ink"
@@ -402,20 +402,20 @@ export function UpClose() {
                       if (!loupeActive) resetToOverview();
                       setLoupeActive(!loupeActive);
                     }}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-bold transition-all duration-300 ${
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-bold transition-all duration-300 max-sm:size-11 max-sm:px-0 ${
                       loupeActive
                         ? "bg-brand text-white shadow-[0_6px_20px_rgba(152,64,128,0.45)] ring-2 ring-brand/40 scale-102"
                         : "border border-ink/10 bg-white/90 text-ink shadow-soft hover:bg-white hover:border-brand/40 hover:text-brand hover:shadow-md"
                     }`}
                   >
                     <Icon name="zoom" className="size-3.5" />
-                    <span>{loupeActive ? text("loupe-close", "Close loupe") : text("loupe", "Loupe")}</span>
+                    <span className="max-sm:sr-only">{loupeActive ? text("loupe-close", "Close loupe") : text("loupe", "Loupe")}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={resetToOverview}
-                    className="inline-flex items-center gap-1 rounded-full border border-ink/10 bg-white/85 px-2.5 py-1.5 text-[13px] font-semibold text-ink-2 shadow-soft backdrop-blur-sm transition-all hover:bg-white hover:text-ink hover:shadow-xs"
+                    className="hidden items-center gap-1 rounded-full border border-ink/10 bg-white/85 px-2.5 py-1.5 sm:inline-flex text-[13px] font-semibold text-ink-2 shadow-soft backdrop-blur-sm transition-all hover:bg-white hover:text-ink hover:shadow-xs"
                     title="Reset to full view"
                   >
                     <span>{text("overview", "1× Overview")}</span>
@@ -454,7 +454,7 @@ export function UpClose() {
                               e.stopPropagation();
                               focusStep(i);
                             }}
-                            className="pointer-events-auto group absolute -translate-x-1/2 -translate-y-1/2 transition-transform duration-300 hover:scale-125 focus:outline-none"
+                            className="pointer-events-auto group absolute -translate-x-1/2 before:absolute before:-inset-2 before:content-[''] -translate-y-1/2 transition-transform duration-300 hover:scale-125 focus:outline-none"
                             style={{ left: `${s.x}%`, top: `${s.y}%` }}
                             aria-label={isSelected ? `Back to full view from ${s.title}` : `Zoom in on ${s.title}`}
                             aria-pressed={isSelected}
@@ -529,7 +529,7 @@ export function UpClose() {
               )}
 
               {/* BOTTOM HUD SPEC CAPSULE */}
-              <div className="pointer-events-none absolute bottom-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-2.5">
+              <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-wrap sm:inset-x-4 sm:bottom-4 items-center justify-between gap-2.5">
                 <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/90 bg-white/90 px-3.5 py-1.5 shadow-soft backdrop-blur-sm">
                   <span className="relative flex size-2">
                     <span className="absolute inline-flex size-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
@@ -538,7 +538,7 @@ export function UpClose() {
                   <span className="text-[13px] font-bold text-ink">
                     {current ? current.title : text("full-view", "Full view")}
                   </span>
-                  <span className="text-black/15">·</span>
+                  <span className="text-black/15 max-sm:hidden">·</span>
                   <span className="text-[13px] font-medium text-ink-2 max-sm:hidden">
                     {current ? current.spec : text("tap", "Tap a point to zoom in")}
                   </span>
@@ -559,7 +559,7 @@ export function UpClose() {
                     type="button"
                     onClick={() => focusStep(i)}
                     aria-pressed={activeStep === i}
-                    className={`rounded-full px-2.5 py-1 text-[13px] font-semibold transition-all ${
+                    className={`rounded-full px-3 py-1 text-[13px] font-semibold transition-all max-sm:min-h-11 max-sm:ring-1 max-sm:ring-ink/10 sm:px-2.5 ${
                       activeStep === i
                         ? "bg-brand text-white shadow-xs"
                         : "bg-white/80 text-ink-2 hover:bg-white hover:text-ink"

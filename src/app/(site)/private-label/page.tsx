@@ -272,7 +272,7 @@ export default function PrivateLabelPage() {
                     {t.name}
                   </Txt>
                   {t.recommended && (
-                    <Txt k="popular" label="Badge on the recommended option" className="type-label rounded-full bg-ink px-3 py-1.5 text-white">
+                    <Txt k="popular" label="Badge on the recommended option" className="type-label shrink-0 rounded-full bg-ink px-3 py-1.5 whitespace-nowrap text-white">
                       Most popular
                     </Txt>
                   )}

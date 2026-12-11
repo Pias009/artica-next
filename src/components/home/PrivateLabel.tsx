@@ -33,11 +33,11 @@ export function PrivateLabel() {
 
   return (
     <section id="partner" aria-labelledby="h-partner" className="mt-sec scroll-mt-24">
-      <div className="glass relative isolate grid items-center gap-6 overflow-hidden rounded-shell [--glass-bg:rgb(241_236_228/.62)] md:grid-cols-2 md:gap-10">
+      <div className="glass relative isolate grid grid-cols-[minmax(0,1fr)] items-center gap-6 overflow-hidden rounded-shell [--glass-bg:rgb(241_236_228/.62)] md:grid-cols-2 md:gap-10">
         {/* warm studio light behind the boot */}
         <span aria-hidden className="absolute top-1/2 right-[-10%] -z-10 size-[min(90vw,720px)] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,#fff_0%,rgb(255_255_255/0)_65%)] opacity-80" />
 
-        <div className="px-[clamp(24px,5vw,72px)] pt-12 md:py-16">
+        <div className="px-[clamp(20px,5vw,72px)] pt-9 md:py-16">
           <Txt as="p" k="eyebrow" label="Small label above" className="eyebrow">Private label · OEM</Txt>
           <SectionText as="h2" part="title" id="h-partner" className="type-section mt-3 max-w-[14ch]">
             Your brand <em>on our boots.</em>
@@ -124,9 +124,9 @@ export function PrivateLabel() {
           </div>
 
           {/* brief → sample → bulk */}
-          <ol className="relative mx-[clamp(24px,5vw,72px)] grid grid-cols-3 gap-2 rounded-card bg-white/70 p-2 backdrop-blur-sm md:mx-0">
+          <ol className="relative mx-[clamp(12px,3vw,72px)] grid grid-cols-3 gap-1 sm:gap-2 rounded-card bg-white/70 p-2 backdrop-blur-sm md:mx-0">
             {STEPS.map(([title, text], i) => (
-              <li key={title} className="rounded-[10px] px-3 py-2.5 first:bg-white">
+              <li key={title} className="rounded-[10px] px-2 py-2.5 first:bg-white sm:px-3">
                 <p className="flex items-center gap-1.5 text-[14px] font-semibold">
                   <span className="grid size-5 place-items-center rounded-full bg-ink text-[11px] text-white tabular-nums">{i + 1}</span>
                   <Txt k={`step${i + 1}.name`} label={`Step ${i + 1}: title`}>{title}</Txt>

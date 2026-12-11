@@ -89,7 +89,7 @@ export default function SizeGuidePage() {
                 <SectionHead id={`h-${line}`} title={`${LINE_LABEL[line]}.`} sub={sizeRange(line)} className="mb-5! md:mb-6!" />
                 {/* scrolls sideways only on the narrowest phones; focusable so keyboard users can scroll it too */}
                 <div tabIndex={0} role="region" aria-label={`${LINE_LABEL[line]} size table`} className="overflow-x-auto rounded-card bg-tile">
-                  <table className="w-full min-w-[340px] text-left text-[15px] tabular-nums [&_:is(th,td)]:max-sm:px-3">
+                  <table className="w-full text-left sm:min-w-[340px] text-[15px] tabular-nums [&_:is(th,td)]:max-sm:px-2 [&_:is(th,td):first-child]:max-sm:pl-4 [&_:is(th,td):last-child]:max-sm:pr-4">
                     <caption className="sr-only">{LINE_LABEL[line]} sizes in US, EU, UK and centimetres, with pairs per case</caption>
                     <thead>
                       <tr className="border-b border-line text-[13px] text-muted">

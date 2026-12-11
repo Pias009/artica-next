@@ -67,7 +67,7 @@ export function AboutHero({ slides: built }: { slides: AboutPhoto[] }) {
 
       {/* on phones and tablets the floating buttons sit at the bottom: the content stops above them */}
       <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-end px-(--shell-pad) pb-[clamp(28px,5vw,64px)] compact-dock:pb-[calc(116px+env(safe-area-inset-bottom,0px))]">
-        <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-[14px] text-white/70">
+        <nav aria-label="Breadcrumb" className="max-md:[&_a]:-my-2.5 max-md:[&_a]:py-2.5 max-md:[&_a]:inline-block mb-6 flex items-center gap-2 text-[14px] text-white/70">
           <Link href="/" className="hover:text-white hover:underline">
             <Txt k="crumb-home" label="Breadcrumb: home">
               Home
@@ -117,7 +117,7 @@ export function AboutHero({ slides: built }: { slides: AboutPhoto[] }) {
                   type="button"
                   onClick={() => setN(i)}
                   aria-current={i === n}
-                  className="group block w-full text-left"
+                  className="group -my-4 block w-full py-4 text-left"
                 >
                   <span className="block h-[3px] overflow-hidden rounded-full bg-white/25">
                     <span

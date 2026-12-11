@@ -129,8 +129,8 @@ export function OrderSheet() {
                       <Image src={p.outer.src} alt="" fill sizes="56px" className="object-contain p-1" />
                     </span>
                     <span className="min-w-0 leading-tight">
-                      <b className="block truncate text-[15px] font-semibold">{words(CARD).brand} {p.name}</b>
-                      <span className="block truncate text-[12.5px] text-muted">
+                      <b className="block text-[15px] leading-snug sm:truncate font-semibold">{words(CARD).brand} {p.name}</b>
+                      <span className="block text-[12.5px] leading-snug text-muted sm:truncate">
                         {p.color.name} · {LINE_LABEL[p.line]} · {p.sizes}
                       </span>
                     </span>

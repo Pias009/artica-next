@@ -285,10 +285,10 @@ function Welcome({ mode, onPick, wide }: { mode: KaiMode; onPick: (q: string) =>
   const w = useKaiWords();
   const starters = (plan ? PLAN_STARTERS : STARTERS).map((_, i) => w(`${plan ? "plan-ask" : "ask"}-${i + 1}`));
   return (
-    <div className={clsx("grid gap-5", wide ? "mx-auto max-w-[600px] pt-[8vh] text-center" : "pt-2")}>
+    <div className={clsx("grid gap-5", wide ? "mx-auto max-w-[600px] pt-2 text-center sm:pt-[8vh]" : "pt-2")}>
       <TxtCatalog items={KAI_WORDS} />
       <div className={clsx("kai-rise flex items-center gap-3.5", wide && "flex-col")}>
-        <KaiAvatar className={wide ? "size-20 text-[34px]" : "size-12 text-[20px]"} />
+        <KaiAvatar className={wide ? "size-20 text-[34px] max-sm:hidden" : "size-12 text-[20px]"} />
         <div>
           <p className={clsx("font-headline font-semibold tracking-[-0.01em]", wide ? "text-[28px]" : "text-[19px]")}>{plan ? w("plan-title") : <>{w("hello")} {ASSISTANT.name}.</>}</p>
           <p className="text-[14px] text-ink-2">

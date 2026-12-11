@@ -149,7 +149,7 @@ export function GlobalReach() {
               style={pos(lane)}
             >
               <b className="block text-[12.5px] font-semibold">{lane.port}</b>
-              <span className="text-[11.5px] text-muted">{lane.days}</span>
+              <span className="text-[12px] text-muted">{lane.days}</span>
             </span>
           </div>
 
@@ -163,7 +163,7 @@ export function GlobalReach() {
                   onClick={() => setPaused((v) => !v)}
                   aria-pressed={paused}
                   aria-label={paused ? "Play the map" : "Pause the map"}
-                  className="grid size-9 place-items-center rounded-full bg-white/70 text-ink-2 transition-colors hover:bg-white hover:text-ink"
+                  className="hit-44 relative grid size-9 place-items-center rounded-full bg-white/70 text-ink-2 transition-colors hover:bg-white hover:text-ink"
                 >
                   <Icon name={paused ? "play" : "pause"} className="size-3" />
                 </button>

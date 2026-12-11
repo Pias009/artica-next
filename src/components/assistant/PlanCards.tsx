@@ -86,7 +86,7 @@ export function OrderCard({ data, wide }: { data: PlanOrder; wide?: boolean }) {
         <dl className="mt-3 grid grid-cols-3 gap-1.5">
           {facts.map(([k, v]) => (
             <div key={k} className="rounded-[12px] bg-white/70 px-2.5 py-2">
-              <dt className="text-[11.5px] text-muted">{k}</dt>
+              <dt className="text-[12px] text-muted">{k}</dt>
               <dd className="text-[13.5px] font-semibold tabular-nums">{v}</dd>
             </div>
           ))}
@@ -98,7 +98,7 @@ export function OrderCard({ data, wide }: { data: PlanOrder; wide?: boolean }) {
             </li>
           ))}
         </ul>
-        <p className="mt-2.5 text-[11.5px] text-muted">{fill(words(KAI)["p-fob"], { fob: f.fob, duty: f.duty })}</p>
+        <p className="mt-2.5 text-[12px] text-muted">{fill(words(KAI)["p-fob"], { fob: f.fob, duty: f.duty })}</p>
       </div>
       <KaiCards cards={data.styles} wide={wide} />
       <div className="kai-pane kai-rise rounded-[18px] px-3.5 py-1">
@@ -166,7 +166,7 @@ export function CostCard({ data }: { data: PlanLanding }) {
             ))}
           </tbody>
         </table>
-        <p className="mt-2 text-[11.5px] text-muted">{fill(words(KAI)["p-foot"], { fob: data.fob })} {data.vatNote}</p>
+        <p className="mt-2 text-[12px] text-muted">{fill(words(KAI)["p-foot"], { fob: data.fob })} {data.vatNote}</p>
       </div>
       <OpenPlan href={data.link} />
     </div>

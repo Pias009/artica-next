@@ -108,7 +108,7 @@ export function CatalogView({ initial, season = null }: { initial: CatalogState;
             onChange={(e) => update({ q: e.target.value })}
             placeholder={w.hint}
             autoComplete="off"
-            className="min-w-0 flex-1 border-0 bg-transparent text-base outline-none placeholder:text-muted sm:text-[14px] [&::-webkit-search-cancel-button]:hidden"
+            className="h-full min-w-0 flex-1 border-0 bg-transparent text-base outline-none placeholder:text-muted md:text-[14px] [&::-webkit-search-cancel-button]:hidden"
           />
           {s.q && (
             <button type="button" onClick={() => update({ q: "" })} aria-label="Clear search" className="grid size-10 place-items-center rounded-full text-ink-2 hover:bg-white">
@@ -124,7 +124,7 @@ export function CatalogView({ initial, season = null }: { initial: CatalogState;
           <select
             value={s.sort}
             onChange={(e) => update({ sort: e.target.value as Sort })}
-            className="cursor-pointer appearance-none bg-transparent pr-5 font-semibold text-ink outline-none"
+            className="cursor-pointer appearance-none bg-transparent pr-5 font-semibold text-ink outline-none max-md:h-full max-md:text-[16px]"
           >
             {SORTS.map((o) => (
               <option key={o.id} value={o.id}>
@@ -204,7 +204,7 @@ export function CatalogView({ initial, season = null }: { initial: CatalogState;
             <ActiveChips {...panel} />
           </div>
 
-          <div ref={gridRef} className="relative grid grid-cols-1 gap-4 min-[26rem]:grid-cols-2 md:grid-cols-3 2xl:grid-cols-4">
+          <div ref={gridRef} className="relative grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 2xl:grid-cols-4">
             {cards.map((p) => (
               <ProductCard
                 key={p.id}

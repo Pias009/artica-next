@@ -27,10 +27,10 @@ export function Footer() {
   const social = [...SOCIAL, ...PROFILES.filter((p) => w[p.k]).map((p) => ({ icon: p.icon, label: p.label, href: w[p.k] }))];
   const whatsapp = w["link-whatsapp"] || whatsappLink();
   return (
-    <footer id="footer" data-deco="footer" className="mt-sec bg-tile px-(--shell-pad) pt-16 pb-10">
+    <footer id="footer" data-deco="footer" className="mt-sec bg-tile px-(--shell-pad) pt-10 pb-10 max-sm:pb-[calc(88px+env(safe-area-inset-bottom,0px))] sm:pt-16">
       <div className="wrap">
         <DeskContact />
-        <div className="mt-16 grid gap-12 lg:grid-cols-[1.4fr_2fr]">
+        <div className="mt-10 grid gap-8 sm:mt-16 sm:gap-12 lg:grid-cols-[1.4fr_2fr]">
           <div>
             <Logo className="h-14 sm:h-16" />
             <p className="mt-5 max-w-[34ch] text-[15px] text-ink-2">
@@ -51,14 +51,15 @@ export function Footer() {
               </div>
             )}
           </div>
-          <div className="grid grid-cols-2 gap-10 sm:grid-cols-[1fr_1fr_1fr_1.7fr]">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:gap-10 sm:grid-cols-[1fr_1fr_1fr_1.7fr]">
+            {/* phones: the long list stands beside the two short ones, so neither column is left half empty */}
             {cols.map((c) => (
-              <div key={c.k}>
-                <h2 className="mb-4 text-[14px] font-semibold">{c.title}</h2>
-                <ul className="grid gap-2.5 text-[15px] text-ink-2">
+              <div key={c.k} className={c.links.length > 7 ? "max-sm:row-span-2" : undefined}>
+                <h2 className="mb-2 text-[14px] font-semibold sm:mb-4">{c.title}</h2>
+                <ul className="grid text-[15px] text-ink-2 sm:gap-2.5">
                   {c.links.map(({ key, label, href }) => (
                     <li key={key}>
-                      <Link href={href} className="transition-colors hover:text-ink hover:underline">
+                      <Link href={href} className="transition-colors hover:text-ink hover:underline max-sm:block max-sm:py-2 max-sm:leading-snug">
                         {label}
                       </Link>
                     </li>
@@ -67,8 +68,8 @@ export function Footer() {
               </div>
             ))}
             {w["show-contact"] !== "off" && (<div className="col-span-2 sm:col-span-1">
-              <h2 className="mb-4 text-[14px] font-semibold">{w.contact}</h2>
-              <ul className="grid gap-2.5 text-[15px] text-ink-2">
+              <h2 className="mb-2 text-[14px] font-semibold sm:mb-4">{w.contact}</h2>
+              <ul className="grid text-[15px] text-ink-2 max-sm:[&>li]:py-2.5 max-sm:[&_a]:-my-2.5 max-sm:[&_a]:py-2.5 sm:gap-2.5">
                 <li>
                   <a href={tel(COMPANY.phone)} className="flex items-center gap-2.5 transition-colors hover:text-ink">
                     <Icon name="phone" className="size-4 flex-none text-muted" />
@@ -97,11 +98,11 @@ export function Footer() {
             </div>)}
           </div>
         </div>
-        <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6 text-[13px] text-muted">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:mt-14 sm:gap-4 border-t border-line pt-6 text-[13px] text-muted">
           <span>{w.copyright}</span>
           <span className="flex flex-wrap gap-x-5 gap-y-2">
             {menuLinks(w, ["l1", "l2", "l3"]).map(({ key, label, href }) => (
-              <Link key={key} href={href} className="hover:text-ink">
+              <Link key={key} href={href} className="hover:text-ink max-sm:py-2.5">
                 {label}
               </Link>
             ))}

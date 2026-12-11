@@ -171,7 +171,7 @@ export function HowItShips() {
         }
         sub="From one pair to a full pallet, packed the way your stockroom works."
       />
-      <ol className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+      <ol className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">
         {STEPS.map((s, i) => {
           const Scene = s.scene;
           return (
@@ -186,13 +186,13 @@ export function HowItShips() {
                   </span>
                 )}
               </div>
-              <Txt as="p" k={`${s.id}.figure`} label={`${s.id}: figure`} className="mt-5 text-[32px] leading-none font-semibold tracking-[-0.03em] text-glacier tabular-nums">{s.n}</Txt>
-              <Txt as="h3" k={`${s.id}.name`} label={`${s.id}: title`} className="mt-2 text-[18px] font-semibold tracking-[-0.01em]">{s.title}</Txt>
-              <Txt as="p" k={`${s.id}.text`} label={`${s.id}: text`} className="mt-1 text-[15px] text-ink-2">{s.text}</Txt>
+              <Txt as="p" k={`${s.id}.figure`} label={`${s.id}: figure`} className="mt-4 text-[26px] leading-none sm:mt-5 sm:text-[32px] font-semibold tracking-[-0.03em] text-glacier tabular-nums">{s.n}</Txt>
+              <Txt as="h3" k={`${s.id}.name`} label={`${s.id}: title`} className="mt-2 text-[16px] leading-snug font-semibold tracking-[-0.01em] sm:text-[18px] sm:leading-normal">{s.title}</Txt>
+              <Txt as="p" k={`${s.id}.text`} label={`${s.id}: text`} className="mt-1 text-[14px] leading-snug text-ink-2 sm:text-[15px] sm:leading-normal">{s.text}</Txt>
               {s.id === "case" && (
-                <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Pairs per size in one men's case">
+                <ul className="mt-3 flex flex-wrap gap-1 sm:gap-1.5" aria-label="Pairs per size in one men's case">
                   {CASE_PACK.men.map(([size, n]) => (
-                    <li key={size} data-ratio className="rounded-full bg-tile px-2.5 py-1 text-[13px] font-medium tabular-nums">
+                    <li key={size} data-ratio className="rounded-full bg-tile px-2 py-1 text-[12px] font-medium tabular-nums sm:px-2.5 sm:text-[13px]">
                       {fill(words(HOME_LABELS).size, { size })} <span className="text-muted">×{n}</span>
                     </li>
                   ))}

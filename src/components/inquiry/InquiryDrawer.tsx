@@ -50,8 +50,8 @@ export function InquiryDrawer() {
         aria-labelledby="d-title"
         inert={!open}
         className={clsx(
-          "fixed inset-y-0 right-0 z-[41] flex w-[min(460px,100%)] flex-col bg-surface pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] shadow-drawer transition-transform duration-500 ease-soft",
-          open ? "translate-x-0" : "translate-x-[104%]",
+          "fixed inset-y-0 right-0 z-[41] flex w-[min(460px,100%)] flex-col bg-surface pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] transition-transform duration-500 ease-soft",
+          open ? "translate-x-0 shadow-drawer" : "translate-x-[104%]",
         )}
       >
         <div className="flex items-center justify-between px-6 pt-[22px] pb-3.5">

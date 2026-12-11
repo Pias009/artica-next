@@ -8,19 +8,20 @@ import "./globals.css";
 
 /*
  * Two families, both drawn for the whole world: Latin with every European accent, Cyrillic, Greek and Vietnamese, so
- * a buyer's name, company or street prints in the house type whatever the language.
+ * a buyer's name, company or street prints in the house type whatever the language. `subsets` is only what loads with
+ * the page: the other alphabets are still there, and a browser fetches one when a letter of it appears.
  */
 
 /** Interface and reading text: neutral, very legible small, with even-width figures for quantities and prices. */
 const inter = Inter({
   variable: "--font-inter",
-  subsets: ["latin", "latin-ext", "cyrillic", "greek", "vietnamese"],
+  subsets: ["latin"],
 });
 
 /** Headings and the plum italic accent: a calm text serif that adjusts its shapes to its size. */
 const serif = Source_Serif_4({
   variable: "--font-source-serif",
-  subsets: ["latin", "latin-ext", "cyrillic", "greek", "vietnamese"],
+  subsets: ["latin"],
   style: ["normal", "italic"],
   axes: ["opsz"],
 });
@@ -28,8 +29,7 @@ const serif = Source_Serif_4({
 /** The main navigation: a confident geometric sans, set bold, so the bar reads as the brand's own. */
 const navFont = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
-  subsets: ["latin", "latin-ext"],
-  weight: ["500", "600", "700", "800"],
+  subsets: ["latin"],
 });
 
 export const metadata: Metadata = {

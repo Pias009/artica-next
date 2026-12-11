@@ -55,9 +55,10 @@ export default function ShipToPage() {
             }
           />
           <div tabIndex={0} role="region" aria-label="Trade lanes table" className="overflow-x-auto rounded-card bg-tile">
-            <table className="w-full min-w-[640px] text-left text-[15px]">
+            {/* phones: each market is a card of its own (a wide table would hide its last columns off the side) */}
+            <table className="w-full text-left text-[15px] max-md:block md:min-w-[640px]">
               <caption className="sr-only">Markets, arrival ports, ocean transit and trade terms</caption>
-              <thead>
+              <thead className="max-md:sr-only">
                 <tr className="border-b border-line text-[13px] text-muted">
                   {["Market", "Arrives at", "Ocean transit", "Terms"].map((h, i) => (
                     <th key={h} scope="col" className="px-5 py-3.5 font-medium">
@@ -68,10 +69,10 @@ export default function ShipToPage() {
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="max-md:block">
                 {MARKETS.map((m) => (
-                  <tr key={m.id} className="border-b border-line last:border-0">
-                    <th scope="row" className="px-5 py-3 font-semibold">
+                  <tr key={m.id} className="border-b border-line last:border-0 max-md:grid max-md:grid-cols-2 max-md:gap-x-4 max-md:gap-y-2.5 max-md:p-5">
+                    <th scope="row" className="font-semibold max-md:col-span-2 md:px-5 md:py-3">
                       <Txt k={`${m.id}-name`} label={`${m.name}: market`}>
                         {m.name}
                       </Txt>
@@ -79,17 +80,26 @@ export default function ShipToPage() {
                         {m.countries.join(", ")}
                       </Txt>
                     </th>
-                    <td className="px-5 py-3 text-ink-2">
+                    <td className="text-ink-2 max-md:col-span-2 md:px-5 md:py-3">
+                      <Txt k="col-2" label="Column 2 heading" className="block text-[13px] text-muted md:hidden">
+                        Arrives at
+                      </Txt>
                       <Txt k={`${m.id}-port`} label={`${m.name}: arrives at`}>
                         {m.port}
                       </Txt>
                     </td>
-                    <td className="px-5 py-3 text-ink-2 tabular-nums">
+                    <td className="text-ink-2 tabular-nums md:px-5 md:py-3">
+                      <Txt k="col-3" label="Column 3 heading" className="block text-[13px] text-muted md:hidden">
+                        Ocean transit
+                      </Txt>
                       <Txt k={`${m.id}-transit`} label={`${m.name}: ocean transit`}>
                         {m.transit}
                       </Txt>
                     </td>
-                    <td className="px-5 py-3 font-semibold">
+                    <td className="font-semibold md:px-5 md:py-3">
+                      <Txt k="col-4" label="Column 4 heading" className="block text-[13px] font-normal text-muted md:hidden">
+                        Terms
+                      </Txt>
                       <Txt k={`${m.id}-terms`} label={`${m.name}: terms`}>
                         {m.terms.join(" · ")}
                       </Txt>

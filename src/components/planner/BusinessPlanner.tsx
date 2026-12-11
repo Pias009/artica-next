@@ -579,7 +579,7 @@ function Planner({ today }: { today: Date }) {
               ))}
             </dl>
             <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[440px] text-left text-[14.5px] tabular-nums">
+              <table className="w-full text-left text-[13px] tabular-nums sm:text-[14.5px]">
                 <caption className="mb-2 text-left text-[14px] text-ink-2">{fill(tx.caption, { n: plan.markdownPct })}</caption>
                 <thead className="text-[13px] text-muted">
                   <tr>

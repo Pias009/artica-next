@@ -224,7 +224,7 @@ export function Timeline({
                     <span className="text-[15px] font-semibold">
                       {seasonName(w.season)} {w.start.getFullYear() !== today.getFullYear() && w.start.getFullYear()}
                     </span>
-                    {recommended === key && <span className="rounded-full bg-ink px-2 py-0.5 text-[11.5px] font-semibold text-white">{words(PLANNER).now}</span>}
+                    {recommended === key && <span className="rounded-full bg-ink px-2 py-0.5 text-[12px] font-semibold text-white">{words(PLANNER).now}</span>}
                   </span>
                   <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px] text-ink-2">
                     <VerdictTag v={w.verdict} />
@@ -299,7 +299,7 @@ export function CashChart({ months, peak }: { months: CashMonth[]; peak: number 
       <div className="overflow-x-auto">
         <svg
           viewBox={`0 0 ${months.length * W} ${H + PAD * 2 + 22}`}
-          className="h-[220px] min-w-[480px] w-full"
+          className="h-auto w-full min-w-[620px] sm:h-[220px] sm:min-w-[480px]"
           role="img"
           aria-label={`Cash by month. The most tied up at once is ${fmt.usd(peak)}; the table below has every month.`}
         >
@@ -308,7 +308,7 @@ export function CashChart({ months, peak }: { months: CashMonth[]; peak: number 
             <g key={i}>
               {m.in > 0 && <rect x={i * W + (W - bar) / 2} width={bar} y={y(m.in)} height={zero - y(m.in)} rx="3" className="fill-[#2f8f5b]/75" />}
               {m.out > 0 && <rect x={i * W + (W - bar) / 2} width={bar} y={zero} height={y(-m.out) - zero} rx="3" className="fill-ink/70" />}
-              <text x={i * W + W / 2} y={H + PAD * 2 + 16} textAnchor="middle" className="fill-muted text-[11px]">
+              <text x={i * W + W / 2} y={H + PAD * 2 + 16} textAnchor="middle" className="fill-muted text-[15px] sm:text-[11px]">
                 {label(m)}
               </text>
             </g>
@@ -336,7 +336,7 @@ export function CashChart({ months, peak }: { months: CashMonth[]; peak: number 
       <details className="mt-3 text-[14px]">
         <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold">{words(PLANNER)["h-show"]}</summary>
         <div className="overflow-x-auto">
-          <table className="mt-2 w-full min-w-[420px] text-left tabular-nums">
+          <table className="mt-2 w-full min-w-[300px] text-left tabular-nums max-sm:text-[13px]">
             <thead className="text-[13px] text-muted">
               <tr>
                 <th className="py-1 font-normal">{words(PLANNER)["h-month"]}</th>

@@ -161,7 +161,7 @@ export function SeasonPick() {
                     <span className="absolute inset-x-4 top-5 text-ink sm:inset-x-5">
                       <span className="flex items-center gap-2">
                         <Icon name={season.icon} className="size-[18px]! shrink-0" />
-                        <span className="truncate font-headline text-[clamp(21px,1.9vw,26px)] leading-none font-semibold">{season.name}</span>
+                        <span className="font-headline sm:truncate text-[clamp(18px,5.4vw,21px)] leading-[1.2] sm:text-[clamp(21px,1.9vw,26px)] font-semibold">{season.name}</span>
                       </span>
                       <span className="mt-1.5 block truncate text-[12.5px] text-ink-2">
                         {w && status !== "not-local" ? (
@@ -182,7 +182,7 @@ export function SeasonPick() {
 
                   {/* the stub: when to order, how many styles, and the choice itself; dark once chosen, like a punched ticket */}
                   <span className={clsx("flex flex-col justify-between px-3.5 py-4 transition-colors duration-300 sm:px-4", on ? "bg-ink text-white" : "bg-white text-ink")}>
-                    <span className="flex items-start gap-1.5 text-[11.5px] leading-snug font-semibold">
+                    <span className="flex items-start gap-1.5 text-[12px] leading-snug font-semibold">
                       {s && (
                         <>
                           <span aria-hidden="true" className={clsx("mt-[5px] size-1.5 shrink-0 rounded-full", s.dot)} />

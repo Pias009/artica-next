@@ -110,7 +110,7 @@ export default async function ProductPage({ params }: Props) {
       {structuredData(p).map((d) => (
         <JsonLd key={d["@type"]} data={d} />
       ))}
-      <nav aria-label="Breadcrumb" className="mt-8 mb-6 flex flex-wrap items-center gap-2 text-[14px] text-ink-2">
+      <nav aria-label="Breadcrumb" className="max-md:[&_a]:-my-2.5 max-md:[&_a]:py-2.5 max-md:[&_a]:inline-block mt-8 mb-6 flex flex-wrap items-center gap-2 text-[14px] text-ink-2">
         <Link href="/" className="hover:text-ink">{crumbWord("Home")}</Link>
         <span aria-hidden="true">/</span>
         <Link href={`/catalog?line=${p.line}`} className="capitalize hover:text-ink">{p.line}</Link>
@@ -194,7 +194,7 @@ export default async function ProductPage({ params }: Props) {
                 <Icon name={icon} className="mt-0.5 size-5 stroke-[1.4] text-ink-2" />
                 <span>
                   <b className="block text-[12.5px] font-bold">{title}</b>
-                  <span className="block text-[11.5px] text-muted">{sub}</span>
+                  <span className="block text-[12px] text-muted">{sub}</span>
                 </span>
               </div>
             ))}
@@ -224,7 +224,7 @@ export default async function ProductPage({ params }: Props) {
             </Link>
           ))}
         </div>
-        <div className="grid grid-cols-1 gap-3.5 min-[26rem]:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-3.5 lg:grid-cols-4">
           {related(p).map((r) => (
             <div key={r.id} data-reveal>
               <ProductCard p={r} sizes="(max-width: 864px) 50vw, 300px" className="h-full" />
