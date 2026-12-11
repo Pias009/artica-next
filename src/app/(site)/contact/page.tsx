@@ -28,27 +28,27 @@ const SHOWROOMS: {
   icon: IconName;
 }[] = [
   {
-    city: "New York showroom",
+    city: "Guangzhou showroom",
     type: "Sales and samples",
-    address: "530 7th Avenue, 14th Floor, New York, NY 10018",
-    notes: "Full footwear collection on display. Physical size runs available for buyer fitting.",
-    hours: "Mon–Fri, 9:00–17:30 EST, by appointment",
+    address: "Guangzhou, China · the exact address comes with your appointment",
+    notes: "The full range on display, with size runs to try on. We meet you here and arrange the factory visits.",
+    hours: "Mon–Fri, 9:00–18:00 China time, by appointment",
     icon: "pin",
   },
   {
-    city: "Montreal design atelier",
-    type: "Laboratory and prototypes",
-    address: "4205 Saint-Laurent Blvd, Montreal, QC H2W 1Z4",
-    notes: "Cold-room testing laboratory, leather swatch archives, and technical CAD development.",
-    hours: "Mon–Fri, 9:00–17:00 EST, by appointment",
+    city: "Partner factories",
+    type: "Production and quality",
+    address: "Guangdong, China",
+    notes: "Cutting, stitching, lasting and packing on the floors we work with. You or your own inspector are welcome on the line.",
+    hours: "Visits arranged by the trade desk",
     icon: "shield",
   },
   {
-    city: "Ningbo export logistics",
-    type: "Port logistics and shipping",
-    address: "Tower 2, International Trade Center, Ningbo 315000",
-    notes: "Container consolidation hub, customs documentation, and pre-shipment inspection verification.",
-    hours: "Mon–Sat, 8:30–18:30 CST",
+    city: "Export shipping",
+    type: "Freight and customs",
+    address: "From the ports of Ningbo or Shanghai",
+    notes: "Containers loaded and checked at the port, with customs papers and the inspection report sent to you before sailing.",
+    hours: "Mon–Sat, 8:30–18:30 China time",
     icon: "truck",
   },
 ];
@@ -101,7 +101,7 @@ export default function ContactPage() {
             eyebrow="Physical hubs"
             title={
               <>
-                Showrooms and <em>laboratories.</em>
+                Showroom, factories <em>and port.</em>
               </>
             }
             right={
@@ -191,7 +191,7 @@ export default function ContactPage() {
           id="h-walkthrough"
           eyebrow="Digital showroom preview"
           title="Book a one-to-one virtual walkthrough."
-          text="Can't visit New York or Montreal? Our accounts team hosts a 20-minute private video call to show samples, leather swatches and case-pack curves."
+          text="Can't visit Guangzhou? Our accounts team hosts a 20-minute private video call to show samples, leather swatches and case-pack curves."
           action={
             <div className="flex flex-none flex-col items-start gap-2 md:items-end">
               <OpenInquiryButton className="btn bg-white text-ink hover:bg-white/85">

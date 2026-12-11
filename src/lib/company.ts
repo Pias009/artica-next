@@ -3,7 +3,7 @@ import { onLive } from "./content/live";
 
 /**
  * One source of truth for company and contact details (footer, contact page, FAQ).
- * One inbox and one number take everything. Hours are a client placeholder: replace them here before launch.
+ * One inbox and one number take everything; Settings → Contact in the admin panel can change all three.
  */
 export const COMPANY = {
   name: "Guangzhou Chime Long Trading Co., Ltd",
@@ -13,7 +13,7 @@ export const COMPANY = {
   phone: "+86 135 8056 9675",
   /** WhatsApp in international format, digits only (e.g. "8613800000000"). Empty hides every WhatsApp option. */
   whatsapp: "",
-  hours: "Mon–Fri 9:00–18:00 EST",
+  hours: "Mon–Fri 9:00–18:00 China time (GMT+8)",
 };
 
 const BUILT_IN = { email: COMPANY.email.general, phone: COMPANY.phone, hours: COMPANY.hours };
