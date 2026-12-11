@@ -87,6 +87,25 @@ export async function sectionIdeas(label: string, title: string, sub: string): P
   ];
 }
 
+export type PostDraft = { title: string; excerpt: string; body: string; tags: string[] };
+
+/**
+ * A first draft of a News or Blog post on the admin's topic, for them to check and finish: it is never published by
+ * itself. Null when the AI isn't set up or the day's budget is spent.
+ */
+export async function draftPost(topic: string, kind: "news" | "blog"): Promise<PostDraft | null> {
+  const out = await ask(
+    `You write ${kind === "news" ? "short company and industry news updates" : "practical blog articles"} for ${COMPANY.name}, a factory-direct wholesale footwear supplier in Guangzhou, China. Readers are shop owners, distributors and brands buying shoes and boots by the case. ` +
+      `Write in plain, confident English, sentence case, no hype and no emoji. Never invent figures, prices, certifications, customer names, dates or events: where a fact is needed and not given, write [check: …] so the editor fills it in. ` +
+      `${kind === "news" ? "120–250 words." : "500–900 words with 3–5 '## ' subheadings."} Body format: blank line between paragraphs, '## ' for subheadings, '- ' for bullets, **bold** sparingly. ` +
+      `Title under 90 characters. Excerpt: one sentence under 200 characters. 2–4 short tags.`,
+    JSON.stringify({ topic, kind }),
+    z.object({ title: z.string(), excerpt: z.string(), body: z.string(), tags: z.array(z.string()).max(6) }),
+    kind === "news" ? 900 : 2200,
+  );
+  return out?.title && out.body ? out : null;
+}
+
 /** An answer about the panel's figures, from a compact summary of them. */
 export async function answerAdmin(question: string, facts: object) {
   const out = await ask(

@@ -30,6 +30,7 @@ export const SITE_PAGES: Page[] = [
   { path: "/quality", name: "Quality and documents", summary: "How each order is checked and which test reports buyers can request.", section: "Company", priority: 0.6, changeFrequency: "monthly" },
   { path: "/verify", name: "Verify us", summary: "Ways to check the company before paying: registration, live tour, bank account, inspection.", section: "Company", priority: 0.6, changeFrequency: "monthly" },
   { path: "/meet", name: "Meet us", summary: "Factory tours by video or in Guangzhou, and trade shows.", section: "Company", priority: 0.5, changeFrequency: "monthly" },
+  { path: "/news", name: "News and blog", summary: "Daily updates from the factory, new styles and seasons, trade shows, and practical advice for wholesale footwear buyers.", section: "Company", priority: 0.7, changeFrequency: "daily" },
   { path: "/about", name: "About Chime Long", summary: "Who makes the shoes, the materials and how they are tested.", section: "Company", priority: 0.5, changeFrequency: "yearly" },
   { path: "/send-inquiry", name: "Get your inquiry by email", summary: "Add an email and get the details of your wholesale inquiry: line sheet, tier pricing and sample timing.", section: "Company", priority: 0.6, changeFrequency: "yearly" },
   { path: "/contact", name: "Contact", summary: "The trade desk for pricing, line sheets and samples.", section: "Company", priority: 0.5, changeFrequency: "yearly" },

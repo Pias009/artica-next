@@ -30,7 +30,7 @@ const NEW_NOW_HREF = "/catalog?new=1";
 
 const LINES: ProductLine[] = ["men", "women", "kids"];
 /** The phone menu's own links, after the main menu's (site-words.ts MOBILE). */
-const MOBILE_LINKS = ["desk", "plan", "ship", "about", "faq", "contact"];
+const MOBILE_LINKS = ["desk", "plan", "ship", "about", "news", "faq", "contact"];
 
 /**
  * The main menu as set in the admin panel (Pages → Header): the three lines, All products, New & Now and one extra

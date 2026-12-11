@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "../Icon";
 import { COMPANY_MENU, menuLinks, words } from "@/lib/site-words";
 
-const ICONS = { desk: "grid", ship: "truck", about: "pin", extra: "tag" } as const;
+const ICONS = { desk: "grid", ship: "truck", about: "pin", news: "list", extra: "tag" } as const;
 
 /** The company pages folded into the "Company" dropdown in the main nav (the admin's, Pages → Header → Company menu). */
 function moreItems() {

@@ -15,6 +15,7 @@ export const PERMISSIONS = [
   { id: "inquiries", label: "Inquiries", hint: "Buyers' requests, replies and quotes" },
   { id: "marketing", label: "Marketing", hint: "Subscribers and mailings" },
   { id: "social", label: "Social", hint: "Post ideas, calendar and tracking tags" },
+  { id: "news", label: "News & blog", hint: "Posts on the News & blog page: write, schedule and publish" },
   { id: "seasons", label: "Seasons", hint: "The season shown and its campaign" },
   { id: "settings", label: "Settings", hint: "Contact details and email alerts" },
 ] as const;
@@ -35,8 +36,8 @@ export const BUILT_IN_ROLES: Role[] = [
   { id: "manager", name: "Manager", permissions: ALL_PERMISSIONS, builtIn: true },
   { id: "sales", name: "Sales", permissions: ["overview", "visitors", "inquiries"], builtIn: true },
   { id: "catalog", name: "Product editor", permissions: ["products"], builtIn: true },
-  { id: "content", name: "Content editor", permissions: ["pages", "products", "seasons"], builtIn: true },
-  { id: "marketing", name: "Marketing", permissions: ["visitors", "marketing", "social"], builtIn: true },
+  { id: "content", name: "Content editor", permissions: ["pages", "products", "seasons", "news"], builtIn: true },
+  { id: "marketing", name: "Marketing", permissions: ["visitors", "marketing", "social", "news"], builtIn: true },
 ];
 export const builtInRole = (id: string) => BUILT_IN_ROLES.find((r) => r.id === id);
 

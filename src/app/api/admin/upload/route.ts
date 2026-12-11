@@ -8,7 +8,7 @@ import { dbReady } from "@/lib/leads/db";
 export async function POST(req: Request) {
   const who = await currentAdmin().catch(() => null);
   if (!who) return Response.json({ error: "Sign in again to upload." }, { status: 401 });
-  if (!can(who.access, "pages", "products", "seasons", "marketing", "social")) return Response.json({ error: "Your role can't add photos." }, { status: 403 });
+  if (!can(who.access, "pages", "products", "seasons", "marketing", "social", "news")) return Response.json({ error: "Your role can't add photos." }, { status: 403 });
   if (!dbReady()) return Response.json({ error: "No database is connected, so photos can't be stored." }, { status: 503 });
   const form = await req.formData().catch(() => null);
   const file = form?.get("file");

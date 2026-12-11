@@ -8,7 +8,7 @@ import type { Status } from "@/lib/leads/db";
 import type { Intent } from "@/lib/leads/mail";
 import { SEASON_IDS } from "@/lib/season";
 
-export type View = "overview" | "vela" | "visitors" | "agent" | "pages" | "products" | "inquiries" | "marketing" | "social" | "seasons" | "settings" | "team";
+export type View = "overview" | "vela" | "visitors" | "agent" | "pages" | "products" | "inquiries" | "marketing" | "social" | "news" | "seasons" | "settings" | "team";
 
 export const VIEWS: { id: View; label: string; title: string }[] = [
   { id: "overview", label: "Overview", title: "Dashboard" },
@@ -20,6 +20,7 @@ export const VIEWS: { id: View; label: string; title: string }[] = [
   { id: "inquiries", label: "Inquiries", title: "Inquiries" },
   { id: "marketing", label: "Marketing", title: "Marketing" },
   { id: "social", label: "Social", title: "Social & ads" },
+  { id: "news", label: "News", title: "News & blog" },
   { id: "seasons", label: "Seasons", title: "Seasons" },
   { id: "settings", label: "Settings", title: "Settings" },
   { id: "team", label: "Team", title: "Team" },
