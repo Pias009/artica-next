@@ -752,7 +752,8 @@ async function readPanel() {
       deskLinks: (process.env.DESK_SECRET ?? "").length >= 16,
       cron: !!process.env.CRON_SECRET,
       segment: !!process.env.RESEND_SEGMENT_ID,
-      siteUrl: !!process.env.NEXT_PUBLIC_SITE_URL,
+      // built in (lib/site.ts); NEXT_PUBLIC_SITE_URL only overrides it
+      siteUrl: true,
       database: dbReady(),
     },
   };

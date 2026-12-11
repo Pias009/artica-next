@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 
+/** The live domain (chimelongshoes.com redirects here). */
+const DOMAIN = "https://www.chimelongshoes.com";
+
 /**
- * The site's own address, for canonicals, share links, the sitemap and structured data. Set NEXT_PUBLIC_SITE_URL in
- * production; on Vercel the project's production domain stands in until it is.
+ * The site's own address, for canonicals, share links, emails, the sitemap and structured data: the live domain on
+ * every build, *.vercel.app copies included, so search engines see one site. NEXT_PUBLIC_SITE_URL overrides it.
  */
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || (process.env.NODE_ENV === "production" ? DOMAIN : "http://localhost:3000");
 
 export const SITE_NAME = "Chime Long";
 
