@@ -121,7 +121,7 @@ export const COMPANY_MENU = part({
     ...item("extra", "Extra link", "", "/faq", false),
     "extra-text": t("Extra link: line under it", ""),
     here: t("Tag on the page you're on", "You’re here"),
-    questions: t("Foot: before the phone number", "Questions?"),
+    questions: t("Foot: before the Contact link", "Questions?"),
     ...item("contact", "Foot: link", "Contact", "/contact"),
   },
 });

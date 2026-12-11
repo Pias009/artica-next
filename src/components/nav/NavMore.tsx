@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../Icon";
-import { COMPANY, tel } from "@/lib/company";
 import { COMPANY_MENU, menuLinks, words } from "@/lib/site-words";
 
 const ICONS = { desk: "grid", ship: "truck", about: "pin", extra: "tag" } as const;
@@ -94,12 +93,7 @@ export function NavMore({ focusFirst }: { focusFirst?: boolean }) {
         })}
       </ul>
       <div className="flex animate-rise-in items-center justify-between gap-3 border-t border-line bg-tile/70 px-5 py-3.5 font-nav text-[13px] font-semibold [animation-delay:200ms] motion-reduce:animate-none">
-        <span className="text-ink-2">
-          {w.questions}{" "}
-          <a href={tel(COMPANY.phone)} className="text-ink tabular-nums underline-offset-4 hover:text-brand hover:underline">
-            {COMPANY.phone}
-          </a>
-        </span>
+        <span className="text-ink-2">{w.questions}</span>
         {menuLinks(w, ["contact"]).map((l) => (
           <Link key={l.key} href={l.href} className="group/c inline-flex items-center gap-1 text-brand hover:text-brand-deep">
             {l.label}
