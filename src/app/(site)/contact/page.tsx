@@ -9,6 +9,7 @@ import { ClosingBand } from "@/components/ui/ClosingBand";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { SectionScope } from "@/components/ui/SectionScope";
 import { Txt } from "@/components/ui/Txt";
+import { COMPANY } from "@/lib/company";
 import { pageCopy } from "@/lib/content/live";
 
 export const generateMetadata = (): Promise<Metadata> =>
@@ -55,23 +56,14 @@ const SHOWROOMS: {
 const DEPARTMENTS = [
   {
     role: "Retail accounts and line sheets",
-    email: "buyers@articafootwear.com",
-    phone: "+1 (800) 412-8820 ext. 1",
-    tel: "+18004128820,1",
     desc: "For independent boutiques, department stores, and e-commerce stockists ordering existing catalog styles.",
   },
   {
     role: "Private label and OEM projects",
-    email: "oem@articafootwear.com",
-    phone: "+1 (800) 412-8820 ext. 2",
-    tel: "+18004128820,2",
     desc: "For custom tooling, private-label branding, custom Pantone dyeing, and exclusive last development.",
   },
   {
     role: "Freight, customs and DDP tracking",
-    email: "logistics@articafootwear.com",
-    phone: "+1 (800) 412-8820 ext. 3",
-    tel: "+18004128820,3",
     desc: "Container manifests, Bill of Lading releases, import customs entry numbers in your country, and dock scheduling.",
   },
 ];
@@ -87,10 +79,10 @@ const telOf = (phone: string) => {
 };
 
 export default function ContactPage() {
-  // the department links follow the words the admin writes in place of the email and phone
-  const reach = DEPARTMENTS.map((d, i) => ({
-    email: (pageCopy(PATH, `h-directory.dept-${i + 1}-email`) ?? d.email).trim(),
-    tel: pageCopy(PATH, `h-directory.dept-${i + 1}-phone`) ? telOf(pageCopy(PATH, `h-directory.dept-${i + 1}-phone`)!) : d.tel,
+  // every department shares the trade desk's email and phone (Settings → Contact) unless the admin writes its own here
+  const reach = DEPARTMENTS.map((_, i) => ({
+    email: (pageCopy(PATH, `h-directory.dept-${i + 1}-email`) ?? COMPANY.email.general).trim(),
+    tel: telOf(pageCopy(PATH, `h-directory.dept-${i + 1}-phone`) || COMPANY.phone),
   }));
   return (
     <>
@@ -178,13 +170,13 @@ export default function ContactPage() {
                   <a href={`mailto:${reach[i].email}`} className="inline-flex min-h-10 items-center gap-2.5 font-semibold hover:text-brand">
                     <Icon name="mail" className="size-4 text-muted" />
                     <Txt k={`dept-${i + 1}-email`} label={`Department ${i + 1}: email`}>
-                      {d.email}
+                      {COMPANY.email.general}
                     </Txt>
                   </a>
                   <a href={`tel:${reach[i].tel}`} className="inline-flex min-h-10 items-center gap-2.5 text-ink-2 hover:text-brand">
                     <Icon name="phone" className="size-4 text-muted" />
                     <Txt k={`dept-${i + 1}-phone`} label={`Department ${i + 1}: phone`}>
-                      {d.phone}
+                      {COMPANY.phone}
                     </Txt>
                   </a>
                 </div>

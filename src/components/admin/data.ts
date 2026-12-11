@@ -3,11 +3,12 @@
  * through the panel's context (panel-data.tsx).
  */
 
+import { can, type Access } from "@/lib/admin/roles";
 import type { Status } from "@/lib/leads/db";
 import type { Intent } from "@/lib/leads/mail";
 import { SEASON_IDS } from "@/lib/season";
 
-export type View = "overview" | "vela" | "visitors" | "agent" | "pages" | "products" | "inquiries" | "marketing" | "social" | "seasons" | "settings";
+export type View = "overview" | "vela" | "visitors" | "agent" | "pages" | "products" | "inquiries" | "marketing" | "social" | "seasons" | "settings" | "team";
 
 export const VIEWS: { id: View; label: string; title: string }[] = [
   { id: "overview", label: "Overview", title: "Dashboard" },
@@ -21,7 +22,10 @@ export const VIEWS: { id: View; label: string; title: string }[] = [
   { id: "social", label: "Social", title: "Social & ads" },
   { id: "seasons", label: "Seasons", title: "Seasons" },
   { id: "settings", label: "Settings", title: "Settings" },
+  { id: "team", label: "Team", title: "Team" },
 ];
+/** The sections this admin may open; Team is the super admin's. */
+export const viewsFor = (a: Access) => VIEWS.filter((v) => (v.id === "team" ? a.super : can(a, v.id)));
 
 /** Each section's address: /admin, /admin/products… */
 export const viewHref = (v: View) => (v === "overview" ? "/admin" : `/admin/${v}`);

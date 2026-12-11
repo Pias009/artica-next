@@ -8,6 +8,7 @@ import { AskInquiryButton } from "@/components/inquiry/AskInquiry";
 import { SectionScope } from "@/components/ui/SectionScope";
 import { SectionText } from "@/components/ui/SectionText";
 import { Txt } from "@/components/ui/Txt";
+import { COMPANY } from "@/lib/company";
 import { pageCopy } from "@/lib/content/live";
 import { FAQ } from "@/lib/faq";
 import { MOQ_CASES, MOQ_PAIRS, PACK } from "@/lib/products";
@@ -40,13 +41,10 @@ const faqSchema = () => ({
   ),
 });
 
-/** The help box's email and phone as built; the links follow whatever the admin writes in their place. */
-const HELP_EMAIL = "wholesale@articafootwear.com";
-const HELP_PHONE = "+1 (800) 412-8820 (EST)";
-
 export default function FaqPage() {
-  const email = pageCopy(PATH, "help.email") ?? HELP_EMAIL;
-  const phone = pageCopy(PATH, "help.phone") ?? HELP_PHONE;
+  // the trade desk's details (Settings → Contact); the links follow whatever the admin writes in their place
+  const email = pageCopy(PATH, "help.email") ?? COMPANY.email.general;
+  const phone = pageCopy(PATH, "help.phone") ?? COMPANY.phone;
   return (
     <>
       <JsonLd data={faqSchema()} />
@@ -105,13 +103,13 @@ export default function FaqPage() {
                 <a href={`mailto:${email.trim()}`} className="inline-flex min-h-10 items-center gap-2.5 font-semibold hover:text-brand">
                   <Icon name="mail" className="size-4 text-muted" />
                   <Txt k="email" label="Email address">
-                    {HELP_EMAIL}
+                    {COMPANY.email.general}
                   </Txt>
                 </a>
                 <a href={`tel:${phone.replace(/\([^)]*[a-z][^)]*\)/gi, "").replace(/[^\d+]/g, "")}`} className="inline-flex min-h-10 items-center gap-2.5 text-ink-2 hover:text-brand">
                   <Icon name="phone" className="size-4 text-muted" />
                   <Txt k="phone" label="Phone number">
-                    {HELP_PHONE}
+                    {COMPANY.phone}
                   </Txt>
                 </a>
               </div>

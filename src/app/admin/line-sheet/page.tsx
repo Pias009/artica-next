@@ -18,7 +18,7 @@ const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "
  * edits; prices stay out (the desk quotes them).
  */
 export default async function LineSheet({ searchParams }: PageProps<"/admin/line-sheet">) {
-  await requireAdmin();
+  await requireAdmin("products", "inquiries");
   await loadContent();
   const sp = await searchParams;
   const ids = one(sp.ids).split(",").filter((id) => /^[\w-]{1,40}$/.test(id)).slice(0, 60);

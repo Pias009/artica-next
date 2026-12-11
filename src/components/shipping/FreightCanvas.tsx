@@ -2,6 +2,7 @@
 
 import clsx from "clsx";
 import { useEffect, useRef, useState } from "react";
+import { whenIdle } from "../season/live";
 import type { Freight, FreightMode } from "./freight3d";
 
 /**
@@ -18,14 +19,30 @@ export function FreightCanvas({ mode }: { mode: FreightMode }) {
     let alive = true;
     let freight: Freight | null = null;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    import("./freight3d").then(({ createFreight }) => {
-      if (!alive || !ref.current) return;
-      freight = createFreight(ref.current, { still, onFirstFrame: () => alive && setReady(true) });
-      api.current = freight;
-      freight?.set(current.current);
+    const canvas = ref.current;
+    if (!canvas) return;
+    let idle: (() => void) | undefined;
+    const load = () =>
+      import("./freight3d").then(({ createFreight }) => {
+        if (!alive || !ref.current) return;
+        freight = createFreight(ref.current, { still, onFirstFrame: () => alive && setReady(true) });
+        api.current = freight;
+        freight?.set(current.current);
+      });
+    // building the scene is the heaviest thing on the page: wait until it's on screen and the page has gone quiet
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect();
+      if (document.readyState === "complete") idle = whenIdle(load, 4000);
+      else window.addEventListener("load", onLoad, { once: true });
     });
+    const onLoad = () => (idle = whenIdle(load, 4000));
+    near.observe(canvas);
     return () => {
       alive = false;
+      near.disconnect();
+      idle?.();
+      window.removeEventListener("load", onLoad);
       api.current = null;
       freight?.destroy();
     };

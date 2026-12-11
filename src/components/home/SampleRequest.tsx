@@ -1,7 +1,6 @@
 "use client";
 
 import { Txt } from "../ui/Txt";
-import Image from "next/image";
 import { useRef, useState } from "react";
 import { Icon } from "../Icon";
 import { iso, IsoBox, IsoQuad, KRAFT } from "../ui/Iso";
@@ -11,6 +10,7 @@ import { byId, getProduct, LEAD, products } from "@/lib/products";
 import { DataCatalog, ProductsShown, useSectionData } from "../ui/SectionData";
 import { useUI } from "@/lib/store";
 import { fill, HOME_LABELS, nStyles, words } from "@/lib/site-words";
+import { Thumb } from "@/components/Thumb";
 
 /* Open sample box geometry (units), projected at U px per unit. */
 const U = 50;
@@ -82,7 +82,7 @@ export function SampleRequest() {
                 style={{ left: `${centerX}%`, top: `${centerY - 9}%` }}
               />
               <span data-rise className="absolute w-[62%] -translate-x-1/2" style={{ left: `${centerX + 2}%`, bottom: `${100 - centerY - 6}%`, aspectRatio: `${SAMPLE.outer.w} / ${SAMPLE.outer.h}` }}>
-                <Image src={SAMPLE.outer.src} alt="" fill sizes="340px" className="-rotate-6 object-contain drop-shadow-boot" />
+                <Thumb src={SAMPLE.outer.src} alt="" px={340} className="-rotate-6 object-contain drop-shadow-boot" />
               </span>
             </div>
             <svg viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} className="pointer-events-none absolute inset-0 size-full overflow-visible">
@@ -139,7 +139,7 @@ export function SampleRequest() {
                   className="flex h-12 items-center gap-2 rounded-full bg-white pr-4 pl-1.5 text-[14px] font-medium transition-colors aria-pressed:bg-ink aria-pressed:text-white"
                 >
                   <span className="relative size-9 rounded-full bg-tile">
-                    <Image src={p.outer.src} alt="" fill sizes="36px" className="object-contain p-1" />
+                    <Thumb src={p.outer.src} alt="" px={36} className="object-contain p-1" />
                   </span>
                   {p.name}
                   {picked.includes(p.id) && <Icon name="check" className="size-4" />}

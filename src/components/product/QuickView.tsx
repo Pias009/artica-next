@@ -13,6 +13,7 @@ import { byId, CASE_PACK, cropsFor, LEAD, LINE_LABEL, MOQ_PAIRS, PACK, type Prod
 import { useInCart, useInquiry, useUI } from "@/lib/store";
 import { VersionPicker } from "./VersionPicker";
 import { CARD, fill, QUICK, words } from "@/lib/site-words";
+import { Thumb } from "@/components/Thumb";
 
 /** The one product detail dialog every boot on the site opens. */
 export function QuickView() {
@@ -129,7 +130,7 @@ function Panel({ p, onClose }: { p: Product; onClose: () => void }) {
                 {c ? (
                   <CropImage crop={c} aspect={1} className="absolute inset-0" />
                 ) : (
-                  <Image src={v.key === "zip" && p.zip ? p.zip.src : p.outer.src} alt="" fill sizes="64px" className="object-contain p-1.5" />
+                  <Thumb src={v.key === "zip" && p.zip ? p.zip.src : p.outer.src} alt="" px={64} className="object-contain p-1.5" />
                 )}
               </button>
             );

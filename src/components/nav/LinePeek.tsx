@@ -7,6 +7,7 @@ import { Icon } from "../Icon";
 import { categoryOf, groupOf, inLine, LEAD, LINE_LABEL, MOQ_PAIRS, PACK, stylesIn, type ProductLine } from "@/lib/products";
 import { fill, PEEK, words } from "@/lib/site-words";
 import { useUI } from "@/lib/store";
+import { Thumb } from "@/components/Thumb";
 
 /** Columns the samples tile spans (2 cols, 4 from lg) after 0–3 category tiles, so the row is always full. */
 const PROMO_SPAN = ["col-span-2 lg:col-span-4", "lg:col-span-3", "col-span-2", ""];
@@ -108,7 +109,7 @@ export function LinePeek({ line }: { line: ProductLine }) {
             <span aria-hidden className="absolute -right-4 -bottom-16 size-40 rounded-full bg-white/5" />
             {cats.length < 3 && shoes[0] && (
               <span aria-hidden className="absolute top-[10%] right-[6%] bottom-[10%] w-[46%] -rotate-6 transition-transform duration-700 ease-soft group-hover:-rotate-3 group-hover:scale-105 max-lg:hidden">
-                <Image src={shoes[0].outer.src} alt="" fill sizes="280px" className="object-contain drop-shadow-hero" />
+                <Thumb src={shoes[0].outer.src} alt="" px={280} className="object-contain drop-shadow-hero" />
               </span>
             )}
             <Icon name="sample" className="relative size-6" />

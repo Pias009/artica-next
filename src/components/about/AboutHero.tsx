@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon } from "../Icon";
 import { OpenInquiryButton } from "../OpenInquiryButton";
-import { useReducedMotion } from "../season/live";
+import { useReducedMotion, whenIdle } from "../season/live";
 import { PhotoMark, useSectionData } from "../ui/SectionData";
 import { SectionText } from "../ui/SectionText";
 import { Txt } from "../ui/Txt";
@@ -27,6 +27,14 @@ export function AboutHero({ slides: built }: { slides: AboutPhoto[] }) {
   const [n, setN] = useState(0);
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
+  // the other photos are fetched once the page is up and one ahead of the show, so the first never shares the line
+  const [warm, setWarm] = useState(false);
+  const [far, setFar] = useState(1); // the furthest photo wanted so far
+  if (n + 1 > far) setFar(n + 1);
+  useEffect(() => {
+    const t = setTimeout(() => whenIdle(() => setWarm(true)), 1500);
+    return () => clearTimeout(t);
+  }, []);
   // true on the server and the first paint, so nothing moves until the browser says motion is fine
   const still = useReducedMotion();
 
@@ -50,15 +58,18 @@ export function AboutHero({ slides: built }: { slides: AboutPhoto[] }) {
           aria-hidden={i !== n}
           className={clsx("absolute inset-0 transition-opacity duration-[1400ms] ease-soft", i === n ? "opacity-100" : "opacity-0")}
         >
-          <Image
-            src={p.src}
-            alt={i === n ? p.alt : ""}
-            fill
-            preload={i === 0}
-            sizes="100vw"
-            quality={80}
-            className={clsx("object-cover", i === n && !still && "about-drift", !running && "[animation-play-state:paused]")}
-          />
+          {(i === 0 || i === n || (warm && i <= far)) && (
+            <Image
+              src={p.src}
+              alt={i === n ? p.alt : ""}
+              fill
+              preload={i === 0}
+              fetchPriority={i === 0 ? "high" : "low"}
+              sizes="100vw"
+              quality={80}
+              className={clsx("object-cover", i === n && !still && "about-drift", !running && "[animation-play-state:paused]")}
+            />
+          )}
         </div>
       ))}
       {/* the words need a dark ground: from the left on wide screens, from the bottom on all */}

@@ -3,7 +3,8 @@
 import { deskOn } from "@/lib/content/live";
 import { useEffect } from "react";
 import { useKai } from "./kai";
-import { KaiChat, KaiModeTabs } from "./KaiChat";
+import { KaiChat } from "./KaiChat";
+import { KaiModeTabs } from "./KaiParts";
 
 /** The /assistant page's chat: both desks, with `?desk=plan` opening the planning desk. */
 export function AssistantDesk() {

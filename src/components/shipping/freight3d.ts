@@ -626,6 +626,26 @@ export function createFreight(canvas: HTMLCanvasElement, opts: { still: boolean;
   let raf = 0;
   let onScreen = true;
   let firstFrame = false;
+  // a slow device gets an easier picture (normal sharpness, no shadows), and a very slow one a still picture
+  let ease = 0;
+  let frames = 0;
+  let spent = 0;
+  let before = 0;
+  const pace = (now: number) => {
+    const gap = now - before;
+    before = now;
+    if (gap > 1000) return; // the first frame, or back from being off screen
+    spent += gap;
+    if (++frames < 20) return;
+    const average = spent / frames;
+    frames = spent = 0;
+    if (ease === 0 && average > 34) {
+      ease = 1;
+      renderer.setPixelRatio(1);
+      resize();
+      sunLight.castShadow = false;
+    } else if (ease === 1 && average > 60) ease = 2;
+  };
 
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
@@ -636,7 +656,7 @@ export function createFreight(canvas: HTMLCanvasElement, opts: { still: boolean;
   };
   const ro = new ResizeObserver(() => {
     resize();
-    if (opts.still) draw(0);
+    if (opts.still || ease === 2) draw(0);
   });
   ro.observe(canvas);
   resize();
@@ -662,6 +682,7 @@ export function createFreight(canvas: HTMLCanvasElement, opts: { still: boolean;
 
   const loop = (now: number) => {
     raf = 0;
+    pace(now);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     t += dt;
@@ -669,7 +690,7 @@ export function createFreight(canvas: HTMLCanvasElement, opts: { still: boolean;
     schedule();
   };
   function schedule() {
-    if (!raf && !opts.still && onScreen && !document.hidden) {
+    if (!raf && !opts.still && ease < 2 && onScreen && !document.hidden) {
       last = performance.now();
       raf = requestAnimationFrame(loop);
     }

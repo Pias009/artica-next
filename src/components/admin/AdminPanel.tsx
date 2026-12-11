@@ -2,15 +2,17 @@
 
 import clsx from "clsx";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Assistant } from "./Assistant";
-import { VIEWS, viewHref, viewOf } from "./data";
+import { VIEWS, viewHref, viewOf, viewsFor } from "./data";
 import { signOutAction } from "@/app/admin/actions";
 import { PanelDataProvider } from "./panel-data";
+import { Presence } from "./Presence";
 import { AdminIcon, Flash, type AdminIconName } from "./ui";
 import { useNow, waitingOn } from "./views/inquiries/WaitingStrip";
+import { can, type Access } from "@/lib/admin/roles";
 import type { PanelData } from "@/lib/admin/panel";
 
 /*
@@ -38,11 +40,12 @@ const RAIL: {
   { icon: "globe", label: "View the site", action: "site" },
 ];
 
-export function AdminPanel({ admin, data, children }: { admin?: { name: string; email: string }; data: PanelData; children: ReactNode }) {
+export function AdminPanel({ admin, access, data, children }: { admin?: { name: string; email: string }; access: Access; data: PanelData; children: ReactNode }) {
   const path = usePathname();
   const view = viewOf(path);
   // a work page inside a section (a request's response): the small title, so the work starts near the top
-  const sub = path.startsWith("/admin/inquiries/requests/");
+  // (the first segment is the panel's private address: lib/admin/door.ts)
+  const sub = /^\/[^/]+\/inquiries\/requests\//.test(path);
   const [assistant, setAssistant] = useState(false);
   const [prompt, setPrompt] = useState<{ text: string; n: number } | null>(null);
   const ask = useCallback((text?: string) => {
@@ -81,7 +84,10 @@ export function AdminPanel({ admin, data, children }: { admin?: { name: string; 
   useTabCount(waiting.total);
 
   const meta = VIEWS.find((v) => v.id === view)!;
-  const active = VIEWS.findIndex((v) => v.id === view);
+  // only the sections this admin's role opens; the pages and saves check it again on the server
+  const views = viewsFor(access);
+  const rail = RAIL.filter((r) => r.action === "ask" || r.action === "site" || can(access, r.action));
+  const active = views.findIndex((v) => v.id === view);
   // the catalogue is worked through as a table: the whole width of the screen, and a small title
   const wide = view === "products";
 
@@ -99,7 +105,7 @@ export function AdminPanel({ admin, data, children }: { admin?: { name: string; 
           aria-label="Quick actions"
           className="fixed top-1/2 left-3 z-30 hidden -translate-y-1/2 flex-col gap-1 rounded-full bg-ink/80 p-1.5 shadow-[0_20px_40px_-18px_rgb(18_20_22/.6)] backdrop-blur-xl md:flex"
         >
-          {RAIL.map((r) => {
+          {rail.map((r) => {
             const { action } = r;
             const on = (action === "overview" || action === "pages" || action === "inquiries") && view === action;
             const cls = clsx(
@@ -146,7 +152,8 @@ export function AdminPanel({ admin, data, children }: { admin?: { name: string; 
                 Ask anything
                 <kbd className="rounded-full bg-ink/[0.07] px-2 py-0.5 text-[11.5px] font-semibold">⌘K</kbd>
               </button>
-              <AccountMenu admin={admin} />
+              <Presence />
+              <AccountMenu admin={admin} role={access.role} />
             </div>
           </header>
 
@@ -159,10 +166,11 @@ export function AdminPanel({ admin, data, children }: { admin?: { name: string; 
             <div ref={tabs} className="relative flex overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <span
                 aria-hidden="true"
+                hidden={active < 0}
                 className="absolute inset-y-0 left-0 w-[92px] rounded-full bg-white/25 ring-1 ring-white/30 transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)]"
                 style={{ transform: `translateX(${active * 92}px)` }}
               />
-              {VIEWS.map((v) => (
+              {views.map((v) => (
                 <Link
                   key={v.id}
                   href={viewHref(v.id)}
@@ -245,7 +253,7 @@ function useTabCount(n: number) {
 }
 
 /** The avatar: who's signed in, the security page (sessions, audit log) and sign out. */
-function AccountMenu({ admin }: { admin?: { name: string; email: string } }) {
+function AccountMenu({ admin, role }: { admin?: { name: string; email: string }; role: string }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const initials = (admin?.name ?? "Chime Long")
@@ -287,6 +295,7 @@ function AccountMenu({ admin }: { admin?: { name: string; email: string } }) {
           <div className="px-3 pt-2 pb-3">
             <p className="truncate text-[14px] font-semibold">{admin?.name ?? "Admin"}</p>
             {admin?.email && <p className="truncate text-[12.5px] text-ink/55">{admin.email}</p>}
+            <p className="mt-1.5 w-fit rounded-full bg-ink/[0.07] px-2.5 py-0.5 text-[12px] font-semibold">{role}</p>
           </div>
           <a role="menuitem" href="/admin/security" className="flex min-h-11 items-center gap-3 rounded-2xl px-3 text-[14px] font-medium hover:bg-ink/[0.05]">
             <AdminIcon name="gear" className="size-4.5" /> Security

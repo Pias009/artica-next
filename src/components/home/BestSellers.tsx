@@ -21,6 +21,7 @@ import { useInCart, useInquiry } from "@/lib/store";
 import { offTilt, onTilt } from "@/lib/tilt";
 import { useAutoCycle } from "@/lib/useAutoCycle";
 import { BUY, CARD, fill, HOME_LABELS, nStyles, QUICK, words } from "@/lib/site-words";
+import { Thumb } from "@/components/Thumb";
 
 const TONE: Record<Scene, string> = { sage: "bg-sage", sand: "bg-sand", blush: "bg-blush", stone: "bg-stone" };
 const AUTOPLAY_MS = 5200;
@@ -187,7 +188,7 @@ function RankRow({
       >
         <span className={clsx("text-[15px] font-semibold tabular-nums transition-colors", on ? "text-ink" : "text-muted")}>{pad(rank)}</span>
         <span className={clsx("relative size-16 overflow-hidden rounded-xl transition-colors duration-300", on ? "bg-white" : "bg-tile")}>
-          <Image src={p.outer.src} alt="" fill sizes="64px" className={clsx("object-contain p-1.5 transition-transform duration-500 ease-soft", on && "scale-110 -rotate-3")} />
+          <Thumb src={p.outer.src} alt="" px={64} className={clsx("object-contain p-1.5 transition-transform duration-500 ease-soft", on && "scale-110 -rotate-3")} />
         </span>
         <span className="min-w-0">
           <span className="block truncate text-[16px] font-semibold tracking-[-0.01em]">{words(CARD).brand} {p.name}</span>
@@ -351,7 +352,7 @@ function LineRow({ line, from }: { line: ProductLine; from: "left" | "right" }) 
             <span aria-hidden="true" className="absolute inset-x-[6%] top-[30%] bottom-[18%] flex items-end justify-center gap-[3%]">
               {styles.map((x) => (
                 <span key={x.id} className="relative h-full max-w-[260px] flex-1 transition-transform duration-700 ease-soft group-hover:-translate-y-2">
-                  <Image src={x.outer.src} alt="" fill sizes="260px" className="object-contain object-bottom drop-shadow-boot" />
+                  <Thumb src={x.outer.src} alt="" px={260} className="object-contain object-bottom drop-shadow-boot" />
                 </span>
               ))}
             </span>

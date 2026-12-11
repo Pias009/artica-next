@@ -5,6 +5,6 @@ import { requireAdmin } from "@/lib/admin/auth";
 export const metadata: Metadata = { title: "Seasons" };
 
 export default async function SeasonsPage() {
-  await requireAdmin();
+  await requireAdmin("seasons");
   return <Seasons />;
 }

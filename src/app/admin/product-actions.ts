@@ -10,7 +10,7 @@ import { CASE_PACK, PACK } from "@/lib/products";
 
 /** Lets the browser send one photo to Cloudinary. The signature fixes the folder and formats, and lasts an hour. */
 export async function signUploadAction() {
-  await requireAdmin();
+  await requireAdmin("products");
   const { CLOUDINARY_CLOUD_NAME: cloud, CLOUDINARY_API_KEY: apiKey, CLOUDINARY_API_SECRET: secret } = process.env;
   if (!cloud || !apiKey || !secret) return { ok: false as const, error: "Uploads need CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET on this server." };
   if (cloud !== PHOTO_CLOUD) return { ok: false as const, error: `Uploads have to go to the ${PHOTO_CLOUD} Cloudinary account: the site can't show photos from ${cloud}.` };
@@ -22,7 +22,7 @@ export type Cutout = { status: "pending" } | { status: "ready"; shot: { src: str
 
 /** The photo with its background removed. Cloudinary makes it on first request, answering 423 until it's done. */
 export async function cutoutAction(id: string): Promise<Cutout> {
-  await requireAdmin();
+  await requireAdmin("products");
   if (!isUploadId(String(id))) return { status: "failed" };
   const src = cutoutUrl(id);
   try {
@@ -53,7 +53,7 @@ const Draft = z.object({
 
 /** A listing description from the form as it stands, saved or not. Empty when the name or type is missing. */
 export async function describeDraftAction(draft: unknown) {
-  await requireAdmin();
+  await requireAdmin("products");
   const d = Draft.safeParse(draft);
   if (!d.success) return "";
   const pack = CASE_PACK[d.data.line].map(([s, n]) => `${s}×${n}`).join(", ");

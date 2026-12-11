@@ -3,7 +3,6 @@
 import { Txt, TxtCatalog } from "../ui/Txt";
 import { useSectionData } from "../ui/SectionData";
 import clsx from "clsx";
-import Image from "next/image";
 import { useRef } from "react";
 import { Icon } from "../Icon";
 import { Logo } from "../Logo";
@@ -12,6 +11,7 @@ import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { byId, CASE_PACK, LEAD, LINE_LABEL, PACK } from "@/lib/products";
 import { useInquiry, useUI } from "@/lib/store";
 import { CARD, fill, HOME_SHEETS, nCases, nStyles, words } from "@/lib/site-words";
+import { Thumb } from "@/components/Thumb";
 
 const EXAMPLE = [
   { id: "p04", cases: 25 },
@@ -126,7 +126,7 @@ export function OrderSheet() {
                 >
                   <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-3 md:col-auto md:row-auto">
                     <span className="relative h-11 w-14 flex-none rounded-lg bg-tile">
-                      <Image src={p.outer.src} alt="" fill sizes="56px" className="object-contain p-1" />
+                      <Thumb src={p.outer.src} alt="" px={56} className="object-contain p-1" />
                     </span>
                     <span className="min-w-0 leading-tight">
                       <b className="block text-[15px] leading-snug sm:truncate font-semibold">{words(CARD).brand} {p.name}</b>

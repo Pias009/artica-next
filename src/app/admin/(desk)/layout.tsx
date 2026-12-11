@@ -1,6 +1,8 @@
 import { NavLink } from "./NavLink";
 import { signOutAction } from "../actions";
+import { Presence } from "@/components/admin/Presence";
 import { requireAdmin } from "@/lib/admin/auth";
+import { can, homeOf } from "@/lib/admin/roles";
 import { dbReady } from "@/lib/leads/db";
 
 /**
@@ -9,7 +11,8 @@ import { dbReady } from "@/lib/leads/db";
  * (requireAdmin is cached per request, so that costs one lookup).
  */
 export default async function DeskLayout({ children }: LayoutProps<"/admin">) {
-  const { admin } = await requireAdmin();
+  const { admin, access } = await requireAdmin();
+  const home = homeOf(access);
   return (
     <>
       <header className="sticky top-0 z-10 border-b border-line bg-white/95 backdrop-blur">
@@ -18,11 +21,12 @@ export default async function DeskLayout({ children }: LayoutProps<"/admin">) {
             Chime Long <span className="font-normal text-muted">· Inquiry desk</span>
           </span>
           <nav aria-label="Admin" className="flex gap-1">
-            <NavLink href="/admin">Dashboard</NavLink>
-            <NavLink href="/admin/inquiries/all">Inquiries</NavLink>
+            {home !== "/admin/security" && <NavLink href={home}>Dashboard</NavLink>}
+            {can(access, "inquiries") && <NavLink href="/admin/inquiries/all">Inquiries</NavLink>}
             <NavLink href="/admin/security">Security</NavLink>
           </nav>
           <div className="ml-auto flex items-center gap-3">
+            <Presence className="flex min-h-9 items-center gap-2 rounded-full bg-chip px-3 text-[13px] font-semibold max-sm:hidden" />
             <span className="hidden text-[13px] text-ink-2 sm:inline" title={admin.email}>
               {admin.name || admin.email}
             </span>

@@ -38,7 +38,7 @@ export type DetailsResult = { ok: true; sent: boolean; at: string } | { ok: fals
 
 /** Saves the details on the inquiry and, with `send`, emails them to the buyer and moves the inquiry to Quoted. */
 export async function saveDetailsAction(ref: string, input: DetailsInput, send: boolean): Promise<DetailsResult> {
-  const { admin } = await requireAdmin();
+  const { admin } = await requireAdmin("inquiries");
   if (!dbReady()) return { ok: false, error: "No database is connected." };
   if (!REF.test(ref)) return { ok: false, error: "Unknown inquiry." };
   const parsed = Input.safeParse(input);

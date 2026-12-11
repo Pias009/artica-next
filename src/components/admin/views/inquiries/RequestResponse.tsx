@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import { useMemo, useState, useTransition } from "react";
 import { ago, usePanel } from "../../panel-data";
 import { AdminIcon, Card, flash } from "../../ui";

@@ -4,6 +4,7 @@ import { ObjectId } from "mongodb";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { audit, requireAdmin, sessions, signIn, signOut } from "@/lib/admin/auth";
+import { adminHref } from "@/lib/admin/door-server";
 import { inquiryDetail, retryEmails } from "@/lib/admin/inquiries";
 import { draftReply, type ReplyDraft } from "@/lib/assistant/reply";
 import { REPLY_BODY_MAX, REPLY_SUBJECT_MAX } from "@/lib/admin/reply-templates";
@@ -25,18 +26,19 @@ export async function signInAction(_prev: SignInState, form: FormData): Promise<
   const email = String(form.get("email") ?? "").slice(0, 200);
   const result = await signIn(email, String(form.get("password") ?? "").slice(0, 200));
   if (!result.ok) return { error: result.error, email };
-  redirect("/admin");
+  // each role lands on the first section it may open
+  redirect(await adminHref(result.home));
 }
 
 export async function signOutAction() {
   await signOut();
-  redirect("/admin/login");
+  redirect(await adminHref("/admin/login"));
 }
 
 const REF = /^CL-\d{4}-\d{4,}$/;
 
 export async function setStatusAction(form: FormData) {
-  const { admin } = await requireAdmin();
+  const { admin } = await requireAdmin("inquiries");
   const ref = String(form.get("ref") ?? "");
   const status = String(form.get("status") ?? "");
   if (!REF.test(ref) || !isDeskStatus(status)) return;
@@ -53,7 +55,7 @@ export async function setStatusAction(form: FormData) {
 }
 
 export async function retryEmailsAction(form: FormData) {
-  const { admin } = await requireAdmin();
+  const { admin } = await requireAdmin("inquiries");
   const ref = String(form.get("ref") ?? "");
   if (!REF.test(ref)) return;
   const r = await retryEmails(ref);
@@ -103,7 +105,7 @@ export async function endOtherSessionsAction() {
 
 /** "Draft a reply with Kai" on an inquiry: a first draft for the desk to check, price and send. */
 export async function draftReplyAction(ref: string): Promise<ReplyDraft | null> {
-  const { admin } = await requireAdmin();
+  const { admin } = await requireAdmin("inquiries");
   if (!REF.test(ref)) return null;
   const i = await inquiryDetail(ref);
   if (!i) return null;
@@ -128,7 +130,7 @@ export type ReplyResult = { ok: true; sent: boolean; message: SentMessage; statu
  * reason, so nothing the desk typed is lost; it can be copied or sent again from the panel.
  */
 export async function sendReplyAction(ref: string, subject: string, body: string): Promise<ReplyResult> {
-  const { admin } = await requireAdmin();
+  const { admin } = await requireAdmin("inquiries");
   if (!dbReady()) return { ok: false, error: "No database is connected." };
   if (typeof ref !== "string" || !REF.test(ref)) return { ok: false, error: "Unknown inquiry." };
   const subj = typeof subject === "string" ? subject.trim() : "";

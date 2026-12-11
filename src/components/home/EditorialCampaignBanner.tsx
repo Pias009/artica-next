@@ -17,6 +17,7 @@ import { getProduct, type Product } from "@/lib/products";
 import { isSeason, SEASON_IDS, type SeasonId } from "@/lib/season";
 import { useUI } from "@/lib/store";
 import { fill, HOME_LABELS, words } from "@/lib/site-words";
+import { Thumb } from "@/components/Thumb";
 
 export type SeasonCampaignConfig = {
   id: SeasonId;
@@ -303,11 +304,10 @@ export function EditorialCampaignBanner() {
                     className="group flex items-center gap-3 rounded-full bg-white/15 py-1.5 pr-4 pl-1.5 text-left text-white ring-1 ring-white/35 backdrop-blur-sm transition-all hover:bg-white/25 hover:ring-white/50"
                   >
                     <span className="relative size-12 shrink-0 overflow-hidden rounded-full bg-white/90">
-                      <Image
+                      <Thumb
                         src={p.outer.src}
                         alt=""
-                        fill
-                        sizes="48px"
+                        px={48}
                         className="-scale-x-100 object-contain p-1.5 transition-transform duration-300 group-hover:scale-105"
                       />
                     </span>

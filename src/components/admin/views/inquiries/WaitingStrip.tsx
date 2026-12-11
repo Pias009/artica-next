@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import { useEffect, useState } from "react";
 import { usePanel } from "../../panel-data";
 import type { PanelInquiry } from "@/lib/admin/panel";

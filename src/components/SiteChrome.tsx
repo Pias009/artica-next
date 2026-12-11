@@ -15,14 +15,14 @@ import { SiteHealth } from "./SiteHealth";
 import { StoreHydrator } from "./StoreHydrator";
 import { Toast } from "./Toast";
 import { Track } from "./Track";
-import { COMPANY, SOCIAL } from "@/lib/company";
+import { COMPANY, SOCIAL, tel } from "@/lib/company";
 import { absoluteUrl, DESCRIPTION, ORG_ID, SITE_NAME } from "@/lib/site";
 
 /**
- * Who we are, for search engines. Email and phone stay out until company.ts holds the real ones (they're placeholders);
- * social profiles join through SOCIAL as soon as they exist.
+ * Who we are, for search engines. A function, so the email and phone are the current ones (Settings → Contact); social
+ * profiles join through SOCIAL as soon as they exist.
  */
-const ORGANIZATION = {
+const organization = () => ({
   "@context": "https://schema.org",
   "@type": "Organization",
   "@id": ORG_ID,
@@ -34,8 +34,17 @@ const ORGANIZATION = {
   address: { "@type": "PostalAddress", addressLocality: "Guangzhou", addressCountry: "CN" },
   areaServed: "Worldwide",
   knowsAbout: ["Wholesale footwear", "Private label footwear", "OEM shoe manufacturing", "Winter boots", "Footwear export shipping"],
+  email: COMPANY.email.general,
+  telephone: tel(COMPANY.phone).slice(4),
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "sales",
+    email: COMPANY.email.general,
+    telephone: tel(COMPANY.phone).slice(4),
+    availableLanguage: ["en"],
+  },
   ...(SOCIAL.length ? { sameAs: SOCIAL.map((s) => s.href) } : {}),
-};
+});
 
 /** The site itself, with the catalog search so engines can offer a search box straight into it. */
 const WEBSITE = {
@@ -68,7 +77,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     <>
       {/* design notes are for reviews of a local or preview build, not for the live site's source */}
       {process.env.NODE_ENV !== "production" && <div hidden dangerouslySetInnerHTML={{ __html: CONTRACT }} />}
-      <JsonLd data={ORGANIZATION} />
+      <JsonLd data={organization()} />
       <JsonLd data={WEBSITE} />
       <StoreHydrator />
       {/* Normal polished background matching the season with subtle thematic graphics */}

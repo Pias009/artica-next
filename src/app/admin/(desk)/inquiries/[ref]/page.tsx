@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { ReplyDraft } from "./ReplyDraft";
@@ -32,7 +32,7 @@ const ACTION_LABEL: Record<string, string> = {
 };
 
 export default async function InquiryPage({ params }: PageProps<"/admin/inquiries/[ref]">) {
-  await requireAdmin();
+  await requireAdmin("inquiries");
   const { ref } = await params;
   const [i, history, content] = await Promise.all([inquiryDetail(ref), historyFor(ref), readContent()]);
   if (!i) notFound();

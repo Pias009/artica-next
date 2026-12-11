@@ -15,6 +15,7 @@ import { tagEvent } from "@/lib/marketing/tags";
 import { byId, MOQ_PAIRS, PACK, products } from "@/lib/products";
 import { useInquiry } from "@/lib/store";
 import { fill, nCases, nPairs, nStyles, SEND_PAGE, SMALL, words } from "@/lib/site-words";
+import { Thumb } from "@/components/Thumb";
 
 /** Styles shown from the buyer's list before "and N more"; with no list, how many of the range preview the line sheet. */
 const SHOWN = 4;
@@ -109,7 +110,7 @@ function DataBox({ lines }: { lines: Line[] }) {
               return (
                 <li key={id} className="grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 rounded-ph bg-tile p-2.5">
                   <span className="relative h-14 w-16 rounded-xl bg-photo">
-                    <Image src={p.outer.src} alt="" fill sizes="64px" className="object-contain p-1.5" />
+                    <Thumb src={p.outer.src} alt="" px={64} className="object-contain p-1.5" />
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate text-[14.5px] font-semibold">{p.name}</span>

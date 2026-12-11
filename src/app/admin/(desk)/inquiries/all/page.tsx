@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import { StatusBadge } from "../../StatusBadge";
 import { requireAdmin } from "@/lib/admin/auth";
 import { hoursSince, span, STATUS_LABEL, when } from "@/lib/admin/format";
@@ -22,7 +22,7 @@ function href(q: ListQuery, patch: Partial<ListQuery>) {
 }
 
 export default async function InquiriesPage({ searchParams }: PageProps<"/admin/inquiries/all">) {
-  await requireAdmin();
+  await requireAdmin("inquiries");
   const q = parseQuery(await searchParams);
   const [stats, list] = await Promise.all([dashboard(), listInquiries(q)]);
   const n = (x: number) => x.toLocaleString("en-US");

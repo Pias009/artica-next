@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import NextLink from "next/link";
+import NextLink from "@/components/admin/AdminLink";
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ago } from "../panel-data";
 import { AdminIcon, Card, CardHead, flash, Shimmer, useStream } from "../ui";

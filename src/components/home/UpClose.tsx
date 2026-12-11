@@ -437,7 +437,6 @@ export function UpClose() {
                     fill
                     sizes="(min-width: 1024px) 1200px, 90vw"
                     quality={90}
-                    priority
                     className="object-contain drop-shadow-[0_20px_28px_rgba(18,20,22,0.28)]"
                   />
 

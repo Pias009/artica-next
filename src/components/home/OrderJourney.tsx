@@ -1,11 +1,11 @@
 "use client";
 
 import { Txt } from "../ui/Txt";
-import Image from "next/image";
 import { useRef } from "react";
 import { SectionHead } from "../ui/SectionHead";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { byId } from "@/lib/products";
+import { Thumb } from "@/components/Thumb";
 
 const STEPS = [
   { time: "24 hours", title: "Quote and line sheet", text: "Send your list; tier pricing comes back within a day." },
@@ -80,7 +80,7 @@ export function OrderJourney() {
             </span>
             <span data-walker className="absolute top-0 left-0 block h-16 w-14 md:h-[72px] md:w-[92px]">
               <span data-walker-img className="absolute inset-0 origin-bottom">
-                <Image src={WALKER.outer.src} alt="" fill sizes="92px" className="object-contain drop-shadow-boot" />
+                <Thumb src={WALKER.outer.src} alt="" px={92} className="object-contain drop-shadow-boot" />
               </span>
             </span>
           </div>

@@ -1,12 +1,13 @@
 "use client";
 
 import clsx from "clsx";
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-export function NavLink({ href, children }: { href: "/admin" | "/admin/inquiries/all" | "/admin/security"; children: ReactNode }) {
-  const path = usePathname();
+export function NavLink({ href, children }: { href: string; children: ReactNode }) {
+  // the address bar shows the panel's private address in place of /admin (lib/admin/door.ts)
+  const path = usePathname().replace(/^\/[^/]+/, "/admin");
   // one inquiry (/admin/inquiries/CL-…) counts as Inquiries
   const active = href === "/admin" ? path === "/admin" : path.startsWith(href.replace("/all", ""));
   return (

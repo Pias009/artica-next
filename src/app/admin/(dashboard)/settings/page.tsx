@@ -5,6 +5,6 @@ import { requireAdmin } from "@/lib/admin/auth";
 export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
-  await requireAdmin();
+  await requireAdmin("settings");
   return <Settings />;
 }

@@ -2,6 +2,7 @@
 
 import { deskOn } from "@/lib/content/live";
 import clsx from "clsx";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -10,10 +11,21 @@ import { Icon } from "../Icon";
 import { useShownSeason } from "../season/live";
 import "./kai.css";
 import { useKai } from "./kai";
-import { KaiAvatar, KaiChat, KaiModeTabs } from "./KaiChat";
+import { KaiAvatar, KaiModeTabs } from "./KaiParts";
 import { ASSISTANT } from "@/lib/assistant/persona";
 import { SEASONS } from "@/lib/season";
 import { fill, FLOATING, words } from "@/lib/site-words";
+
+/** The chat itself loads when it's about to be opened, so no page waits for it. */
+const loadChat = () => import("./KaiChat");
+const KaiChat = dynamic(() => loadChat().then((m) => m.KaiChat), {
+  ssr: false,
+  loading: () => (
+    <p role="status" className="p-6 text-[14px] text-ink-2">
+      Opening the chat…
+    </p>
+  ),
+});
 
 const NUDGE_KEY = "kai-nudged";
 const NUDGE_AFTER = 15_000;
@@ -105,6 +117,8 @@ export function KaiLauncher() {
           ref={button}
           id="kai-launcher"
           type="button"
+          onPointerEnter={loadChat}
+          onFocus={loadChat}
           onClick={() => (open ? setOpen(false) : show())}
           aria-expanded={open}
           aria-controls="kai-panel"

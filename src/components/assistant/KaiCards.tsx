@@ -1,7 +1,6 @@
 "use client";
 
 import clsx from "clsx";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import { Icon } from "../Icon";
@@ -11,6 +10,7 @@ import { MOQ_CASES, PACK, STEP_CASES } from "@/lib/products";
 import { useInCart, useInquiry, useUI } from "@/lib/store";
 import { fill, nCases, SMALL, words } from "@/lib/site-words";
 import { KAI } from "@/lib/site-words-tools";
+import { Thumb } from "@/components/Thumb";
 
 /** Styles Kai shows: a row that scrolls sideways in the panel, a grid on the full page. */
 export function KaiCards({ cards, wide }: { cards: Card[]; wide?: boolean }) {
@@ -33,7 +33,7 @@ function StyleCard({ c }: { c: Card }) {
   return (
     <div className="kai-pane kai-tilt flex h-full flex-col overflow-hidden rounded-[18px]">
       <button type="button" onClick={() => openQuickView(c.id)} className="relative block aspect-[4/3] bg-[radial-gradient(circle_at_50%_70%,rgb(255_255_255/0.9),rgb(255_255_255/0.35)_70%)]" aria-label={`Quick view: ${c.name}`}>
-        <Image src={c.image.src} alt="" fill sizes="160px" className="object-contain p-2 drop-shadow-[0_10px_10px_rgb(18_20_22/0.18)]" />
+        <Thumb src={c.image.src} alt="" px={160} className="object-contain p-2 drop-shadow-[0_10px_10px_rgb(18_20_22/0.18)]" />
         {c.badge && <span className="absolute top-1.5 left-1.5 rounded-full bg-white/90 px-1.5 py-0.5 text-[12px] font-semibold">{c.badge}</span>}
       </button>
       <div className="flex flex-1 flex-col p-2.5">

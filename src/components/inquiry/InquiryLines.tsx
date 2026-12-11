@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import { Icon } from "../Icon";
@@ -9,6 +8,7 @@ import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { byId, PACK } from "@/lib/products";
 import { useInquiry } from "@/lib/store";
 import { CARD, nCases, nPairs, nStyles, SMALL, words } from "@/lib/site-words";
+import { Thumb } from "@/components/Thumb";
 
 export function InquiryLines({ onNavigate }: { onNavigate?: () => void }) {
   const lines = useInquiry((s) => s.lines);
@@ -49,7 +49,7 @@ export function InquiryLines({ onNavigate }: { onNavigate?: () => void }) {
           return (
             <li key={id} data-line={id} className="grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 rounded-ph bg-tile p-2.5">
               <span className="relative h-14 w-16 rounded-xl bg-photo">
-                <Image src={p.outer.src} alt="" fill sizes="64px" className="object-contain p-1.5" />
+                <Thumb src={p.outer.src} alt="" px={64} className="object-contain p-1.5" />
               </span>
               <span className="min-w-0">
                 <Link href={`/products/${p.slug}`} onClick={onNavigate} className="block text-[14px] font-semibold hover:underline">

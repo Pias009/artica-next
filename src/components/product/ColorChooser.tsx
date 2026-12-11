@@ -1,12 +1,12 @@
 "use client";
 
 import clsx from "clsx";
-import Image from "next/image";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "../Icon";
 import { byId, categoryOf, groupOf, type Product } from "@/lib/products";
 import { useInquiry, useUI } from "@/lib/store";
 import { BUY, words } from "@/lib/site-words";
+import { Thumb } from "@/components/Thumb";
 
 /** The colours of one style group that are already in the inquiry list. */
 export function useGroupInList(group: Product[]) {
@@ -130,7 +130,7 @@ export function GroupAddButton({ id, className }: { id: string; className?: stri
                     )}
                   >
                     <span className="relative block aspect-square w-full rounded-lg bg-tile">
-                      <Image src={g.outer.src} alt="" fill sizes="72px" className="object-contain p-1.5" />
+                      <Thumb src={g.outer.src} alt="" px={72} className="object-contain p-1.5" />
                       {on && (
                         <span className="absolute top-1 right-1 grid size-4 place-items-center rounded-full bg-ink text-white">
                           <Icon name="check" className="size-2.5" />

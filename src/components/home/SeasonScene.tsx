@@ -1,7 +1,7 @@
-import Image from "next/image";
 import type { CSSProperties } from "react";
 import type { Product } from "@/lib/products";
 import type { SeasonId } from "@/lib/season";
+import { Thumb } from "@/components/Thumb";
 
 /** How many bits of weather each card has (petals, drops, leaves, flakes, sparkles). */
 const BITS = 14;
@@ -58,7 +58,7 @@ export function SeasonScene({ id, picks, index }: { id: SeasonId; picks: Product
         <span className="sp-track sp-anim" style={{ "--dur": `${26 + index * 3}s` } as CSSProperties}>
           {row.map((p, i) => (
             <span key={`${p.id}-${i}`} className="relative h-[52px] w-[74px] shrink-0 sm:h-[58px] sm:w-[82px]">
-              <Image src={p.outer.src} alt="" fill sizes="82px" className="object-contain mix-blend-multiply drop-shadow-[0_6px_6px_rgb(18_20_22/.18)]" />
+              <Thumb src={p.outer.src} alt="" px={82} className="object-contain mix-blend-multiply drop-shadow-[0_6px_6px_rgb(18_20_22/.18)]" />
             </span>
           ))}
         </span>

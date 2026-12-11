@@ -1,3 +1,4 @@
+import { can, type Access } from "@/lib/admin/roles";
 import "server-only";
 import { cache } from "react";
 import { dashboard } from "./inquiries";
@@ -759,3 +760,19 @@ async function readPanel() {
 /** The whole dashboard, for the signed-in admin. Read once per request: the layout, a page and Vela's teams share it. */
 export const panelData = cache(readPanel);
 export type PanelData = Awaited<ReturnType<typeof readPanel>>;
+
+/** The dashboard as one admin may see it: what their role doesn't cover is left out before it reaches the browser. */
+export async function panelFor(access: Access): Promise<PanelData> {
+  const d = await panelData();
+  const buyers = can(access, "inquiries");
+  return {
+    ...d,
+    content: can(access, "products", "inquiries") ? d.content : { ...d.content, prices: {} },
+    styleStats: can(access, "products") ? d.styleStats : {},
+    inquiries: buyers ? d.inquiries : [],
+    inquiryStats: can(access, "inquiries", "overview") ? d.inquiryStats : null,
+    overview: can(access, "overview") ? d.overview : null,
+    visitors: can(access, "visitors", "overview") ? d.visitors : null,
+    agent: can(access, "agent") ? d.agent : { ...d.agent, log: [], today: null, week: [], asks: { ...d.agent.asks, chats: 0, messages: 0, topics: [], sources: [] } },
+  };
+}

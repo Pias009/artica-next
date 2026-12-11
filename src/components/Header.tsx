@@ -1,7 +1,6 @@
 "use client";
 
 import clsx from "clsx";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useRef, useState, type FocusEvent, type PointerEvent } from "react";
@@ -23,6 +22,7 @@ import { newNowSettings } from "@/lib/merch";
 import { inLine, MOQ_PAIRS, stylesIn, type ProductLine } from "@/lib/products";
 import { fill, HEADER, menuLink, menuLinks, MOBILE, partHidden, TOPBAR, words } from "@/lib/site-words";
 import { useUI } from "@/lib/store";
+import { Thumb } from "@/components/Thumb";
 
 type NavItem = { key: string; href: string; label: string; line?: ProductLine; dot?: boolean };
 /** New & Now opens the catalog filtered to the home page's New & Now styles (catalog-filters.ts, `fresh`). */
@@ -533,7 +533,7 @@ export function Header() {
                 <li key={n.key} className="animate-rise-in" style={{ animationDelay: `${i * 50}ms` }}>
                   <Link href={n.href} className="group block rounded-card bg-tile p-2 pb-3 transition-colors active:bg-chip-hover">
                     <span className="relative block aspect-square">
-                      {cover && <Image src={cover.outer.src} alt="" fill sizes="120px" className="object-contain p-1.5 drop-shadow-boot transition-transform duration-500 ease-soft group-active:scale-95" />}
+                      {cover && <Thumb src={cover.outer.src} alt="" px={120} className="object-contain p-1.5 drop-shadow-boot transition-transform duration-500 ease-soft group-active:scale-95" />}
                     </span>
                     <span className="mt-1 block px-1 text-[17px] leading-tight font-semibold tracking-[-0.01em]">{n.label}</span>
                     <span className="block px-1 text-[13px] text-muted tabular-nums">{fill(m.count, { n: inLine(n.line).length })}</span>

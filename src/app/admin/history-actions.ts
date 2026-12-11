@@ -58,14 +58,14 @@ async function walk(id: string) {
 export type StyleChange = { id: string; at: string; by: string; fields: string[] };
 
 export async function styleHistoryAction(id: string): Promise<StyleChange[]> {
-  await requireAdmin();
+  await requireAdmin("products");
   if (!dbReady() || !/^[\w-]{1,40}$/.test(id)) return [];
   return (await walk(id)).slice(0, 50).map(({ e, fields }) => ({ id: String(e._id), at: e.at.toISOString(), by: e.by, fields }));
 }
 
 /** Puts the style back as it was just before change `entry`: its listing, visibility, prices and availability. */
 export async function restoreStyleAction(id: string, entry: string): Promise<{ ok: true } | { ok: false; error: string }> {
-  const { admin } = await requireAdmin();
+  const { admin } = await requireAdmin("products");
   if (!dbReady() || !/^[\w-]{1,40}$/.test(id) || !ObjectId.isValid(entry)) return { ok: false, error: "Unknown change." };
   const found = (await walk(id)).find((x) => String(x.e._id) === entry);
   if (!found) return { ok: false, error: "That change is no longer in the history." };

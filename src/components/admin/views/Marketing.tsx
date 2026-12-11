@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import { useMemo, useState } from "react";
 import { ago, usePanel } from "../panel-data";
 import { intentLabel, PIPELINE } from "../data";

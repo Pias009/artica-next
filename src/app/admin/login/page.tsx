@@ -3,7 +3,9 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import { LoginCard } from "./LoginCard";
 import { SignInForm } from "./SignInForm";
+import { homeOf } from "@/lib/admin/roles";
 import { currentAdmin } from "@/lib/admin/auth";
+import { adminHref } from "@/lib/admin/door-server";
 import { aboutPhoto } from "@/lib/about-photos";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -24,7 +26,8 @@ const FLOORS = [
  * fades in, slowly pushes closer, and hands over to the next; the caption under the card names the room on show.
  */
 export default async function SignInPage() {
-  if (await currentAdmin()) redirect("/admin");
+  const who = await currentAdmin();
+  if (who) redirect(await adminHref(homeOf(who.access)));
   return (
     <main className="login-page">
       <div aria-hidden className="login-floors">

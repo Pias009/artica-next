@@ -11,6 +11,7 @@ import { HOME_SECTIONS } from "@/lib/home-sections";
 import { dbReady } from "@/lib/leads/db";
 import { setStatus } from "@/lib/leads/inquiries";
 import { isDeskStatus } from "@/lib/leads/desk";
+import { can, type Permission } from "@/lib/admin/roles";
 import { ProductsPayload } from "@/lib/admin/product-schema";
 import { normalTrackerId, TRACKER_IDS, trackerIdOk, type TrackerId } from "@/lib/marketing/model";
 import { SEASON_IDS } from "@/lib/season";
@@ -90,8 +91,10 @@ const Assistant = z.object({
   tone: z.enum(["plain", "warm", "formal"]),
 });
 
-async function save<T extends z.ZodType>(schema: T, input: unknown, what: string, toPatch: (v: z.infer<T>) => Partial<SiteContent>): Promise<SaveResult> {
-  const { admin } = await requireAdmin();
+/** `who`: the sections whose admins may save this (any one of them). */
+async function save<T extends z.ZodType>(who: Permission[], schema: T, input: unknown, what: string, toPatch: (v: z.infer<T>) => Partial<SiteContent>): Promise<SaveResult> {
+  const { admin, access } = await requireAdmin();
+  if (!can(access, ...who)) return { ok: false, error: "Your role can't change this. Ask a super admin." };
   if (!dbReady())
     return {
       ok: false,
@@ -179,7 +182,7 @@ function compactPage(p: Partial<z.infer<typeof NewNowPage>> | undefined): SiteCo
  * styles and words), and the featured order (Pages → Home, Pages → New & Now page, Products → Arrange). A season's edit left empty goes back to the season's own picks.
  */
 export async function saveMerchAction(merch: unknown) {
-  return save(Merch, merch, "arrangement", (v) => {
+  return save(["pages", "products"], Merch, merch, "arrangement", (v) => {
     const seasonEdit = Object.fromEntries(Object.entries(v.seasonEdit ?? {}).flatMap(([s, list]) => (list?.length ? [[s, [...new Set(list)]]] : [])));
     const newNowPage = compactPage(v.newNowPage);
     return {
@@ -215,7 +218,7 @@ const SeasonCopy = z.partialRecord(season, SeasonCopyEdit);
 
 /** Each season's hero and campaign words and photo (Seasons). Only filled fields are kept. */
 export async function saveSeasonCopyAction(copy: unknown) {
-  return save(SeasonCopy, copy, "season words", (v) => {
+  return save(["seasons"], SeasonCopy, copy, "season words", (v) => {
     // the headline's first part runs into its coloured end: it keeps the space between them
     const spaced = (k: string, x: unknown) => (k === "headlineLead" && typeof x === "string" && x && !/\s$/.test(x) ? `${x} ` : x);
     const clean = (o?: Record<string, unknown>) =>
@@ -233,29 +236,29 @@ export async function saveSeasonCopyAction(copy: unknown) {
 }
 
 export async function saveProductsAction(payload: unknown) {
-  return save(ProductsPayload, payload, "products", (v) => {
+  return save(["products"], ProductsPayload, payload, "products", (v) => {
     // through JSON so a field left out stays out, rather than reaching the database as null
     const { edits, added } = JSON.parse(JSON.stringify(v)) as typeof v;
     return { products: compact(edits) as SiteContent["products"], added: added as SiteContent["added"] };
   });
 }
 export async function savePagesAction(edits: unknown) {
-  return save(Pages, edits, "pages", (v) => ({ pages: compact(v) }));
+  return save(["pages"], Pages, edits, "pages", (v) => ({ pages: compact(v) }));
 }
 export async function saveSeasonsAction(seasons: unknown) {
-  return save(Seasons, seasons, "seasons", (v) => ({ seasons: v }));
+  return save(["seasons"], Seasons, seasons, "seasons", (v) => ({ seasons: v }));
 }
 export async function saveControlsAction(controls: unknown) {
-  return save(Controls, controls, "site controls", (v) => ({ controls: v }));
+  return save(["overview"], Controls, controls, "site controls", (v) => ({ controls: v }));
 }
 export async function saveSettingsAction(settings: unknown) {
-  return save(Settings, settings, "settings", (v) => ({
+  return save(["settings"], Settings, settings, "settings", (v) => ({
     contact: v.contact,
     alerts: v.alerts,
   }));
 }
 export async function saveAssistantAction(assistant: unknown) {
-  return save(Assistant, assistant, "assistant", (v) => ({ assistant: v }));
+  return save(["agent", "settings"], Assistant, assistant, "assistant", (v) => ({ assistant: v }));
 }
 
 /** The Social team's tracking tags: each id must match its vendor's format to be switched on. */
@@ -266,7 +269,7 @@ const Tracking = z
   })
   .refine((t) => Object.entries(t.tags).every(([k, v]) => !v?.on || trackerIdOk(k as TrackerId, v.id)), "Check the id of each tag that's switched on.");
 export async function saveTrackingAction(tracking: unknown) {
-  return save(Tracking, tracking, "tracking", (v) => ({
+  return save(["social"], Tracking, tracking, "tracking", (v) => ({
     tracking: {
       events: v.events,
       tags: Object.fromEntries(
@@ -286,7 +289,7 @@ const Prices = z.record(z.string().regex(/^[\w-]{1,40}$/, "Unknown style"), Pric
  * style's. Nothing on the public site changes, so only the panel is refreshed.
  */
 export async function savePricesAction(rows: unknown): Promise<SaveResult> {
-  const { admin } = await requireAdmin();
+  const { admin } = await requireAdmin("products");
   if (!dbReady()) return { ok: false, error: "No database is connected (MONGODB_URI), so prices can't be saved." };
   const parsed = Prices.safeParse(rows);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Some prices aren't valid." };
@@ -320,7 +323,7 @@ const Avails = z.record(z.string().regex(/^[\w-]{1,40}$/, "Unknown style"), Avai
 
 /** Availability for some styles (null: back to made to order), saved straight away and shown on the site. */
 export async function saveAvailabilityAction(rows: unknown): Promise<SaveResult> {
-  const { admin } = await requireAdmin();
+  const { admin } = await requireAdmin("products");
   if (!dbReady()) return { ok: false, error: "No database is connected (MONGODB_URI), so this can't be saved." };
   const parsed = Avails.safeParse(rows);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Some fields aren't valid." };
@@ -343,7 +346,7 @@ export async function saveAvailabilityAction(rows: unknown): Promise<SaveResult>
 }
 
 export async function moveInquiryAction(ref: string, status: string): Promise<SaveResult> {
-  const { admin } = await requireAdmin();
+  const { admin } = await requireAdmin("inquiries");
   if (!dbReady()) return { ok: false, error: "No database is connected." };
   if (!/^CL-\d{4}-\d{4,}$/.test(ref) || !isDeskStatus(status)) return { ok: false, error: "Unknown inquiry or stage." };
   const done = await setStatus(ref, status);

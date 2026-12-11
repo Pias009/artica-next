@@ -1,8 +1,8 @@
 /**
- * Admin accounts for /admin. There is no sign-up page: accounts exist only through this script, run by someone with
- * the database credentials.
+ * Admin accounts for /admin. There is no sign-up page: this script, run by someone with the database credentials,
+ * makes super admins, and they add everyone else in the panel (Admin → Team).
  *
- *   npm run admin -- create you@company.com "Your Name"   new admin: prints a password, once
+ *   npm run admin -- create you@company.com "Your Name"   new super admin: prints a password, once
  *   npm run admin -- reset you@company.com                new password; signs them out everywhere
  *   npm run admin -- disable you@company.com              blocks sign-in and ends their sessions (enable undoes it)
  *   npm run admin -- enable you@company.com
@@ -36,7 +36,7 @@ function show(password) {
   Email      ${email}
   Password   ${password}
 
-  Sign in at /admin/login. Store the password in a password manager; it isn't shown again.
+  Sign in at ${process.env.ADMIN_PATH ? `/${process.env.ADMIN_PATH.trim()}` : "/admin"}/login. Store the password in a password manager; it isn't shown again.
 `);
 }
 
@@ -49,6 +49,7 @@ try {
       name: name.slice(0, 80),
       passwordHash: await hashPassword(password),
       disabled: false,
+      role: "super",
       createdAt: new Date(),
       lastLoginAt: null,
     });

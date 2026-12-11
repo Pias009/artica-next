@@ -6,6 +6,6 @@ export const metadata: Metadata = { title: "Inquiries" };
 
 /** The latest inquiries by stage. The full table, with its filters, is at /admin/inquiries/all. */
 export default async function InquiriesPage() {
-  await requireAdmin();
+  await requireAdmin("inquiries");
   return <Inquiries />;
 }

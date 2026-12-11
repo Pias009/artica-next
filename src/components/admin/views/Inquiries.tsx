@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import { useState, useTransition } from "react";
 import { PIPELINE, intentLabel } from "../data";
 import { ago, usePanel } from "../panel-data";

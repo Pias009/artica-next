@@ -36,7 +36,7 @@ const text = (max: number) => z.string().trim().max(max);
 const oid = z.string().regex(/^[a-f0-9]{24}$/, "Unknown item").transform((s) => new ObjectId(s));
 
 async function run(what: string, detail: string | ((who: string) => string), fn: (who: { email: string; name: string }) => Promise<SaveResult | void>): Promise<SaveResult> {
-  const { admin } = await requireAdmin();
+  const { admin } = await requireAdmin(what.startsWith("idea_") ? "social" : "marketing");
   if (!dbReady()) return NO_DB;
   try {
     await ensureMarketingIndexes();
@@ -220,7 +220,7 @@ export async function seedTemplatesAction(): Promise<SaveResult> {
 export async function sendTestAction(input: unknown): Promise<SaveResult> {
   const p = parse(TemplateInput.omit({ id: true, name: true, kind: true }), input);
   if (!p.ok) return fail(p.error);
-  const { admin } = await requireAdmin();
+  const { admin } = await requireAdmin("marketing");
   const blockers = sendingBlockers();
   if (blockers.length) return fail(`To send email, set ${blockers.join(" and ")}.`);
   const mail = buildEmail(p.data, { sid: "SUB-00000", email: admin.email, name: admin.name, company: "Your Store Ltd", country: "United Kingdom" });

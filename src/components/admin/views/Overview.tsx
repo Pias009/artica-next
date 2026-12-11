@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import { useState, useTransition } from "react";
 import { askAssistant } from "../ai";
 import { intentLabel } from "../data";

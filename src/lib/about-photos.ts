@@ -531,6 +531,6 @@ export const aboutPhoto = (slug: string) =>
 
 /** The two factory clips on Cloudinary, each with a poster frame Cloudinary cuts from the video. */
 export const ABOUT_VIDEOS = {
-  factoryWalk: { src: "https://res.cloudinary.com/doulxmmm/video/upload/v1795585620/chime-long/about/factory-walk.mp4", poster: "https://res.cloudinary.com/doulxmmm/video/upload/so_2,q_auto,w_1280/v1795585620/chime-long/about/factory-walk.jpg" },
-  sewingLine: { src: "https://res.cloudinary.com/doulxmmm/video/upload/v1795585622/chime-long/about/sewing-line.mp4", poster: "https://res.cloudinary.com/doulxmmm/video/upload/so_2,q_auto,w_1280/v1795585622/chime-long/about/sewing-line.jpg" },
+  factoryWalk: { src: "https://res.cloudinary.com/doulxmmm/video/upload/v1795585620/chime-long/about/factory-walk.mp4", poster: "https://res.cloudinary.com/doulxmmm/video/upload/so_2,f_webp,q_auto,w_960/v1795585620/chime-long/about/factory-walk.jpg" },
+  sewingLine: { src: "https://res.cloudinary.com/doulxmmm/video/upload/v1795585622/chime-long/about/sewing-line.mp4", poster: "https://res.cloudinary.com/doulxmmm/video/upload/so_2,f_webp,q_auto,w_960/v1795585622/chime-long/about/sewing-line.jpg" },
 };

@@ -16,7 +16,7 @@ const EMPTY: WorkQueue = { tasks: [], hidden: 0, doneToday: 0 };
 
 /** The live figures for every team, which teams are off, and today's work. */
 export async function velaInsightsAction() {
-  await requireAdmin();
+  await requireAdmin("vela");
   const [insights, paused] = await Promise.all([getVelaInsights(), getPausedTeams()]);
   const queue = await workQueue(insights, paused).catch((e) => (console.error("[vela] work queue", e), EMPTY));
   return { insights, paused, queue };
@@ -28,7 +28,7 @@ export type VelaAnswer =
 
 /** A question for Vela. `team` asks one team directly; otherwise the question is routed by its words. */
 export async function velaAskAction(input: { message: string; history?: Turn[]; team?: string; greeting?: boolean }): Promise<VelaAnswer> {
-  const who = await requireAdmin();
+  const who = await requireAdmin("vela");
   const message = String(input?.message ?? "").trim().slice(0, 2000);
   if (!message) return { ok: false, error: "Ask Vela something first." };
   const history = (Array.isArray(input.history) ? input.history : [])
@@ -59,7 +59,7 @@ export async function velaAskAction(input: { message: string; history?: Turn[]; 
 
 /** Switch a team (or every team) on or off for every admin. */
 export async function velaTeamAction(team: string, active: boolean): Promise<{ ok: true; paused: TeamId[] } | { ok: false; error: string }> {
-  const who = await requireAdmin();
+  const who = await requireAdmin("vela");
   if (typeof active !== "boolean" || !(team === "all" || isTeamId(team))) return { ok: false, error: "Unknown team." };
   try {
     const paused = await setTeamsActive(team === "all" ? "all" : [team], active, who.admin.email);
@@ -81,7 +81,7 @@ const TASK_ID = /^[a-z-]+:[^\n]{1,160}$/;
 
 /** Tick a task off (hidden for a week), snooze it until tomorrow, or put it back. */
 export async function velaTaskAction(id: string, state: "done" | "snoozed" | "open"): Promise<{ ok: true } | { ok: false; error: string }> {
-  const who = await requireAdmin();
+  const who = await requireAdmin("vela");
   if (typeof id !== "string" || !TASK_ID.test(id) || !["done", "snoozed", "open"].includes(state)) return { ok: false, error: "Unknown task." };
   if (!dbReady()) return { ok: false, error: "Connect the database to keep track of tasks." };
   try {

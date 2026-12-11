@@ -1,8 +1,9 @@
 import clsx from "clsx";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import { endOtherSessionsAction, endSessionAction } from "../../actions";
-import { auditLog, requireAdmin, sessions } from "@/lib/admin/auth";
+import { auditLog, isOwner, requireAdmin, sessions } from "@/lib/admin/auth";
+import { PasswordForm } from "./PasswordForm";
 import { device, when } from "@/lib/admin/format";
 
 export const metadata: Metadata = { title: "Security" };
@@ -18,16 +19,28 @@ const ACTION: Record<string, string> = {
   reply_drafted: "Drafted a reply with Kai",
   end_session: "Ended a session",
   end_other_sessions: "Ended other sessions",
+  password_changed: "Changed their password",
+  team_added: "Added an admin",
+  team_changed: "Changed an admin",
+  team_password: "Set an admin's password",
+  team_blocked: "Blocked an admin",
+  team_unblocked: "Let an admin back in",
+  team_signed_out: "Signed an admin out",
+  team_removed: "Removed an admin",
+  role_added: "Made a role",
+  role_changed: "Changed a role",
+  role_removed: "Removed a role",
 };
 
 export default async function SecurityPage() {
-  const { admin, session } = await requireAdmin();
+  const { admin, session, access } = await requireAdmin();
   const [mine, log] = await Promise.all([
     sessions()
       .find({ adminId: admin._id, expiresAt: { $gt: new Date() } })
       .sort({ lastSeenAt: -1 })
       .toArray(),
-    auditLog().find({}).sort({ at: -1 }).limit(60).toArray(),
+    // a super admin sees everyone's; the rest see their own
+    auditLog().find(access.super ? {} : { adminId: admin._id }).sort({ at: -1 }).limit(60).toArray(),
   ]);
   const others = mine.filter((s) => !s._id.equals(session._id));
 
@@ -35,7 +48,7 @@ export default async function SecurityPage() {
     <>
       <h1 className="font-headline text-[30px] leading-tight font-semibold tracking-[-0.015em]">Security</h1>
       <p className="mt-1 text-[14px] text-ink-2">
-        Signed in as {admin.email}. Last sign-in {when(admin.lastLoginAt)}. Sessions end after 2 idle hours, or 12 hours in all.
+        Signed in as {admin.email} ({access.role}). Last sign-in {when(admin.lastLoginAt)}. Sessions end after 2 idle hours, or 12 hours in all.
       </p>
 
       <section className="mt-6 rounded-card bg-white p-5">
@@ -79,7 +92,12 @@ export default async function SecurityPage() {
       </section>
 
       <section className="mt-4 rounded-card bg-white p-5">
-        <h2 className="mb-3 text-[13px] font-semibold text-muted">Recent activity, all admins</h2>
+        <h2 className="mb-3 text-[13px] font-semibold text-muted">Your password</h2>
+        {isOwner(admin.email) ? <p className="text-[13.5px] text-ink-2">Set on the server (ADMIN_PASSWORD), so it&rsquo;s changed there.</p> : <PasswordForm />}
+      </section>
+
+      <section className="mt-4 rounded-card bg-white p-5">
+        <h2 className="mb-3 text-[13px] font-semibold text-muted">{access.super ? "Recent activity, all admins" : "Your recent activity"}</h2>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-[13.5px]">
             <tbody>

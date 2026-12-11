@@ -83,7 +83,7 @@
   place-items: center;
   border-radius: 9999px;
   color: #fff;
-  font-family: var(--font-source-serif), serif;
+  font-family: var(--font-source-serif-latin), var(--font-source-serif), serif;
   font-weight: 600;
   background:
     radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0) 34%),

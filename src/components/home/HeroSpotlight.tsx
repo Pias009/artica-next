@@ -9,12 +9,14 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Icon } from "../Icon";
 import { OpenInquiryButton } from "../OpenInquiryButton";
+import { whenIdle } from "../season/live";
 import { useSeason } from "../season/SeasonContext";
 import { categoryOf, getProduct, inLine, LINE_LABEL, MOQ_PAIRS, PACK, type Product, type ProductLine } from "@/lib/products";
 import { SEASONS, type SeasonId } from "@/lib/season";
 import { lineFor, seasonPicks } from "@/lib/season-products";
 import { useUI } from "@/lib/store";
 import { fill, HOME_LABELS, nPairs, words } from "@/lib/site-words";
+import { Thumb } from "@/components/Thumb";
 
 export type HeroSeasonCopy = {
   eyebrowBadge: string;
@@ -109,6 +111,7 @@ export function HeroSpotlight() {
   const [prev, setPrev] = useState<number | null>(null);
   const [moved, setMoved] = useState(false); // false until the first change: the opening pair is shown, not flown in
   const [paused, setPaused] = useState(false);
+  const [warm, setWarm] = useState(false); // the page is up: time to fetch the photos the spotlight moves on to
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const reduced = useReducedMotion();
   const outTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -137,6 +140,11 @@ export function HeroSpotlight() {
   }, [cur, paused, reduced, go]);
 
   useEffect(() => () => clearTimeout(outTimer.current), []);
+
+  useEffect(() => {
+    const t = setTimeout(() => whenIdle(() => setWarm(true)), 1500);
+    return () => clearTimeout(t);
+  }, []);
 
   const s = spots[cur];
 
@@ -354,7 +362,7 @@ export function HeroSpotlight() {
                       }}
                     >
                       <span className="relative block size-[84%] transition-transform duration-300 group-hover:scale-110">
-                        <Image src={x.p.outer.src} alt="" fill sizes="48px" className="-scale-x-100 object-contain drop-shadow-[0_2px_4px_rgb(0_0_0/.2)]" />
+                        <Thumb src={x.p.outer.src} alt="" px={48} className="-scale-x-100 object-contain drop-shadow-[0_2px_4px_rgb(0_0_0/.2)]" />
                       </span>
                       {/* Name tooltip */}
                       <span className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 rounded-md bg-ink px-2 py-0.5 text-[13px] font-semibold text-white whitespace-nowrap opacity-0 shadow-soft transition-all duration-200 group-hover:opacity-100 group-hover:-translate-y-1">
@@ -467,12 +475,15 @@ export function HeroSpotlight() {
         </div>
       </div>
 
-      {/* every spotlight photo loads up front, so a switch never shows an empty stage */}
-      <div aria-hidden="true" className="pointer-events-none absolute size-px overflow-hidden opacity-0">
-        {spots.map((x) => (
-          <Image key={x.slug} src={x.p.outer.src} alt="" width={8} height={8} sizes="(min-width: 64rem) 50vw, 66vw" loading="eager" />
-        ))}
-      </div>
+      {/* the other spotlight photos, fetched once the page is up, so a switch never shows an empty stage and the first
+          photo never waits behind them */}
+      {warm && (
+        <div aria-hidden="true" className="pointer-events-none absolute size-px overflow-hidden opacity-0">
+          {spots.map((x) => (
+            <Image key={x.slug} src={x.p.outer.src} alt="" width={8} height={8} sizes="(min-width: 64rem) 50vw, 66vw" loading="eager" fetchPriority="low" />
+          ))}
+        </div>
+      )}
 
       {/* the three ways in with 3D depth and micro-interactions */}
       <nav aria-label="Shop by line" className="wrap relative z-[2] px-(--shell-pad) pt-8 pb-[clamp(20px,4vh,40px)]">
@@ -497,11 +508,10 @@ export function HeroSpotlight() {
                       className="absolute inset-0 bg-gradient-to-tr from-black/10 via-transparent to-white/25 opacity-0 transition-opacity duration-400 group-hover:opacity-100"
                     />
                     <span className="absolute inset-[10%_6%] block transition-transform duration-500 ease-soft group-hover:scale-115 group-hover:-rotate-4 group-hover:-translate-y-1">
-                      <Image
+                      <Thumb
                         src={p.outer.src}
                         alt=""
-                        fill
-                        sizes="160px"
+                        px={160}
                         className="object-contain drop-shadow-[0_8px_10px_rgb(0_0_0/.25)] transition-all duration-500 group-hover:drop-shadow-[0_16px_22px_rgb(0_0_0/.38)]"
                       />
                     </span>
@@ -575,6 +585,7 @@ function Pair({
         alt={`Chime Long ${p.name}: ${p.desc}`}
         fill
         preload={preload}
+        fetchPriority={preload ? "high" : undefined}
         sizes="(min-width: 64rem) 50vw, 66vw"
         className="-scale-x-100 object-contain drop-shadow-[0_26px_26px_rgb(18_20_22/.22)] will-change-transform"
       />

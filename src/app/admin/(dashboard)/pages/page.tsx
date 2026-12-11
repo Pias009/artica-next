@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Pages" };
  * home page is read from its copy with every section in (season/[season]/all), so hidden sections stay editable.
  */
 export default async function PagesPage() {
-  await requireAdmin();
+  await requireAdmin("pages");
   const season: SeasonId = await readContent().then((c) => c.seasons.fallback, () => "winter" as const);
   const home = `/season/${season}/all`;
   const read: Record<string, Block[] | null> = await pageBlocks(siteOrigin((await headers()).get("host")), [home, ...editablePaths()]).catch(() => ({}));

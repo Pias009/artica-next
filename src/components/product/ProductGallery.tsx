@@ -4,6 +4,7 @@ import clsx from "clsx";
 import Image from "next/image";
 import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { gsap, MOTION_OK, prefersReducedMotion, useGSAP } from "@/lib/gsap";
+import { Thumb } from "@/components/Thumb";
 
 type Shot = { src: string; alt: string; label: string };
 
@@ -92,7 +93,7 @@ export function ProductGallery({ shots, badge }: { shots: Shot[]; badge?: ReactN
                 i === cur ? "border-accent" : "border-transparent hover:border-line",
               )}
             >
-              <Image src={s.src} alt="" fill sizes="96px" className="object-contain p-2" />
+              <Thumb src={s.src} alt="" px={96} className="object-contain p-2" />
             </button>
           ))}
         </div>

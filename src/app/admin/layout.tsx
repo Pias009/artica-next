@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { AdminDoor } from "@/components/admin/AdminLink";
+import { adminDoor } from "@/lib/admin/door";
 
 /** The admin panel sits outside the public site's chrome: no header, drawer or season background, never indexed. */
 export const metadata: Metadata = {
@@ -7,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function AdminRoot({ children }: LayoutProps<"/admin">) {
-  return <div className="min-h-screen bg-tile">{children}</div>;
+  return (
+    <AdminDoor door={adminDoor()}>
+      <div className="min-h-screen bg-tile">{children}</div>
+    </AdminDoor>
+  );
 }

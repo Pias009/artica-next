@@ -1,7 +1,6 @@
 "use client";
 
 import clsx from "clsx";
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "../Icon";
@@ -10,6 +9,7 @@ import { Txt } from "../ui/Txt";
 import { EditableImage, PhotoMark, useSectionData } from "../ui/SectionData";
 import { ArrowLink, SectionHead } from "../ui/SectionHead";
 import { aboutPhoto, type AboutPhoto } from "@/lib/about-photos";
+import { Thumb } from "@/components/Thumb";
 
 /*
  * The company's own factory and showroom shoot (About.zip, served from Cloudinary through lib/about-photos.ts), spread
@@ -154,7 +154,7 @@ export function FloorStrip() {
               <ul key={copy} aria-hidden={copy === 1 || undefined} className="flex shrink-0 gap-3 pr-3">
                 {strip.map((p) => (
                   <li key={`${copy}-${p.k}`} className="relative h-[170px] shrink-0 overflow-hidden rounded-ph bg-photo sm:h-[230px]" style={{ aspectRatio: `${p.w} / ${p.h}` }}>
-                    <Image src={p.src} alt={copy === 1 ? "" : p.alt} fill sizes="320px" className="object-cover" />
+                    <Thumb src={p.src} alt={copy === 1 ? "" : p.alt} px={320} className="object-cover" />
                     {p.group === "steps" && (
                       <span className="absolute bottom-2.5 left-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[12px] font-semibold text-ink">{p.caption}</span>
                     )}

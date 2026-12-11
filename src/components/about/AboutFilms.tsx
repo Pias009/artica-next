@@ -10,6 +10,7 @@ import { SectionText } from "../ui/SectionText";
 import { Txt, TxtCatalog } from "../ui/Txt";
 import { ABOUT_VIDEOS } from "@/lib/about-photos";
 import { SMALL, words } from "@/lib/site-words";
+import { useNear } from "@/lib/useNear";
 
 /*
  * The About page's two clips, each in a section of its own:
@@ -44,6 +45,7 @@ function useFilm() {
   const video = useRef<HTMLVideoElement>(null);
   const still = useReducedMotion();
   const [inView, setInView] = useState(false);
+  const near = useNear(box);
   const [held, setHeld] = useState(false);
   const [asked, setAsked] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -87,7 +89,7 @@ function useFilm() {
     onLoadedMetadata: (e: React.SyntheticEvent<HTMLVideoElement>) => setDur(e.currentTarget.duration),
   };
 
-  return { boxRef: box, videoRef: video, film: { playing, time, dur, toggle, events } };
+  return { boxRef: box, videoRef: video, film: { near, playing, time, dur, toggle, events } };
 }
 
 type Film = ReturnType<typeof useFilm>["film"];
@@ -100,11 +102,11 @@ function Screen({ boxRef, videoRef, film, src, poster, title, n, className }: Re
       <video
         ref={videoRef}
         src={src}
-        poster={poster}
+        poster={film.near ? poster : undefined}
         muted
         loop
         playsInline
-        preload="metadata"
+        preload={film.near ? "metadata" : "none"}
         aria-label={title}
         onClick={film.toggle}
         {...film.events}

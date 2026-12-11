@@ -5,6 +5,6 @@ import { requireAdmin } from "@/lib/admin/auth";
 export const metadata: Metadata = { title: "AI agent" };
 
 export default async function AgentPage() {
-  await requireAdmin();
+  await requireAdmin("agent");
   return <Agent />;
 }

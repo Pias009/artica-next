@@ -1,11 +1,11 @@
 "use client";
 
 import clsx from "clsx";
-import Image from "next/image";
 import Link from "next/link";
 import { byId, categoryOf, groupOf } from "@/lib/products";
 import { useUI } from "@/lib/store";
 import { fill, PRODUCT, words } from "@/lib/site-words";
+import { Thumb } from "@/components/Thumb";
 
 /**
  * Every style in this one's category (same kind of shoe, same line) as photo swatches.
@@ -33,7 +33,7 @@ export function VersionPicker({ id, inDialog = false }: { id: string; inDialog?:
                   on ? "border-ink" : "border-transparent group-hover:border-ink/25",
                 )}
               >
-                <Image src={v.outer.src} alt="" fill sizes="76px" className="object-contain p-2 transition-transform duration-300 ease-soft group-hover:scale-105" />
+                <Thumb src={v.outer.src} alt="" px={76} className="object-contain p-2 transition-transform duration-300 ease-soft group-hover:scale-105" />
               </span>
               <span className={clsx("mt-1.5 flex max-w-[76px] items-center gap-1.5 text-[12px] leading-tight", on ? "font-semibold text-ink" : "text-ink-2")}>
                 <span className="size-2.5 flex-none rounded-full inset-ring inset-ring-ink/15" style={{ background: v.color.hex }} />

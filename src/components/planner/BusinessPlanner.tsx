@@ -2,7 +2,6 @@
 
 import { deskOn } from "@/lib/content/live";
 import clsx from "clsx";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "../Icon";
@@ -31,6 +30,7 @@ import { useInquiry, useUI } from "@/lib/store";
 import { useToday } from "@/lib/useToday";
 import { fill, nCases, nPairs, words } from "@/lib/site-words";
 import { PLANNER } from "@/lib/site-words-tools";
+import { Thumb } from "@/components/Thumb";
 
 const STEPS = ["plan-business", "plan-timing", "plan-order", "plan-costs", "plan-margin", "plan-cash", "plan-notes"];
 
@@ -285,7 +285,7 @@ function Planner({ today }: { today: Date }) {
                   className="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-x-4 gap-y-3 rounded-card bg-tile p-3 sm:grid-cols-[72px_minmax(0,1fr)_auto]"
                 >
                   <div className="relative aspect-square overflow-hidden rounded-ph bg-white">
-                    <Image src={x.product.outer.src} alt="" fill sizes="72px" className="object-contain p-1.5" />
+                    <Thumb src={x.product.outer.src} alt="" px={72} className="object-contain p-1.5" />
                   </div>
                   <div className="min-w-0">
                     <p className="flex flex-wrap items-baseline gap-x-2">

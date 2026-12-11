@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     // 75 is the default; 40 for the hero's blurred backdrop, 90 for its studio boot cutouts
     qualities: [40, 75, 90],
+    // the widths photos are made in. Fewer than Next's defaults: each one is another line in the page's code per photo,
+    // and another file to make the first time. 320 and 480 are the two-across cards on phones.
+    imageSizes: [64, 96, 128, 256, 320, 384, 480],
+    deviceSizes: [640, 828, 1080, 1440, 1920, 2560],
     // optimized product photos rarely change: keep them a week instead of the default 4 hours
     minimumCacheTTL: 604800,
     // Studio style photos (src/lib/cloudinary-shots.json), on the doulxmmm cloud

@@ -1,7 +1,6 @@
 "use client";
 
 import clsx from "clsx";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useState, type KeyboardEvent } from "react";
@@ -9,6 +8,7 @@ import { Icon } from "../Icon";
 import { track } from "../Track";
 import { filterProducts, inLine, LINE_LABEL, products, type Product, type ProductLine } from "@/lib/products";
 import { fill, SEARCH, words } from "@/lib/site-words";
+import { Thumb } from "@/components/Thumb";
 
 const RECENT_KEY = "cl-recent-searches";
 const LINES: ProductLine[] = ["men", "women", "kids"];
@@ -138,7 +138,7 @@ export function NavSearch({ onDone }: { onDone: () => void }) {
                     className="flex cursor-pointer items-center gap-3 rounded-card p-2 aria-selected:bg-chip"
                   >
                     <span className="relative size-14 flex-none rounded-ph bg-tile">
-                      <Image src={p.outer.src} alt="" fill sizes="56px" className="object-contain p-1.5" />
+                      <Thumb src={p.outer.src} alt="" px={56} className="object-contain p-1.5" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[15px] font-semibold">

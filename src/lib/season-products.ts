@@ -24,9 +24,17 @@ export const IN_SEASON = 3;
 
 const text = (p: Product) => `${categoryOf(p)} ${p.type} ${p.tags.join(" ")}`.toLowerCase();
 
+/** Each distinct wording is scored once per season: a page asks for the same scores hundreds of times. */
+const scored = new Map<string, Partial<Record<SeasonId, number>>>();
+function wordScore(words: string, season: SeasonId) {
+  let row = scored.get(words);
+  if (!row) scored.set(words, (row = {}));
+  return (row[season] ??= RULES[season].reduce((n, [re, w]) => (re.test(words) ? n + w : n), 0));
+}
+
 /** How well a style suits a season, from its kind and tags; styles the admin pinned to the season count as in season. */
 export const seasonScore = (p: Product, season: SeasonId) =>
-  RULES[season].reduce((n, [re, w]) => (re.test(text(p)) ? n + w : n), 0) + (p.pinnedSeasons?.includes(season) ? IN_SEASON : 0);
+  wordScore(text(p), season) + (p.pinnedSeasons?.includes(season) ? IN_SEASON : 0);
 export const inSeason = (p: Product, season: SeasonId) => seasonScore(p, season) >= IN_SEASON;
 /** The same score from a style's words alone ("chelsea boots leather ankle boot …"), for styles being edited. */
 export const scoreWords = (words: string, season: SeasonId) => RULES[season].reduce((n, [re, w]) => (re.test(words.toLowerCase()) ? n + w : n), 0);

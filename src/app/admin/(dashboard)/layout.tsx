@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import { AdminPanel } from "@/components/admin/AdminPanel";
 import { currentAdmin } from "@/lib/admin/auth";
-import { panelData } from "@/lib/admin/panel";
+import { adminHref } from "@/lib/admin/door-server";
+import { panelFor } from "@/lib/admin/panel";
 
 /**
  * The frame of the panel's sections (src/components/admin/AdminPanel), full-screen, with the real data: site edits,
@@ -10,10 +11,10 @@ import { panelData } from "@/lib/admin/panel";
  */
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const who = await currentAdmin().catch(() => null);
-  if (!who) redirect("/admin/login");
-  const data = await panelData();
+  if (!who) redirect(await adminHref("/admin/login"));
+  const data = await panelFor(who.access);
   return (
-    <AdminPanel admin={{ name: who.admin.name, email: who.admin.email }} data={data}>
+    <AdminPanel admin={{ name: who.admin.name, email: who.admin.email }} access={who.access} data={data}>
       {children}
     </AdminPanel>
   );

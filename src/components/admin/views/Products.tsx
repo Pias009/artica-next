@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import Image from "next/image";
-import Link from "next/link";
+import Link, { useAdminHref } from "@/components/admin/AdminLink";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePanel, useSaver } from "../panel-data";
@@ -89,6 +89,7 @@ export function Products() {
   );
 
   const router = useRouter();
+  const at = useAdminHref();
   // what follows /admin/products/: "new", a style's id, or nothing for the list
   const sub = usePathname().split("/")[3] ?? "";
   const [line, setLine] = useState<ProductLine | "all">("all");
@@ -126,7 +127,7 @@ export function Products() {
   const library = useMemo<LibraryPhoto[]>(() => items.flatMap((p) => [p.outer, ...(p.zip ? [p.zip] : [])].map((s) => ({ ...s, name: p.name }))), [items]);
   const changes = useMemo(() => items.filter((p) => !same(p, saved.find((s) => s.id === p.id))).length, [items, saved]);
   const edit = (id: string, patch: Partial<Item>) => setItems((all) => all.map((p) => (p.id === id ? { ...p, ...patch } : p)));
-  const leave = () => router.push("/admin/products");
+  const leave = () => router.push(at("/admin/products"));
 
   // nothing to lose by leaving the page unless there are drafts
   const dirty = changes > 0 || !!draft.name.trim() || !!draft.type.trim() || !!draft.outer.src;

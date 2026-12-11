@@ -1,7 +1,6 @@
 "use client";
 
 import clsx from "clsx";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentPropsWithoutRef } from "react";
@@ -13,6 +12,7 @@ import { ASK, fill, words, nCases, nPairs } from "@/lib/site-words";
 import { accent } from "../ui/copy-text";
 import { useInquiry, useUI } from "@/lib/store";
 import { SectionScope } from "../ui/SectionScope";
+import { Thumb } from "@/components/Thumb";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
@@ -145,7 +145,7 @@ function AskData({ product }: { product: string | null }) {
       <div className="mt-4 rounded-card bg-tile p-2.5">
         <div className="grid grid-cols-[60px_minmax(0,1fr)] items-center gap-3">
           <span className="relative h-14 w-[60px] rounded-xl bg-photo">
-            <Image src={p.outer.src} alt="" fill sizes="60px" className="object-contain p-1.5" />
+            <Thumb src={p.outer.src} alt="" px={60} className="object-contain p-1.5" />
           </span>
           <span className="min-w-0">
             <span className="block truncate text-[14.5px] font-semibold">{p.name}</span>
@@ -178,7 +178,7 @@ function AskData({ product }: { product: string | null }) {
       <ul className="mt-2 grid grid-cols-4 gap-1.5">
         {shown.slice(0, 4).map((s) => (
           <li key={s.id} className="relative aspect-square rounded-lg bg-white">
-            <Image src={s.outer.src} alt="" fill sizes="80px" className="object-contain p-1" />
+            <Thumb src={s.outer.src} alt="" px={80} className="object-contain p-1" />
           </li>
         ))}
       </ul>

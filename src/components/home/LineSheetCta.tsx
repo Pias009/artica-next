@@ -2,7 +2,6 @@
 
 import { Txt } from "../ui/Txt";
 import { SectionText } from "../ui/SectionText";
-import Image from "next/image";
 import { useRef, useState } from "react";
 import { Icon } from "../Icon";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
@@ -15,6 +14,7 @@ import {
 } from "@/lib/products";
 import { useUI } from "@/lib/store";
 import { fill, HOME_SHEETS, words } from "@/lib/site-words";
+import { Thumb } from "@/components/Thumb";
 
 const POINTS = [
   "Every style and size run",
@@ -201,11 +201,10 @@ export function LineSheetCta() {
                   >
                     <span className="flex min-w-0 items-center gap-3">
                       <span className="relative size-11 flex-none rounded-ph bg-tile">
-                        <Image
+                        <Thumb
                           src={p.outer.src}
                           alt=""
-                          fill
-                          sizes="44px"
+                          px={44}
                           className="object-contain p-1"
                         />
                       </span>

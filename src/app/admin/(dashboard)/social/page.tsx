@@ -10,7 +10,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 /** The social media marketing team: tracking tags and analytics, the ideas board, the content calendar, channel links. */
 export default async function SocialPage({ searchParams }: Props) {
-  const who = await requireAdmin();
+  const who = await requireAdmin("social");
   const [data, sp] = await Promise.all([socialData(), searchParams]);
   return (
     <Social

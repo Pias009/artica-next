@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 
 /** notFound() inside /admin (an inquiry ref that doesn't exist): stays in the admin, not the public site. */
 export default function AdminNotFound() {

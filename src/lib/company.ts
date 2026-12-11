@@ -3,17 +3,14 @@ import { onLive } from "./content/live";
 
 /**
  * One source of truth for company and contact details (footer, contact page, FAQ).
- * Email, phone and hours are client placeholders: replace them here before launch.
+ * One inbox and one number take everything. Hours are a client placeholder: replace them here before launch.
  */
 export const COMPANY = {
   name: "Guangzhou Chime Long Trading Co., Ltd",
   email: {
-    general: "wholesale@articafootwear.com",
-    buyers: "buyers@articafootwear.com",
-    oem: "oem@articafootwear.com",
-    logistics: "logistics@articafootwear.com",
+    general: "sales@chimelongshoes.com",
   },
-  phone: "+1 (800) 412-8820",
+  phone: "+86 135 8056 9675",
   /** WhatsApp in international format, digits only (e.g. "8613800000000"). Empty hides every WhatsApp option. */
   whatsapp: "",
   hours: "Mon–Fri 9:00–18:00 EST",

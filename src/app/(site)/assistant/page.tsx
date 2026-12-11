@@ -2,7 +2,7 @@ import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AssistantDesk } from "@/components/assistant/AssistantDesk";
-import { KaiAvatar } from "@/components/assistant/KaiChat";
+import { KaiAvatar } from "@/components/assistant/KaiParts";
 import "@/components/assistant/kai.css";
 import { SectionScope } from "@/components/ui/SectionScope";
 import { Txt } from "@/components/ui/Txt";

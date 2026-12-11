@@ -247,7 +247,7 @@ export function policies({ topic }: { topic: PolicyTopic }) {
       `You can ask to see, correct or delete your data: write to ${COMPANY.email.general}. Full policy: /privacy. Terms of sale: /terms.`,
     ],
     contact: [
-      `Email: ${COMPANY.email.general} (orders), ${COMPANY.email.oem} (private label), ${COMPANY.email.logistics} (shipping)`,
+      `Email: ${COMPANY.email.general} (orders, private label and shipping)`,
       `Phone: ${COMPANY.phone}, ${COMPANY.hours}`,
       ...(whatsappLink() ? [`WhatsApp: ${whatsappLink()}`] : []),
       "Factory visits and video tours: /meet.",
