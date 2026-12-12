@@ -52,7 +52,7 @@ export default async function NewsPage({ searchParams }: Props) {
     const s = q.toString();
     return s ? `${PATH}?${s}` : PATH;
   };
-  const chip = "inline-flex min-h-10 items-center rounded-full px-4 text-[14px] font-medium transition-colors";
+  const chip = "inline-flex min-h-11 items-center rounded-full px-4 text-[14px] font-medium transition-colors";
 
   return (
     <>
@@ -103,13 +103,18 @@ export default async function NewsPage({ searchParams }: Props) {
           <>
             {lead && <PostLead post={lead} />}
             {shown.length > 0 && (
-              <ul className={`grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 ${lead ? "mt-12" : ""}`}>
+              <section aria-labelledby="h-posts" className={lead ? "mt-12" : undefined}>
+                <h2 id="h-posts" className="sr-only">
+                  {lead ? "More posts" : `Posts, page ${page}`}
+                </h2>
+                <ul className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                 {shown.map((p, i) => (
                   <li key={p.id}>
                     <PostCardTile post={p} eager={!lead && i < 3} />
                   </li>
                 ))}
-              </ul>
+                </ul>
+              </section>
             )}
             {pages > 1 && (
               <nav aria-label="More posts" className="mt-12 flex items-center justify-between gap-4 text-[15px] font-semibold">

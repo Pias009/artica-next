@@ -78,7 +78,7 @@ export default async function PostPage({ params }: Props) {
 
       <article>
         <header className="mx-auto max-w-[760px]">
-          <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-[14px] text-ink-2">
+          <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-[14px] text-ink-2 max-md:[&_a]:-my-2.5 max-md:[&_a]:inline-block max-md:[&_a]:py-2.5">
             <Link href="/" className="hover:text-ink hover:underline">
               Home
             </Link>
@@ -112,7 +112,7 @@ export default async function PostPage({ params }: Props) {
             <ul aria-label="Tags" className="mt-10 flex flex-wrap gap-2">
               {post.tags.map((t) => (
                 <li key={t}>
-                  <Link href={`/news?tag=${encodeURIComponent(t)}`} className="inline-flex min-h-9 items-center rounded-full bg-chip px-3.5 text-[13.5px] font-medium hover:bg-chip-hover">
+                  <Link href={`/news?tag=${encodeURIComponent(t)}`} className="inline-flex min-h-11 items-center rounded-full bg-chip px-4 text-[14px] font-medium transition-colors hover:bg-chip-hover">
                     #{t}
                   </Link>
                 </li>

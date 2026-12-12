@@ -2,7 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import { KaiLauncher } from "./assistant/KaiLauncher";
 import { DockState, FloatDock } from "./Dock";
 import { Fab } from "./Fab";
-import { Footer } from "./Footer";
+import { Footer, PROFILES } from "./Footer";
 import { Header } from "./Header";
 import { AskBox } from "./inquiry/AskInquiry";
 import { InquiryDrawer } from "./inquiry/InquiryDrawer";
@@ -17,6 +17,13 @@ import { Toast } from "./Toast";
 import { Track } from "./Track";
 import { COMPANY, SOCIAL, tel } from "@/lib/company";
 import { absoluteUrl, DESCRIPTION, ORG_ID, SITE_NAME } from "@/lib/site";
+import { FOOTER, words } from "@/lib/site-words";
+
+/** The social profiles the admin panel has an address for (Pages → Footer), so search engines link them to us. */
+function social() {
+  const w = words(FOOTER) as Record<string, string>;
+  return [...SOCIAL.map((s) => s.href), ...PROFILES.filter((p) => w[`show-${p.k}`] !== "off").map((p) => w[p.k]?.trim()).filter((href) => href?.startsWith("https://"))];
+}
 
 /**
  * Who we are, for search engines. A function, so the email and phone are the current ones (Settings → Contact); social
@@ -43,7 +50,7 @@ const organization = () => ({
     telephone: tel(COMPANY.phone).slice(4),
     availableLanguage: ["en"],
   },
-  ...(SOCIAL.length ? { sameAs: SOCIAL.map((s) => s.href) } : {}),
+  ...(social().length ? { sameAs: social() } : {}),
 });
 
 /** The site itself, with the catalog search so engines can offer a search box straight into it. */

@@ -58,7 +58,8 @@ const blank = (author: string): Draft => ({
 });
 
 function fromPost(p: Post): Draft {
-  const state = postState(p);
+  // never before its last save: a post published "now" is live even if this computer's clock runs a little behind
+  const state = postState(p, Math.max(Date.now(), Date.parse(p.updatedAt)));
   return {
     id: p.id,
     kind: p.kind,
@@ -88,7 +89,10 @@ export function News({ posts, ai, db, author }: { posts: Post[]; ai: boolean; db
   const [q, setQ] = useState("");
   const [edit, setEdit] = useState<Draft | null>(null);
 
-  const now = useNow();
+  // the panel's clock moves once a minute, and the server's may run a little ahead of this computer's: a post saved
+  // just now ("Publish now") would read as scheduled. Nothing saved can be later than now, so the latest save is a floor.
+  const tick = useNow();
+  const now = useMemo(() => Math.max(tick, ...posts.map((p) => Date.parse(p.updatedAt))), [tick, posts]);
   const states = useMemo(() => new Map(posts.map((p) => [p.id, postState(p, now)])), [posts, now]);
   const count = (s: string) => posts.filter((p) => states.get(p.id) === s).length;
 
@@ -423,7 +427,7 @@ function Editor({ initial, ai, pending, error, onCancel, act }: { initial: Draft
               <div className="relative aspect-[3/2] overflow-hidden rounded-2xl bg-ink/[0.06]">
                 {d.cover ? <Image src={d.cover} alt={d.coverAlt} fill sizes="340px" className="object-cover" /> : <span className="grid h-full place-items-center text-[13px] text-ink/45">No photo</span>}
               </div>
-              <input ref={file} type="file" accept="image/*" className="sr-only" id="post-cover" onChange={(e) => upload(e.target.files?.[0])} />
+              <input ref={file} type="file" accept="image/*" className="sr-only" id="post-cover" tabIndex={-1} aria-hidden="true" onChange={(e) => upload(e.target.files?.[0])} />
               <div className="flex gap-2">
                 <Btn tone="light" onClick={() => file.current?.click()} disabled={!!busy}>
                   {d.cover ? "Change photo" : "Add photo"}
