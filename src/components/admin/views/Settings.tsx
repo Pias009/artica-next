@@ -6,7 +6,7 @@ import { usePanel, useSaver } from "../panel-data";
 import { Card, CardHead, Field, SaveBar, Segmented, Toggle } from "../ui";
 import { saveAssistantAction, saveSettingsAction } from "@/app/admin/content-actions";
 import { MARKETS } from "@/lib/buyer-desk";
-import { COMPANY } from "@/lib/company";
+import { BUILT_IN, COMPANY } from "@/lib/company";
 import type { PanelData } from "@/lib/admin/panel";
 import type { SiteContent, Tone } from "@/lib/content/model";
 import { LEAD, MOQ_PAIRS, PACK, PRIVATE_LABEL_MIN } from "@/lib/products";
@@ -83,7 +83,7 @@ export function Settings() {
             <Field label="Trade desk email" value={s.contact.email ?? ""} placeholder="As built" onChange={contact("email")} />
             <Field label="Phone" value={s.contact.phone ?? ""} placeholder="As built" onChange={contact("phone")} />
           </div>
-          <Field label="Opening hours" value={s.contact.hours ?? ""} placeholder="As built" onChange={contact("hours")} />
+          <Field label="Opening hours" value={s.contact.hours ?? ""} placeholder={BUILT_IN.hours} onChange={contact("hours")} />
           <p className="text-[12px] text-ink/50">Empty fields keep the details the site was built with. Inquiry emails go to the inbox set in DESK_EMAIL.</p>
         </div>
       </Card>

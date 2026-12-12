@@ -16,7 +16,7 @@ export const COMPANY = {
   hours: "Mon–Fri 9:00–18:00 China time (GMT+8)",
 };
 
-const BUILT_IN = { email: COMPANY.email.general, phone: COMPANY.phone, hours: COMPANY.hours };
+export const BUILT_IN = { email: COMPANY.email.general, phone: COMPANY.phone, hours: COMPANY.hours };
 
 /** The trade desk's contact details from the admin panel's settings, in place (empty fields keep the built-in ones). */
 export function applyContact(c: { email?: string; phone?: string; hours?: string }) {
