@@ -1,25 +1,28 @@
 import Link from "next/link";
 import { DeskContact } from "./DeskContact";
-import { BackToTop } from "./FooterLive";
+import { BackToTop, FooterWordmark } from "./FooterLive";
 import { BRAND_COLOR, BrandIcon, isBrand } from "./BrandIcon";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 import { CookieSettingsButton } from "./MarketingTags";
 import { COMPANY, SOCIAL, tel, whatsappLink } from "@/lib/company";
-import { FOOTER, menuLinks, words } from "@/lib/site-words";
+import { FOOTER, menuLink, menuLinks, words } from "@/lib/site-words";
 import type { IconName } from "./Icon";
 
+/*
+ * The footer is a white band across the full width of the screen, under the snow-ground strip with the desk's email
+ * card: a call to action across the top, the logo and link columns in the middle, the legal line at the bottom, and the
+ * company name very large and faint underneath it all. Links draw
+ * their underline in from the left and the columns rise into place as they scroll into view ([data-reveal]); all of it
+ * stays still for visitors who ask for less motion.
+ */
 const range = (col: string, n: number) => Array.from({ length: n }, (_, i) => `${col}-${i + 1}`);
-/* The footer's motion: links draw their underline in from the left, each column's heading mark grows while it's
- * pointed at, and the columns rise into place as they scroll into view ([data-reveal]). All of it stays still for
- * visitors who ask for less motion. */
 const LINK =
-  "bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-[position:0_100%] bg-no-repeat pb-0.5 transition-[background-size,color] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:bg-[length:100%_1px] hover:text-ink focus-visible:bg-[length:100%_1px] motion-reduce:transition-none";
-const ICON =
-  "grid size-10 flex-none place-items-center rounded-full bg-white text-muted shadow-[0_1px_2px_rgb(18_20_22/.06)] transition-colors duration-300 group-hover/c:bg-brand group-hover/c:text-white motion-reduce:transition-none";
-const HEAD = "mb-2 text-[14px] font-semibold sm:mb-3";
-const MARK =
-  "mb-3 block h-0.5 w-5 rounded-full bg-brand/70 transition-[width] duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover/col:w-9 motion-reduce:transition-none";
+  "bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-[position:0_100%] bg-no-repeat pb-0.5 transition-[background-size,color] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:bg-[length:100%_1px] focus-visible:bg-[length:100%_1px] motion-reduce:transition-none";
+const HEAD = "mb-4 text-[12px] font-semibold tracking-[0.14em] text-muted uppercase";
+/** A round icon well, so each mark sits in the same circle. */
+const WELL = "grid size-10 flex-none place-items-center rounded-full transition-transform duration-300 group-hover/c:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover/c:translate-y-0";
+const ROW = "group/c flex min-h-11 items-center gap-3 text-ink-2 transition-colors hover:text-ink";
 /** The footer's columns and their links: the words, addresses and switches are in site-words.ts (Pages → Footer). */
 const COLS = [
   { k: "c1", links: range("c1", 6) },
@@ -41,134 +44,197 @@ export function Footer() {
   // only profiles that exist: the admin's, else src/lib/company.ts
   const social = [...SOCIAL, ...PROFILES.filter((p) => w[p.k] && w[`show-${p.k}`] !== "off").map((p) => ({ icon: p.icon, label: p.label, href: w[p.k] }))];
   const whatsapp = w["link-whatsapp"] || whatsappLink();
+  const [main, second] = [menuLink(w, "cta-1"), menuLink(w, "cta-2")];
+  const cta = w["show-cta"] !== "off" && (w.cta || w["cta-em"]);
   return (
-    <footer id="footer" data-deco="footer" className="mt-sec bg-tile px-(--shell-pad) pt-10 pb-10 max-sm:pb-[calc(88px+env(safe-area-inset-bottom,0px))] sm:pt-16">
-      <div className="wrap">
-        <DeskContact />
-        <div className="mt-10 grid gap-8 sm:mt-12 sm:gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.75fr)] lg:gap-12">
-          {/* tablets: the logo and the company line side by side, so the block isn't a tall strip with nothing beside it */}
-          <div className="sm:max-lg:flex sm:max-lg:flex-wrap sm:max-lg:items-center sm:max-lg:gap-x-8 sm:max-lg:gap-y-4">
-            <Logo className="h-14 sm:h-16" />
-            <p className="mt-5 max-w-[34ch] text-[15px] text-ink-2 sm:max-lg:mt-0 sm:max-lg:max-w-[52ch]">
-              {w.about}
-            </p>
-            {social.length > 0 && (
-              <div className="mt-6 flex gap-2 sm:max-lg:mt-0">
-                {social.map((x) => (
-                  <a
-                    key={x.label}
-                    href={x.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${x.label} (opens in a new tab)`}
-                    style={isBrand(x.icon) ? { ["--brand" as string]: BRAND_COLOR[x.icon] } : undefined}
-                    className="grid size-11 place-items-center rounded-full bg-white text-ink-2 shadow-[0_1px_2px_rgb(18_20_22/.06)] ring-1 ring-transparent transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_22px_-10px_var(--brand,var(--color-brand))] hover:ring-[color-mix(in_srgb,var(--brand,var(--color-brand))_35%,transparent)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-                  >
-                    {isBrand(x.icon) ? <BrandIcon name={x.icon} className="size-[22px]" /> : <Icon name={x.icon} className="size-[18px]" />}
-                  </a>
-                ))}
-              </div>
+    <footer id="footer" className="mt-sec">
+      <div className="bg-tile px-(--shell-pad) py-10 sm:py-16">
+        <div className="wrap">
+          <DeskContact />
+        </div>
+      </div>
+      <div
+        data-deco="footer"
+        className="relative overflow-hidden border-t border-line bg-white bg-[radial-gradient(45%_55%_at_100%_0%,rgb(152_64_128/.07),transparent_70%)] px-(--shell-pad) max-sm:pb-[calc(88px+env(safe-area-inset-bottom,0px))]"
+      >
+          <div className="wrap relative z-[2] pt-12 sm:pt-16">
+            {cta && (
+              <>
+                <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+                  <div data-reveal>
+                    {w["cta-kicker"] && (
+                      <p className="inline-flex items-center gap-2 rounded-full bg-brand-soft px-3.5 py-1.5 text-[12.5px] font-semibold text-brand-deep">
+                        <span aria-hidden="true" className="size-1.5 rounded-full bg-brand-red" />
+                        {w["cta-kicker"]}
+                      </p>
+                    )}
+                    <h2 className="mt-5 max-w-[18ch] font-headline text-[clamp(34px,5.2vw,64px)] leading-[1.02] font-semibold tracking-[-0.03em] text-balance">
+                      {w.cta} {w["cta-em"] && <em className="font-normal text-brand">{w["cta-em"]}</em>}
+                    </h2>
+                    {w["cta-sub"] && <p className="mt-4 max-w-[50ch] text-[16px] leading-relaxed text-ink-2">{w["cta-sub"]}</p>}
+                  </div>
+                  {(main || second) && (
+                    <div data-reveal className="flex flex-wrap gap-3 lg:flex-none lg:justify-end">
+                      {main && (
+                        <Link
+                          href={main.href}
+                          className="group inline-flex min-h-12 items-center gap-2.5 rounded-full bg-ink px-6 text-[15px] font-semibold text-white shadow-[0_14px_30px_-16px_rgb(18_20_22/.6)] transition-[transform,background-color] duration-300 hover:-translate-y-0.5 hover:bg-brand motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                        >
+                          {main.label}
+                          <Icon name="arrow" className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                        </Link>
+                      )}
+                      {second && (
+                        <Link
+                          href={second.href}
+                          className="inline-flex min-h-12 items-center rounded-full px-6 text-[15px] font-semibold text-ink ring-1 ring-ink/15 transition-colors duration-300 hover:bg-tile motion-reduce:transition-none"
+                        >
+                          {second.label}
+                        </Link>
+                      )}
+                    </div>
+                  )}
+                </div>
+                <hr className="my-10 border-line sm:my-12" />
+              </>
             )}
-          </div>
-          {/*
-           * Every column ends level: a long list (For buyers) runs in two short columns of its own, so no column stands
-           * far below the others. Wide screens: one row, spread evenly. Phones: the short lists side by side, then the
-           * long one across the width, then Contact.
-           */}
-          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:flex sm:justify-between sm:gap-x-8 sm:gap-y-10 max-lg:sm:flex-wrap">
-            {cols.map((c) => {
-              const long = c.links.length > 7;
-              return (
-              <div key={c.k} data-reveal className={`group/col ${long ? "max-sm:order-1 max-sm:col-span-2" : ""}`}>
-                <span aria-hidden="true" className={MARK} />
-                <h2 className={HEAD}>{c.title}</h2>
-                <ul className={`text-[15px] text-ink-2 ${long ? "columns-2 gap-x-6 sm:gap-x-8" : ""}`}>
-                  {c.links.map(({ key, label, href }) => (
-                    <li key={key} className="break-inside-avoid sm:pb-2">
-                      <Link href={href} className="max-sm:inline-block max-sm:py-2 max-sm:leading-snug">
-                        <span className={LINK}>{label}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+
+            <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:gap-12">
+              {/* tablets: the logo and the company line side by side, so the block isn't a tall strip with nothing beside it */}
+              <div data-reveal className="sm:max-lg:flex sm:max-lg:flex-wrap sm:max-lg:items-center sm:max-lg:gap-x-8 sm:max-lg:gap-y-4">
+                <Logo className="h-14 sm:h-16" />
+                <p className="mt-5 max-w-[34ch] text-[15px] leading-relaxed text-ink-2 sm:max-lg:mt-0 sm:max-lg:max-w-[52ch]">{w.about}</p>
+                {social.length > 0 && (
+                  <div className="mt-6 flex gap-2.5 sm:max-lg:mt-0">
+                    {social.map((x) => (
+                      <a
+                        key={x.label}
+                        href={x.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${x.label} (opens in a new tab)`}
+                        style={isBrand(x.icon) ? { ["--brand" as string]: BRAND_COLOR[x.icon] } : undefined}
+                        className="grid size-11 place-items-center rounded-full bg-white text-ink-2 ring-1 ring-line transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_0_0_4px_color-mix(in_srgb,var(--brand,var(--color-brand))_45%,transparent)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                      >
+                        {isBrand(x.icon) ? <BrandIcon name={x.icon} className="size-[22px]" /> : <Icon name={x.icon} className="size-[18px]" />}
+                      </a>
+                    ))}
+                  </div>
+                )}
               </div>
-              );
-            })}
-            {w["show-contact"] !== "off" && (<div data-reveal className="group/col col-span-2 max-sm:order-2 sm:max-w-[280px]">
-              <span aria-hidden="true" className={MARK} />
-              <h2 className={HEAD}>{w.contact}</h2>
-              <ul className="grid gap-1.5 text-[15px] text-ink-2">
-                <li>
-                  <a href={tel(COMPANY.phone)} className="group/c flex min-h-11 items-center gap-3 transition-colors hover:text-ink">
-                    <span className="grid size-10 flex-none place-items-center rounded-full bg-[#34C759] text-white shadow-[0_6px_14px_-8px_#34C759] transition-[transform,background-color] duration-300 group-hover/c:scale-105 group-hover/c:bg-[#2DB24F] motion-reduce:transition-none motion-reduce:group-hover/c:scale-100">
-                      <BrandIcon name="phone" className="size-[18px]" />
-                    </span>
-                    {COMPANY.phone}
-                  </a>
-                </li>
-                <li>
-                  <a href={`mailto:${COMPANY.email.general}`} className="group/c flex min-h-11 items-center gap-3 transition-colors hover:text-ink">
-                    <span className={ICON}>
-                      <Icon name="mail" className="size-4" />
-                    </span>
-                    {COMPANY.email.general}
-                  </a>
-                </li>
-                {whatsapp && (
-                  <li>
-                    <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="group/c flex min-h-11 items-center gap-3 transition-colors hover:text-ink">
-                      <span className="grid size-10 flex-none place-items-center rounded-full bg-white shadow-[0_1px_2px_rgb(18_20_22/.06)] transition-transform duration-300 group-hover/c:scale-105 motion-reduce:transition-none motion-reduce:group-hover/c:scale-100">
-                        <BrandIcon name="whatsapp" className="size-4" />
-                      </span>
-                      {w.wa}
-                    </a>
-                  </li>
+
+              {/*
+               * Every column ends level: a long list runs in two short columns of its own. Wide screens: one row, spread
+               * evenly. Phones: Catalog and Company side by side, then For buyers across the width, then Contact.
+               */}
+              <div className="grid grid-cols-2 gap-x-6 gap-y-9 sm:flex sm:justify-between sm:gap-x-8 sm:gap-y-10 max-lg:sm:flex-wrap">
+                {cols.map((c) => {
+                  const long = c.links.length > 7;
+                  // phones: For buyers runs across the width in two short columns, so Catalog and Company pair up
+                  const span = long || c.k === "c2";
+                  return (
+                    <nav key={c.k} data-reveal aria-label={c.title} className={span ? "max-sm:order-1 max-sm:col-span-2" : ""}>
+                      <h2 className={HEAD}>{c.title}</h2>
+                      <ul className={`text-[15px] text-ink-2 ${long ? "columns-2 gap-x-6 sm:gap-x-8" : span ? "max-sm:columns-2 max-sm:gap-x-6" : ""}`}>
+                        {c.links.map(({ key, label, href }) => (
+                          <li key={key} className="break-inside-avoid sm:pb-2.5">
+                            <Link href={href} className="transition-colors hover:text-ink max-sm:inline-block max-sm:py-2 max-sm:leading-snug">
+                              <span className={LINK}>{label}</span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </nav>
+                  );
+                })}
+                {w["show-contact"] !== "off" && (
+                  <div data-reveal className="col-span-2 max-sm:order-2 sm:max-w-[290px]">
+                    <h2 className={HEAD}>{w.contact}</h2>
+                    <ul className="grid gap-1.5 text-[15px]">
+                      <li>
+                        <a href={tel(COMPANY.phone)} className={ROW}>
+                          <span className={`${WELL} bg-[#34C759] text-white shadow-[0_8px_18px_-10px_#34C759]`}>
+                            <BrandIcon name="phone" className="size-[18px]" />
+                          </span>
+                          {COMPANY.phone}
+                        </a>
+                      </li>
+                      <li>
+                        <a href={`mailto:${COMPANY.email.general}`} className={ROW}>
+                          <span className={`${WELL} bg-tile text-ink-2 ring-1 ring-line`}>
+                            <Icon name="mail" className="size-4" />
+                          </span>
+                          <span className="break-all">{COMPANY.email.general}</span>
+                        </a>
+                      </li>
+                      {whatsapp && (
+                        <li>
+                          <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={ROW}>
+                            <span className={`${WELL} bg-white ring-1 ring-line`}>
+                              <BrandIcon name="whatsapp" className="size-4" />
+                            </span>
+                            {w.wa}
+                          </a>
+                        </li>
+                      )}
+                      {w["show-location"] !== "off" && w.location && (
+                        <li>
+                          <a
+                            href={w["link-location"] || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(w.location)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={ROW}
+                          >
+                            <span className={`${WELL} bg-white ring-1 ring-line`}>
+                              <BrandIcon name="pin" className="size-5" />
+                            </span>
+                            <span className="leading-snug">
+                              {w.location}
+                              <span className="sr-only"> (map, opens in a new tab)</span>
+                            </span>
+                          </a>
+                        </li>
+                      )}
+                      {w["show-hours"] === "on" && (
+                        <li className="flex min-h-11 items-center gap-3 text-ink-2">
+                          <span className={`${WELL} bg-tile text-ink-2 ring-1 ring-line`}>
+                            <Icon name="clock" className="size-4" />
+                          </span>
+                          <span className="leading-snug">{COMPANY.hours}</span>
+                        </li>
+                      )}
+                    </ul>
+                  </div>
                 )}
-                {w["show-location"] !== "off" && w.location && (
-                  <li>
-                    <a
-                      href={w["link-location"] || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(w.location)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group/c flex min-h-11 items-center gap-3 transition-colors hover:text-ink"
-                    >
-                      <span className="grid size-10 flex-none place-items-center rounded-full bg-white shadow-[0_1px_2px_rgb(18_20_22/.06)] transition-transform duration-300 group-hover/c:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover/c:translate-y-0">
-                        <BrandIcon name="pin" className="size-5" />
-                      </span>
-                      <span className="leading-snug">
-                        {w.location}
-                        <span className="sr-only"> (map, opens in a new tab)</span>
-                      </span>
-                    </a>
-                  </li>
-                )}
-                {w["show-hours"] === "on" && (
-                  <li className="flex min-h-11 items-center gap-3">
-                    <span className={ICON}>
-                      <Icon name="clock" className="size-4" />
-                    </span>
-                    <span className="leading-snug">{COMPANY.hours}</span>
-                  </li>
-                )}
-              </ul>
-            </div>)}
+              </div>
+            </div>
+
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-line pt-6 text-[13px] text-muted sm:mt-12">
+              {/* on the left: the floating dock sits over the bottom-right corner */}
+              <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <BackToTop />
+                <span>{w.copyright}</span>
+              </span>
+              <span className="flex flex-wrap gap-x-5 gap-y-2">
+                {menuLinks(w, ["l1", "l2", "l3"]).map(({ key, label, href }) => (
+                  <Link key={key} href={href} className="transition-colors hover:text-ink max-sm:py-2.5">
+                    <span className={LINK}>{label}</span>
+                  </Link>
+                ))}
+                <CookieSettingsButton className="transition-colors hover:text-ink" />
+              </span>
+            </div>
           </div>
-        </div>
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-6 text-[13px] text-muted sm:mt-10 sm:gap-4">
-          {/* on the left: the floating dock sits over the bottom-right corner */}
-          <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <BackToTop />
-            <span>{w.copyright}</span>
-          </span>
-          <span className="flex flex-wrap gap-x-5 gap-y-2">
-            {menuLinks(w, ["l1", "l2", "l3"]).map(({ key, label, href }) => (
-              <Link key={key} href={href} className="max-sm:py-2.5">
-                <span className={LINK}>{label}</span>
-              </Link>
-            ))}
-            <CookieSettingsButton className="hover:text-ink" />
-          </span>
-        </div>
+
+          {/* the company name, very large and faint, across the full content column */}
+          {w.wordmark && (
+            <div className="wrap mt-6 mb-4 overflow-hidden sm:mb-6">
+              <FooterWordmark
+                text={w.wordmark}
+                className="pointer-events-none flex justify-center bg-linear-to-b from-ink/[0.09] to-ink/[0.03] bg-clip-text font-headline text-[clamp(40px,8.5vw,128px)] leading-[0.95] font-bold tracking-[-0.04em] whitespace-nowrap text-transparent select-none"
+              />
+            </div>
+          )}
       </div>
     </footer>
   );
