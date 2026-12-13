@@ -15,6 +15,7 @@ import { FactoryFilm } from "./LineFilm";
 import { LineSheetCta } from "./LineSheetCta";
 import { LookbookFittingBanner } from "./LookbookFittingBanner";
 import { NewArrivals } from "./NewArrivals";
+import { NewsSlider } from "./NewsSlider";
 import { OrderJourney } from "./OrderJourney";
 import { OrderSheet } from "./OrderSheet";
 import { PrivateLabel } from "./PrivateLabel";
@@ -63,6 +64,7 @@ export function HomePage({ season, sections, all = false }: { season: SeasonId; 
     worldwide: <GlobalReach />,
     journey: <OrderJourney />,
     "buyer-desk": <BuyerDesk />,
+    news: <NewsSlider />,
     partner: <PrivateLabel />,
     "line-sheet": <LineSheetCta />,
     reveal: <HomeReveal />,

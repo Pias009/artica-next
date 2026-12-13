@@ -244,6 +244,8 @@ function Editor({ initial, ai, pending, error, onCancel, act }: { initial: Draft
   const [busy, setBusy] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
+  const inlineFile = useRef<HTMLInputElement>(null);
+  const bodyBox = useRef<HTMLTextAreaElement>(null);
   const set = <K extends keyof Draft>(k: K) => (v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
 
   const slug = d.slugTouched ? d.slug : slugify(d.title);
@@ -293,6 +295,29 @@ function Editor({ initial, ai, pending, error, onCancel, act }: { initial: Draft
     } finally {
       setBusy(null);
       if (file.current) file.current.value = "";
+    }
+  };
+
+  /** Uploads a photo and puts it in the text, on its own line where the cursor is (or at the end). */
+  const addPhotoToText = async (f: File | undefined) => {
+    if (!f) return;
+    setBusy("Uploading the photo…");
+    setLocalError(null);
+    try {
+      const url = await uploadImage(f, 2000);
+      const at = preview ? d.body.length : (bodyBox.current?.selectionEnd ?? d.body.length);
+      setD((x) => {
+        const before = x.body.slice(0, at).replace(/\s+$/, "");
+        const after = x.body.slice(at).replace(/^\s+/, "");
+        const line = `![${f.name.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ").replace(/[[\]]/g, "").trim() || "Photo"}](${url})`;
+        return { ...x, body: [before, line, after].filter(Boolean).join("\n\n") };
+      });
+      flash("Photo added to the text. Change the words in [ ] to say what it shows.");
+    } catch (e) {
+      setLocalError(e instanceof Error ? e.message : "The photo couldn't be uploaded.");
+    } finally {
+      setBusy(null);
+      if (inlineFile.current) inlineFile.current.value = "";
     }
   };
 
@@ -377,6 +402,7 @@ function Editor({ initial, ai, pending, error, onCancel, act }: { initial: Draft
                   </div>
                 ) : (
                   <textarea
+                    ref={bodyBox}
                     id="post-body"
                     rows={20}
                     value={d.body}
@@ -385,9 +411,15 @@ function Editor({ initial, ai, pending, error, onCancel, act }: { initial: Draft
                     className="w-full rounded-2xl bg-white/80 px-4 py-3 font-mono text-[13.5px] leading-relaxed ring-1 ring-ink/10 outline-none placeholder:text-ink/35 focus:ring-2 focus:ring-ink"
                   />
                 )}
-                <p className="mt-1.5 text-[12px] text-ink/50">
-                  <code>## </code> subheading · <code>- </code> bullet · <code>1. </code> step · <code>&gt; </code> quote · <code>**bold**</code> · <code>*italic*</code> · <code>[text](link)</code>
-                </p>
+                <div className="mt-1.5 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+                  <p className="text-[12px] text-ink/50">
+                    <code>## </code> subheading · <code>- </code> bullet · <code>1. </code> step · <code>&gt; </code> quote · <code>**bold**</code> · <code>*italic*</code> · <code>[text](link)</code> · <code>![what it shows](photo)</code> photo
+                  </p>
+                  <input ref={inlineFile} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => addPhotoToText(e.target.files?.[0])} />
+                  <Btn tone="light" onClick={() => inlineFile.current?.click()} disabled={!!busy}>
+                    Add photo to text
+                  </Btn>
+                </div>
               </div>
             </div>
           </Card>

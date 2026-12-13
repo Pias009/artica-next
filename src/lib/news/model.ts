@@ -19,7 +19,7 @@ export type Post = {
   title: string;
   excerpt: string;
   body: string;
-  /** /api/img/<id> (an admin upload) or a site path such as /images/…; "" for none. */
+  /** /api/img/<id> (an admin upload), a site path such as /images/… or one of the site's Cloudinary photos; "" for none. */
   cover: string;
   coverAlt: string;
   tags: string[];
@@ -34,6 +34,16 @@ export type Post = {
 
 /** A post as the list pages show it: everything but the body. */
 export type PostCard = Omit<Post, "body"> & { minutes: number };
+
+/**
+ * A photo a post may show, as its cover or inside its text: one uploaded in the admin panel (/api/img/<id>), one of
+ * the site's own (/images/…), or one of the company's photos on the site's Cloudinary account (the About page's
+ * factory and showroom shots). The Cloudinary address mirrors images.remotePatterns in next.config.ts.
+ */
+export const isPostPhoto = (src: string) =>
+  /^\/api\/img\/[a-f0-9]{24}$/.test(src) ||
+  /^\/images\/[\w./-]+\.(webp|jpe?g|png|avif)$/i.test(src) ||
+  /^https:\/\/res\.cloudinary\.com\/doulxmmm\/image\/upload\/[\w./-]+\.(webp|jpe?g|png|avif)$/i.test(src);
 
 export const LIMITS = { title: 140, excerpt: 300, body: 40000, alt: 160, tag: 30, tags: 8, author: 60, slug: 80 } as const;
 
@@ -63,8 +73,9 @@ export function cleanTags(input: string | string[]) {
   return list.filter((t) => !seen.has(t.toLowerCase()) && seen.add(t.toLowerCase())).slice(0, LIMITS.tags);
 }
 
-/** Reading time at about 220 words a minute, never under one. */
-export const readMinutes = (body: string) => Math.max(1, Math.round(body.split(/\s+/).filter(Boolean).length / 220));
+/** Reading time at about 220 words a minute, never under one (photo lines don't count as words). */
+export const readMinutes = (body: string) =>
+  Math.max(1, Math.round(body.replace(/^\s*!\[[^\]]*\]\([^)]*\)\s*$/gm, "").split(/\s+/).filter(Boolean).length / 220));
 
 /** The excerpt, or the body's opening when there is none. */
 export function summaryOf(p: Pick<Post, "excerpt" | "body">, max = 180) {
@@ -75,12 +86,14 @@ export function summaryOf(p: Pick<Post, "excerpt" | "body">, max = 180) {
 
 /* ---------- the body format ----------
  * Plain text, a blank line between paragraphs. A line starting "## " is a heading ("### " a smaller one), "- " a
- * bullet, "1. " a numbered step, "> " a quote. Inside a line: **bold**, *italic* and [a link](https://…).
+ * bullet, "1. " a numbered step, "> " a quote, and a line on its own "![what it shows](photo address)" a photo (only
+ * the photos isPostPhoto allows; any other address is left out). Inside a line: **bold**, *italic* and [a link](https://…).
  */
 
 export type Block =
   | { type: "h2" | "h3" | "p" | "quote"; text: string }
-  | { type: "ul" | "ol"; items: string[] };
+  | { type: "ul" | "ol"; items: string[] }
+  | { type: "img"; src: string; alt: string };
 
 export function parseBody(body: string): Block[] {
   const out: Block[] = [];
@@ -99,6 +112,12 @@ export function parseBody(body: string): Block[] {
     const line = raw.trim();
     if (!line) {
       flush();
+      continue;
+    }
+    const photo = /^!\[([^\]]*)\]\(([^)\s]+)\)$/.exec(line);
+    if (photo) {
+      flush();
+      if (isPostPhoto(photo[2])) out.push({ type: "img", src: photo[2], alt: photo[1].trim() });
       continue;
     }
     const h = /^(#{2,3})\s+(.*)$/.exec(line);
@@ -157,7 +176,7 @@ export function parseInline(text: string): Inline[] {
 /** The body as plain words, for summaries, search and the article's structured data. */
 export function plainText(body: string) {
   return parseBody(body)
-    .map((b) => ("items" in b ? b.items.join(" ") : b.text))
+    .map((b) => ("items" in b ? b.items.join(" ") : "text" in b ? b.text : ""))
     .join(" ")
     .replace(/\*\*(.+?)\*\*|\*(.+?)\*/g, "$1$2")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")

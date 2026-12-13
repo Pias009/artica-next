@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Fragment } from "react";
 import { parseBody, parseInline } from "@/lib/news/model";
 
@@ -46,6 +47,20 @@ export function PostBody({ body, className }: { body: string; className?: string
               <h3 key={i} className="mt-3 text-[19px] leading-snug font-semibold text-ink">
                 <Line text={b.text} />
               </h3>
+            );
+          case "img":
+            return (
+              <figure key={i} className="my-3">
+                <Image
+                  src={b.src}
+                  alt={b.alt}
+                  width={1600}
+                  height={1200}
+                  sizes="(min-width: 760px) 680px, 100vw"
+                  className="h-auto w-full rounded-card bg-tile"
+                />
+                {b.alt && <figcaption className="mt-2.5 text-[14px] leading-snug text-muted">{b.alt}</figcaption>}
+              </figure>
             );
           case "quote":
             return (

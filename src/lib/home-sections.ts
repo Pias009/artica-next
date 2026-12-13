@@ -22,6 +22,7 @@ export const HOME_SECTIONS = [
   { id: "worldwide", label: "Global reach", kind: "Map", copy: true },
   { id: "journey", label: "Order journey", kind: "Story", copy: true },
   { id: "buyer-desk", label: "Buyer desk", kind: "Tool", copy: true },
+  { id: "news", label: "News & blog", kind: "Story", copy: true },
   { id: "partner", label: "Private label", kind: "Story", copy: true },
   { id: "line-sheet", label: "Line sheet", kind: "Form", copy: true },
   { id: "reveal", label: "Closing reveal", kind: "Banner", copy: false },

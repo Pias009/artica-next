@@ -7,7 +7,7 @@ import { audit, requireAdmin } from "@/lib/admin/auth";
 import { draftPost, type PostDraft } from "@/lib/assistant/admin-ai";
 import { aiReady } from "@/lib/assistant/model";
 import { dbReady } from "@/lib/leads/db";
-import { cleanTags, isSlug, LIMITS, POST_KINDS, POST_STATUSES, slugify } from "@/lib/news/model";
+import { cleanTags, isPostPhoto, isSlug, LIMITS, POST_KINDS, POST_STATUSES, slugify } from "@/lib/news/model";
 import { ensurePostIndexes, freeSlug, NEWS_TAG, posts, type PostDoc } from "@/lib/news/store";
 
 /*
@@ -21,11 +21,11 @@ const NO_DB = { ok: false, error: "No database is connected (MONGODB_URI), so no
 const fail = (error: string) => ({ ok: false, error }) as const;
 const text = (max: number, what: string) => z.string().trim().max(max, `${what} is too long (at most ${max} characters).`);
 const oid = z.string().regex(/^[a-f0-9]{24}$/, "Unknown post").transform((s) => new ObjectId(s));
-/** An uploaded photo (/api/img/<id>) or one of the site's own (/images/…). */
+/** An uploaded photo (/api/img/<id>), one of the site's own (/images/…) or the company's on Cloudinary. */
 const cover = z
   .string()
   .trim()
-  .refine((s) => s === "" || /^\/api\/img\/[a-f0-9]{24}$/.test(s) || /^\/images\/[\w./-]+\.(webp|jpe?g|png|avif)$/i.test(s), "The cover photo isn't one of the site's photos.");
+  .refine((s) => s === "" || isPostPhoto(s), "The cover photo isn't one of the site's photos.");
 
 const PostInput = z.object({
   id: oid.optional(),

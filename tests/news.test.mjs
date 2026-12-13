@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cleanTags, isSlug, parseBody, parseInline, plainText, postState, readMinutes, safeHref, slugify, summaryOf } from "../src/lib/news/model.ts";
+import { cleanTags, isPostPhoto, isSlug, LIMITS, parseBody, parseInline, plainText, postState, readMinutes, safeHref, slugify, summaryOf } from "../src/lib/news/model.ts";
+import { SEED_POSTS } from "../scripts/news-seed-posts.mjs";
 
 test("slugs come from titles: lower case, dashes, no accents or symbols", () => {
   assert.equal(slugify("Winter boots: what sells in 2027?"), "winter-boots-what-sells-in-2027");
@@ -60,4 +61,39 @@ test("plain text, summaries and reading time", () => {
   assert.ok(summaryOf({ excerpt: "", body: "word ".repeat(100) }, 40).endsWith("…"));
   assert.equal(readMinutes("one two"), 1);
   assert.equal(readMinutes("w ".repeat(1100)), 5);
+});
+
+test("a photo on its own line becomes a photo block, only from the site's own photos", () => {
+  const up = "/api/img/0123456789abcdef01234567";
+  const cdn = "https://res.cloudinary.com/doulxmmm/image/upload/v1795585611/chime-long/about/showroom-table.jpg";
+  assert.deepEqual(parseBody(`Before\n\n![ The line ](${up})\nAfter\n![](${cdn})`), [
+    { type: "p", text: "Before" },
+    { type: "img", src: up, alt: "The line" },
+    { type: "p", text: "After" },
+    { type: "img", src: cdn, alt: "" },
+  ]);
+  assert.deepEqual(parseBody("![x](https://evil.example/a.jpg)\n![x](javascript:void)"), []);
+  assert.equal(plainText(`Words\n\n![alt](${up})`), "Words");
+  assert.equal(readMinutes(`one\n![${"word ".repeat(400)}](${up})`), 1);
+  assert.ok(isPostPhoto("/images/hero-boot-left.jpg"));
+  assert.ok(!isPostPhoto("https://res.cloudinary.com/someone-else/image/upload/a.jpg"));
+  assert.ok(!isPostPhoto("/api/img/../../etc"));
+});
+
+test("the starter posts fit the post rules and use only allowed photos", () => {
+  const slugs = new Set();
+  for (const p of SEED_POSTS) {
+    assert.ok(isSlug(p.slug) && !slugs.has(p.slug), p.slug);
+    slugs.add(p.slug);
+    assert.ok(["news", "blog"].includes(p.kind));
+    assert.ok(p.title.length <= LIMITS.title && p.excerpt.length <= LIMITS.excerpt && p.body.length <= LIMITS.body, p.slug);
+    assert.ok(p.coverAlt.length <= LIMITS.alt && p.tags.length <= LIMITS.tags, p.slug);
+    assert.ok(isPostPhoto(p.cover), p.cover);
+    assert.ok(!Number.isNaN(Date.parse(p.publishAt)));
+    const lines = p.body.split("\n").filter((l) => l.startsWith("!["));
+    const photos = parseBody(p.body).filter((b) => b.type === "img");
+    assert.equal(photos.length, lines.length, `${p.slug}: every photo line is allowed`);
+    assert.ok(photos.length >= 1, `${p.slug}: has a photo in the text`);
+  }
+  assert.equal(SEED_POSTS.filter((p) => p.featured).length, 1);
 });

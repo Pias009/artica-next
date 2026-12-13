@@ -20,6 +20,7 @@ export const BRAND_COLOR = {
   instagram: "#E4405F",
   tiktok: "#000000",
   whatsapp: "#25D366",
+  gmail: "#EA4335",
   phone: "#34C759",
   pin: "#EA4335",
 } as const;
@@ -64,9 +65,22 @@ export function BrandIcon({ name, className }: { name: BrandName; className?: st
         </svg>
       );
     case "whatsapp":
+      // a solid green disc with the mark in white, the same kind of badge as Facebook's
       return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className={cls}>
-          <path fill={BRAND_COLOR.whatsapp} d={WHATSAPP} />
+          <circle cx="12" cy="12" r="12" fill={BRAND_COLOR.whatsapp} />
+          <path fill="#fff" d={WHATSAPP} transform="translate(12 12) scale(0.62) translate(-12 -12)" />
+        </svg>
+      );
+    case "gmail":
+      // Gmail's envelope M in its four colours
+      return (
+        <svg viewBox="52 42 88 66" aria-hidden="true" className={cls}>
+          <path fill="#4285F4" d="M58 108h14V74L52 59v43c0 3.32 2.69 6 6 6" />
+          <path fill="#34A853" d="M120 108h14c3.32 0 6-2.69 6-6V59l-20 15" />
+          <path fill="#FBBC04" d="M120 48v26l20-15v-8c0-7.42-8.47-11.65-14.4-7.2" />
+          <path fill="#EA4335" d="M72 74V48l24 18 24-18v26L96 92" />
+          <path fill="#C5221F" d="M52 51v8l20 15V48l-5.6-4.2c-5.94-4.45-14.4-.22-14.4 7.2" />
         </svg>
       );
     case "pin":
@@ -76,9 +90,11 @@ export function BrandIcon({ name, className }: { name: BrandName; className?: st
         </svg>
       );
     case "phone":
+      // a small green disc with the handset in white, like the WhatsApp badge
       return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className={cls}>
-          <path fill="currentColor" d={HANDSET} />
+          <circle cx="12" cy="12" r="12" fill={BRAND_COLOR.phone} />
+          <path fill="#fff" d={HANDSET} transform="translate(12 12) scale(0.55) translate(-12 -12)" />
         </svg>
       );
   }

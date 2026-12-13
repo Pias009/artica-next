@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { DeskContact } from "./DeskContact";
 import { BackToTop, FooterWordmark } from "./FooterLive";
-import { BRAND_COLOR, BrandIcon, isBrand } from "./BrandIcon";
+import { BRAND_COLOR, BrandIcon, isBrand, type BrandName } from "./BrandIcon";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 import { CookieSettingsButton } from "./MarketingTags";
@@ -41,9 +41,16 @@ export const PROFILES: { icon: IconName; label: string; k: string }[] = [
 export function Footer() {
   const w = words(FOOTER) as Record<string, string>;
   const cols = COLS.filter((c) => w[`show-${c.k}`] !== "off").map((c) => ({ ...c, title: w[c.k], links: menuLinks(w, c.links) }));
+  // WhatsApp and email sit with the profiles. WhatsApp: the admin's chat link, else the WhatsApp number, else the phone
+  const whatsapp = w["link-whatsapp"] || whatsappLink() || (COMPANY.phone && `https://wa.me/${COMPANY.phone.replace(/\D/g, "")}`);
+  const email = COMPANY.email.general;
   // only profiles that exist: the admin's, else src/lib/company.ts
-  const social = [...SOCIAL, ...PROFILES.filter((p) => w[p.k] && w[`show-${p.k}`] !== "off").map((p) => ({ icon: p.icon, label: p.label, href: w[p.k] }))];
-  const whatsapp = w["link-whatsapp"] || whatsappLink();
+  const social: { icon: IconName | BrandName; label: string; href: string }[] = [
+    ...SOCIAL,
+    ...PROFILES.filter((p) => w[p.k] && w[`show-${p.k}`] !== "off").map((p) => ({ icon: p.icon, label: p.label, href: w[p.k] })),
+    ...(whatsapp && w["show-link-whatsapp"] !== "off" ? [{ icon: "whatsapp" as const, label: "WhatsApp", href: whatsapp }] : []),
+    ...(email && w["show-link-gmail"] !== "off" ? [{ icon: "gmail" as const, label: "Email", href: `mailto:${email}` }] : []),
+  ];
   const [main, second] = [menuLink(w, "cta-1"), menuLink(w, "cta-2")];
   const cta = w["show-cta"] !== "off" && (w.cta || w["cta-em"]);
   return (
@@ -110,9 +117,8 @@ export function Footer() {
                       <a
                         key={x.label}
                         href={x.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${x.label} (opens in a new tab)`}
+                        {...(x.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
+                        aria-label={x.href.startsWith("http") ? `${x.label} (opens in a new tab)` : x.label}
                         style={isBrand(x.icon) ? { ["--brand" as string]: BRAND_COLOR[x.icon] } : undefined}
                         className="grid size-11 place-items-center rounded-full bg-white text-ink-2 ring-1 ring-line transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_0_0_4px_color-mix(in_srgb,var(--brand,var(--color-brand))_45%,transparent)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                       >
@@ -151,29 +157,23 @@ export function Footer() {
                   <div data-reveal className="col-span-2 max-sm:order-2 sm:max-w-[290px]">
                     <h2 className={HEAD}>{w.contact}</h2>
                     <ul className="grid gap-1.5 text-[15px]">
-                      <li>
-                        <a href={tel(COMPANY.phone)} className={ROW}>
-                          <span className={`${WELL} bg-[#34C759] text-white shadow-[0_8px_18px_-10px_#34C759]`}>
-                            <BrandIcon name="phone" className="size-[18px]" />
-                          </span>
-                          {COMPANY.phone}
-                        </a>
-                      </li>
-                      <li>
-                        <a href={`mailto:${COMPANY.email.general}`} className={ROW}>
-                          <span className={`${WELL} bg-tile text-ink-2 ring-1 ring-line`}>
-                            <Icon name="mail" className="size-4" />
-                          </span>
-                          <span className="break-all">{COMPANY.email.general}</span>
-                        </a>
-                      </li>
-                      {whatsapp && (
+                      {w["show-phone"] !== "off" && COMPANY.phone && (
                         <li>
-                          <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={ROW}>
+                          <a href={tel(COMPANY.phone)} className={ROW}>
                             <span className={`${WELL} bg-white ring-1 ring-line`}>
-                              <BrandIcon name="whatsapp" className="size-4" />
+                              <BrandIcon name="phone" className="size-[22px]" />
                             </span>
-                            {w.wa}
+                            {COMPANY.phone}
+                          </a>
+                        </li>
+                      )}
+                      {w["show-email"] !== "off" && COMPANY.email.general && (
+                        <li>
+                          <a href={`mailto:${COMPANY.email.general}`} className={ROW}>
+                            <span className={`${WELL} bg-white ring-1 ring-line`}>
+                              <BrandIcon name="gmail" className="size-[18px]" />
+                            </span>
+                            <span className="break-all">{COMPANY.email.general}</span>
                           </a>
                         </li>
                       )}
@@ -212,7 +212,7 @@ export function Footer() {
             <div className="mt-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-line pt-6 text-[13px] text-muted sm:mt-12">
               {/* on the left: the floating dock sits over the bottom-right corner */}
               <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <BackToTop />
+                {w["show-back-top"] !== "off" && w["back-top"] && <BackToTop label={w["back-top"]} />}
                 <span>{w.copyright}</span>
               </span>
               <span className="flex flex-wrap gap-x-5 gap-y-2">
@@ -227,7 +227,7 @@ export function Footer() {
           </div>
 
           {/* the company name, very large and faint, across the full content column */}
-          {w.wordmark && (
+          {w["show-wordmark"] !== "off" && w.wordmark && (
             <div className="wrap mt-6 mb-4 overflow-hidden sm:mb-6">
               <FooterWordmark
                 text={w.wordmark}

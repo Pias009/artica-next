@@ -35,14 +35,14 @@ export function FooterWordmark({ text, className }: { text: string; className?: 
 }
 
 /** The footer's way back to the top (a button, so it needs the browser). */
-export function BackToTop() {
+export function BackToTop({ label }: { label: string }) {
   return (
     <button
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
       className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-tile px-4 text-[13px] font-semibold text-ink ring-1 ring-line transition-[transform,background-color] duration-300 hover:-translate-y-0.5 hover:bg-brand-soft motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
-      Back to top
+      {label}
       <Icon name="arrow" className="size-3.5 -rotate-90 transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
     </button>
   );
