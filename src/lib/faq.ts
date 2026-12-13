@@ -66,7 +66,7 @@ export const FAQ: { name: string; faqs: { q: string; a: string }[] }[] = [
       },
       {
         q: `What happens if a pair arrives defective?`,
-        a: `Our pre-shipment AQL 1.5 testing yields a historical defect rate under 0.4%. However, if any manufacturing defect is discovered, we provide an immediate 100% credit note or replacement pair on your next dispatch.`,
+        a: `Every order is checked before it ships. If a manufacturing defect is still found, we provide an immediate 100% credit note or replacement pair on your next dispatch.`,
       },
     ],
   },

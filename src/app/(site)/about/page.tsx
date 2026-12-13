@@ -65,43 +65,34 @@ const TERMS: [string, string][] = [
   ["Quote", `Within ${days(LEAD.quote)}`],
 ];
 
+// Plain claims only: no certificates, test codes or figures the company can't show on paper
 const PILLARS = [
   {
-    title: "Tannery integrity",
-    subtitle: "LWG Gold Certified",
-    desc: "We exclusively source premium 2.0–2.2mm heavy-gauge cowhides and full-grain suedes from Leather Working Group Gold-rated tanneries, ensuring non-toxic vegetable tanning and water recycling.",
+    title: "Selected leathers",
+    subtitle: "Leather and suede",
+    desc: "Cowhide leathers and suedes chosen for each style, and checked before they are cut.",
   },
   {
-    title: "Sub-zero rubber chemistry",
-    subtitle: "Flexible to -25°C",
-    desc: "Standard commercial boot outsoles harden and become slick below freezing. Our custom vulcanized nitrile compounds retain Shore A 60 elasticity in extreme sub-zero blizzard conditions.",
+    title: "Soles made for winter",
+    subtitle: "Cold-rated",
+    desc: "Rubber soles that stay flexible and keep their grip when the weather turns cold.",
   },
   {
-    title: "Waterproof bootie sealing",
-    subtitle: "4-hour immersion rating",
-    desc: "Unlike topical water-repellent sprays, every Chime Long style is constructed with a sealed hydrophilic inner membrane bootie with heat-welded tape over all needle puncture seams.",
+    title: "Waterproof construction",
+    subtitle: "Waterproof",
+    desc: "Our waterproof styles are built with a sealed inner lining and taped seams to keep water out.",
   },
   {
-    title: "Thermal foil strobel",
-    subtitle: "Ground-cold decoupling",
-    desc: "Over 70% of conductive heat loss occurs directly through cold pavement. Our soles integrate an aluminum thermal foil strobel board that radiates warmth back into the footbed.",
+    title: "Warm linings",
+    subtitle: "Built for warmth",
+    desc: "Insulated linings and footbeds that help keep feet warm on cold ground.",
   },
 ];
 
-const LAB_TESTS = [
-  { test: "SATRA TM144", label: "Slip resistance on ice and wet floors", standard: "Coefficient > 0.42 on wet ice tile" },
-  { test: "ISO 20344 §5.13", label: "Upper leather water penetration", standard: "Zero water ingress after 180 min" },
-  { test: "Bally Penetrometer", label: "Dynamic sole flexing in water", standard: "50,000 flex cycles without leakage" },
-  { test: "ASTM F2413", label: "Cold insulation at −25°C", standard: "< 5°C temp drop after 30 min exposure" },
-];
-
-const BADGES = ["BSCI audited", "SMETA 4-pillar", "LWG tannery Gold", "REACH compliant", "ISO 9001 certified"];
-
-const NUMBERS: [string, string][] = [
-  ["85,000 pr", "Monthly seasonal capacity across 4 lines"],
-  ["100%", "Pre-shipment batch inspection before sealing"],
-  ["120+", "Retail partners stocking Chime Long across NA"],
-  ["0.4%", "Industry-lowest defect rate"],
+const CHECKS = [
+  { label: "Waterproof test", result: "Checked that water stays out" },
+  { label: "Cold rating test", result: "Checked for warmth and flexibility in the cold" },
+  { label: "Check before shipping", result: "Each order is inspected before it is packed" },
 ];
 
 /** A pair from leather to container, with the floor's own photo of each step. */
@@ -417,7 +408,7 @@ export default function AboutPage() {
       {/* the standards, laid out as a spec sheet */}
       <Part id="h-standards">
         <section aria-labelledby="h-standards" className="mt-sec">
-          <SectionHead id="h-standards" title="Standards and testing." sub="How the boots are built for the cold, and the tests they are held to." />
+          <SectionHead id="h-standards" title="Built for the cold." sub="Waterproof, cold-rated, and checked before they ship." />
           <div className="grid gap-12 border-t border-ink pt-8 lg:grid-cols-12 lg:gap-16">
             <dl className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-7">
               {PILLARS.map((p, i) => (
@@ -439,64 +430,27 @@ export default function AboutPage() {
               ))}
             </dl>
             <div className="lg:col-span-5">
-              <div className="flex items-baseline justify-between gap-3">
-                <Txt as="h3" k="tests-title" label="Tests: heading" className="block text-[14px] font-semibold text-ink-2">
-                  Laboratory tests
-                </Txt>
-                <Txt as="p" k="tests-note" label="Tests: note" className="text-[12.5px] text-muted">
-                  Third-party SATRA &amp; Intertek verified
-                </Txt>
-              </div>
+              <Txt as="h3" k="tests-title" label="Tests: heading" className="block text-[14px] font-semibold text-ink-2">
+                What we check
+              </Txt>
               <dl className="mt-3 border-t border-line">
-                {LAB_TESTS.map((t, i) => (
-                  <div key={t.test} className="border-b border-line py-3.5">
-                    <dt className="flex items-baseline justify-between gap-3">
+                {CHECKS.map((t, i) => (
+                  <div key={t.label} className="border-b border-line py-3.5">
+                    <dt>
                       <Txt k={`test-${i + 1}-name`} label={`Test ${i + 1}: what it checks`} className="text-[15px] font-semibold">
                         {t.label}
-                      </Txt>
-                      <Txt k={`test-${i + 1}-code`} label={`Test ${i + 1}: standard`} className="shrink-0 text-[12.5px] font-semibold text-brand tabular-nums">
-                        {t.test}
                       </Txt>
                     </dt>
                     <dd className="mt-0.5 text-[14px] text-ink-2">
                       <Txt k={`test-${i + 1}-result`} label={`Test ${i + 1}: result`}>
-                        {t.standard}
+                        {t.result}
                       </Txt>
                     </dd>
                   </div>
                 ))}
               </dl>
-              <Txt as="p" k="compliance" label="Compliance note" className="mt-6 text-[13.5px] leading-relaxed text-muted">
-                Our partner factories work to European social compliance guidelines: fair living wages, dust-extracted bonding rooms, zero forced labour, and leather cutting scraps recycled into bonded insoles.
-              </Txt>
-              <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-[13.5px] font-semibold">
-                {BADGES.map((badge, i) => (
-                  <li key={badge} className="inline-flex items-center gap-1.5">
-                    <Icon name="check" className="size-3.5 text-brand" />
-                    <Txt k={`badge-${i + 1}`} label={`Certification ${i + 1}`}>
-                      {badge}
-                    </Txt>
-                  </li>
-                ))}
-              </ul>
             </div>
           </div>
-          <dl className="mt-12 grid grid-cols-2 border-t border-line lg:grid-cols-4">
-            {NUMBERS.map(([v, k], i) => (
-              <div key={k} className={`flex flex-col-reverse justify-end gap-1 py-6 pr-4 ${i % 2 ? "border-l border-line pl-4 lg:pl-6" : ""} ${i === 2 ? "lg:border-l lg:border-line lg:pl-6" : ""}`}>
-                <dt className="text-[13.5px] text-muted">
-                  <Txt k={`number-${i + 1}-label`} label={`Figure ${i + 1}: label`}>
-                    {k}
-                  </Txt>
-                </dt>
-                <dd className="font-headline text-[clamp(28px,2.8vw,38px)] leading-none font-semibold tracking-[-0.02em] tabular-nums">
-                  <Txt k={`number-${i + 1}-value`} label={`Figure ${i + 1}: number`}>
-                    {v}
-                  </Txt>
-                </dd>
-              </div>
-            ))}
-          </dl>
         </section>
       </Part>
 

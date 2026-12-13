@@ -29,23 +29,23 @@ const CAPABILITIES: {
   {
     title: "Custom uppers and leathers",
     tag: "Materials",
-    desc: "Direct access to LWG Gold-rated tanneries and waterproof barrier membranes.",
+    desc: "Leathers, suedes and waterproof linings chosen for your style.",
     icon: "shield",
     items: [
-      "2.2mm full-grain waterproof cowhide",
-      "Silicone-impregnated nubuck and suede",
-      "Hydrophobic 900D Cordura ripstop",
+      "Full-grain waterproof cowhide",
+      "Water-resistant nubuck and suede",
+      "Water-resistant nylon panels",
       "Merino wool and natural shearling lining",
     ],
   },
   {
     title: "Outsole tooling and moulds",
     tag: "Traction and lasts",
-    desc: "Ice-grip rubber formulations rated to −25°C without hardening.",
+    desc: "Cold-rated rubber soles that keep their grip in winter.",
     icon: "sole",
     items: [
       "Exclusive tread mould CAD and prototyping",
-      "Vibram® Arctic Grip compound available",
+      "Winter grip rubber compounds",
       "Dual-density shock-absorbing EVA midsoles",
       "Deep-lug siped snow geometries",
     ],
@@ -58,7 +58,7 @@ const CAPABILITIES: {
     items: [
       "Debossed genuine leather pull tabs",
       "Matte black and gunmetal speed-lace eyelets",
-      "YKK AquaGuard® waterproof zips",
+      "Water-resistant zips",
       "Woven damask tongue badges and custom aglets",
     ],
   },
@@ -68,7 +68,7 @@ const CAPABILITIES: {
     desc: "Shelf-ready presentation set up to your distribution spec.",
     icon: "box",
     items: [
-      "FSC-certified rigid gift and kraft shoe boxes",
+      "Rigid gift and kraft shoe boxes",
       "Pre-applied GS1 / UPC / EAN labels",
       "Branded tissue paper and care booklets",
       "Case-pack ratios sorted to your size curve",
@@ -108,7 +108,7 @@ const TIERS = [
       "100% exclusive mould ownership",
       "3D CAD modelling and wooden test lasts",
       "Custom hardware tooling",
-      "Full SATRA lab compliance report",
+      "Waterproof and cold rating tests on samples",
       "A dedicated senior development lead",
     ],
     recommended: false,
@@ -162,7 +162,7 @@ export default function PrivateLabelPage() {
                 One partner, <em>sketch to shelf.</em>
               </SectionText>
               <SectionText part="sub" className="mt-5 max-w-[60ch] text-[16px] leading-relaxed text-ink-2">
-                We handle the whole product lifecycle: European pattern engineering, cold-tested sole compounds, certified leather sourcing, and DDP customs
+                We handle the whole product lifecycle: pattern design, cold-rated soles, selected leathers, and DDP customs
                 clearance to your warehouse door.
               </SectionText>
               <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -184,7 +184,7 @@ export default function PrivateLabelPage() {
               {[
                 [`${PRIVATE_LABEL_MIN} pr`, "Starting custom MOQ"],
                 ["14 days", "Prototype turnaround"],
-                ["0.4%", "Defect tolerance"],
+                ["QC", "Orders checked before shipping"],
                 ["DDP", "Import customs handled for you"],
               ].map(([val, label], i) => (
                 <div key={label} className="glass-card flex flex-col-reverse justify-end rounded-card p-5 shadow-xs">
