@@ -2650,3 +2650,24 @@ header.floating .wrap::after {
     display: none;
   }
 }
+
+/* News post: a thin reading-progress line under the header, driven by the page's scroll (no script). Hidden where
+   scroll-driven animations aren't supported. */
+.read-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .read-progress {
+    display: block;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    animation: read-progress linear both;
+    animation-duration: auto;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes read-progress {
+  to {
+    transform: scaleX(1);
+  }
+}

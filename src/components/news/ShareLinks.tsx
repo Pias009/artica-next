@@ -1,0 +1,56 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Icon, type IconName } from "@/components/Icon";
+
+/*
+ * Share a post: LinkedIn, WhatsApp, Facebook and email open their own share screens; the last button copies the link.
+ * Round 44px buttons, each with its own label for screen readers.
+ */
+
+export function ShareLinks({ url, title, className }: { url: string; title: string; className?: string }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const u = encodeURIComponent(url);
+  const t = encodeURIComponent(title);
+  const links: { name: IconName; label: string; href: string }[] = [
+    { name: "linkedin", label: "Share on LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
+    { name: "whatsapp", label: "Share on WhatsApp", href: `https://wa.me/?text=${t}%20${u}` },
+    { name: "facebook", label: "Share on Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
+    { name: "mail", label: "Share by email", href: `mailto:?subject=${t}&body=${u}` },
+  ];
+  const btn = "grid size-11 place-items-center rounded-full bg-chip text-ink-2 transition-colors hover:bg-chip-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), 2200);
+    } catch {
+      window.prompt("Copy this link:", url);
+    }
+  };
+
+  return (
+    <ul className={className ?? "flex flex-wrap items-center gap-2"} aria-label="Share this post">
+      {links.map((l) => (
+        <li key={l.name}>
+          <a href={l.href} aria-label={l.label} title={l.label} className={btn} {...(l.name !== "mail" && { target: "_blank", rel: "noopener noreferrer" })}>
+            <Icon name={l.name} />
+          </a>
+        </li>
+      ))}
+      <li>
+        <button type="button" onClick={copy} aria-label={copied ? "Link copied" : "Copy the link"} title="Copy the link" className={`${btn} ${copied ? "bg-brand-soft text-brand hover:bg-brand-soft hover:text-brand" : ""}`}>
+          <Icon name={copied ? "check" : "link"} />
+        </button>
+        <span role="status" className="sr-only">
+          {copied ? "Link copied" : ""}
+        </span>
+      </li>
+    </ul>
+  );
+}
