@@ -1,5 +1,6 @@
 import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
+import { PageLd } from "@/components/JsonLd";
 import { IntroImage } from "@/components/buyer/IntroImage";
 import { Icon } from "@/components/Icon";
 import { OpenInquiryButton } from "@/components/OpenInquiryButton";
@@ -9,12 +10,14 @@ import { SectionScope } from "@/components/ui/SectionScope";
 import { Txt } from "@/components/ui/Txt";
 import { DOCUMENTS, QUALITY_STEPS } from "@/lib/buyer-desk";
 
-export const generateMetadata = (): Promise<Metadata> =>
-  editableMeta({
+/** The page's own search title and description; the admin panel (Pages) can write over both. */
+const META = {
     title: "Footwear quality control and test reports",
     description: "How every pair of Chime Long wholesale footwear is checked, from materials to final inspection, and the test reports buyers can request.",
     path: "/quality",
-  });
+  };
+
+export const generateMetadata = (): Promise<Metadata> => editableMeta(META);
 
 /* Every word and photo here is the admin panel's to change (Pages → Quality and documents): each part is a SectionScope. */
 const PATH = "/quality";
@@ -22,6 +25,7 @@ const PATH = "/quality";
 export default function QualityPage() {
   return (
     <>
+      <PageLd path={META.path} name={META.title} description={META.description} />
       <SectionScope id="intro" path={PATH}>
         <PageIntro
           crumbs={[{ href: "/", label: "Home" }, { href: "/buyer-desk", label: "Buyer desk" }, { label: "Quality and documents" }]}

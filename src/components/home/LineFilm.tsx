@@ -223,7 +223,7 @@ export function FactoryFilm() {
                     </span>
                     <span className="min-w-0">
                       <span className="flex items-baseline gap-2">
-                        <span className="text-[12px] font-semibold text-white/45 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                        <span className="text-[12px] font-semibold text-white/70 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                         <span className="text-[15px] leading-snug font-semibold sm:truncate">{c.title}</span>
                       </span>
                       <span className="mt-1 line-clamp-2 block text-[13px] leading-snug text-white/60">{c.text}</span>

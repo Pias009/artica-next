@@ -19,6 +19,7 @@ export const SITE_PAGES: Page[] = [
   { path: "/catalog?line=kids", name: "Wholesale kids' shoes and boots", summary: "Kids' snow boots, hikers and sneakers in youth sizes.", section: "Shop", priority: 0.8, changeFrequency: "weekly" },
   { path: "/catalog?line=waterproof", name: "Wholesale waterproof boots", summary: "Styles built to keep water out.", section: "Shop", priority: 0.7, changeFrequency: "weekly" },
   { path: "/private-label", name: "Private label and OEM footwear", summary: "Your own brand on our lasts and materials: process, options and minimums.", section: "Wholesale terms", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/buying-guide", name: "How to buy wholesale shoes from China", summary: "The order step by step: MOQ, samples, lead times, payment, DDP, FOB and EXW, and quality checks.", section: "Wholesale terms", priority: 0.8, changeFrequency: "monthly" },
   { path: "/faq", name: "Wholesale buyer FAQ", summary: "MOQ, samples, payment terms, shipping and defects, answered.", section: "Wholesale terms", priority: 0.8, changeFrequency: "monthly" },
   { path: "/shipping", name: "Shipping and trade terms", summary: "DDP, FOB and EXW explained, with cartons, pallets and transit.", section: "Wholesale terms", priority: 0.7, changeFrequency: "monthly" },
   { path: "/ship-to", name: "Shipping by country", summary: "Port, transit time, trade terms and import rules for each market.", section: "Wholesale terms", priority: 0.7, changeFrequency: "monthly" },

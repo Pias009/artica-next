@@ -219,7 +219,7 @@ export function NewArrivals() {
             </button>
           )}
           <span className="text-[12px] font-bold tracking-[0.16em] text-muted tabular-nums">
-            {String(index + 1).padStart(2, "0")} <span className="text-ink/25">/ {String(n).padStart(2, "0")}</span>
+            {String(index + 1).padStart(2, "0")} <span className="text-ink/60">/ {String(n).padStart(2, "0")}</span>
           </span>
         </div>
         <Link href={words(HOME_LABELS)["link-new-link"]} className="group inline-flex h-10 items-center gap-1.5 text-[14px] font-semibold">

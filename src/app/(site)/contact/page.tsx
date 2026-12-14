@@ -1,5 +1,6 @@
 import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
+import { PageLd } from "@/components/JsonLd";
 import Link from "next/link";
 import { PageIntro } from "@/components/PageIntro";
 import { Icon, type IconName } from "@/components/Icon";
@@ -12,12 +13,14 @@ import { Txt } from "@/components/ui/Txt";
 import { COMPANY } from "@/lib/company";
 import { pageCopy } from "@/lib/content/live";
 
-export const generateMetadata = (): Promise<Metadata> =>
-  editableMeta({
+/** The page's own search title and description; the admin panel (Pages) can write over both. */
+const META = {
     title: "Contact the wholesale trade desk",
     description: "Contact the Chime Long trade desk for wholesale pricing, line sheets, samples and showroom appointments. Replies within 24 hours.",
     path: "/contact",
-  });
+  };
+
+export const generateMetadata = (): Promise<Metadata> => editableMeta(META);
 
 const SHOWROOMS: {
   city: string;
@@ -86,6 +89,7 @@ export default function ContactPage() {
   }));
   return (
     <>
+      <PageLd type="ContactPage" path={META.path} name={META.title} description={META.description} />
       <PageIntro
         crumbs={[{ href: "/", label: "Home" }, { label: "Contact and showrooms" }]}
         eyebrow="Commercial trade inquiries"

@@ -1,5 +1,6 @@
 import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
+import { PageLd } from "@/components/JsonLd";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { OpenInquiryButton } from "@/components/OpenInquiryButton";
@@ -11,12 +12,14 @@ import { SectionScope } from "@/components/ui/SectionScope";
 import { Txt } from "@/components/ui/Txt";
 import { MOQ_CASES, MOQ_PAIRS, PACK } from "@/lib/products";
 
-export const generateMetadata = (): Promise<Metadata> =>
-  editableMeta({
+/** The page's own search title and description; the admin panel (Pages) can write over both. */
+const META = {
     title: "Shipping and trade terms: DDP, FOB, EXW",
     description: "Wholesale shipping terms for buyers worldwide. DDP, FOB, and EXW logistics, transit times, pallet dimensions, and customs clearance.",
     path: "/shipping",
-  });
+  };
+
+export const generateMetadata = (): Promise<Metadata> => editableMeta(META);
 
 const INCOTERMS = [
   {
@@ -107,6 +110,7 @@ const PATH = "/shipping";
 export default function ShippingPage() {
   return (
     <>
+      <PageLd path={META.path} name={META.title} description={META.description} />
       <SectionScope id="intro" path={PATH}>
         <DeliveryRoute />
       </SectionScope>

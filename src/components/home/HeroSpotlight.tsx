@@ -441,6 +441,9 @@ export function HeroSpotlight() {
                     key={i}
                     type="button"
                     onClick={() => go(i)}
+                    // a pointer shortcut only: hidden from assistive tech, so kept out of the tab order too (the
+                    // previous/next buttons beside it are the keyboard's way through)
+                    tabIndex={-1}
                     aria-label={`Jump to style ${i + 1}`}
                     className={`h-1.5 rounded-full transition-all duration-400 ${
                       i === cur

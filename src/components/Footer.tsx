@@ -26,7 +26,7 @@ const ROW = "group/c flex min-h-11 items-center gap-3 text-ink-2 transition-colo
 /** The footer's columns and their links: the words, addresses and switches are in site-words.ts (Pages → Footer). */
 const COLS = [
   { k: "c1", links: range("c1", 6) },
-  { k: "c2", links: range("c2", 12) },
+  { k: "c2", links: range("c2", 13) },
   { k: "c3", links: range("c3", 6) },
 ];
 /** Social profiles, each shown once the admin panel has its address and it isn't switched off (Pages → Footer). */

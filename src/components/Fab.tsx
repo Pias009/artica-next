@@ -78,7 +78,8 @@ export function Fab() {
       <AskInquiryButton
         tabIndex={shown ? 0 : -1}
         aria-hidden={!shown}
-        aria-label={w.ask}
+        // the face showing, so the name always matches the words on the button
+        aria-label={face ? w.ask : w.send}
         onPointerEnter={() => setHeld(true)}
         onPointerLeave={() => setHeld(false)}
         onFocus={() => setHeld(true)}

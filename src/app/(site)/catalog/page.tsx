@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import { loadContent } from "@/lib/content/store";
 import { cookies } from "next/headers";
+import { JsonLd } from "@/components/JsonLd";
 import { PageIntro } from "@/components/PageIntro";
 import { CatalogIntroPanel, CatalogTerms } from "@/components/product/CatalogIntroPanel";
 import { CatalogView } from "@/components/product/CatalogView";
 import { EMPTY, parseCatalogParams, type CatalogState } from "@/lib/catalog-filters";
-import { categoryOf, MOQ_PAIRS, PACK, products, type ProductLine } from "@/lib/products";
+import { categoryOf, MOQ_PAIRS, PACK, products, type Product, type ProductLine } from "@/lib/products";
 import { NEW_NOW_PATH, newNowPageWords } from "@/lib/merch";
 import { isSeason, SEASON_COOKIE, SEASONS } from "@/lib/season";
 import { inSeason } from "@/lib/season-products";
-import { pageMeta } from "@/lib/site";
+import { absoluteUrl, ORG_ID, pageMeta, SITE_NAME } from "@/lib/site";
 import { CATALOG_VIEWS, fill, words } from "@/lib/site-words";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -87,6 +88,53 @@ function view(s: CatalogState) {
   };
 }
 
+/** The styles a landing view lists, for its structured data; null for views that point back to /catalog. */
+function listed(s: CatalogState, path: string): Product[] | null {
+  if (path === "/catalog") return products;
+  if (path === NEW_NOW_PATH) return null;
+  if (s.season) return products.filter((p) => inSeason(p, s.season!));
+  if (s.features.length === 1) return products.filter((p) => p.tags.includes(s.features[0]));
+  if (s.line !== "all") return products.filter((p) => p.line === s.line);
+  return null;
+}
+
+/**
+ * The view as a collection page with its styles in order, so search and answer engines read the range as a list of
+ * products from one supplier, not as a page of loose links. Only the view's own landing address gets it.
+ */
+function structuredData(v: ReturnType<typeof view>, items: Product[]) {
+  const url = absoluteUrl(v.path);
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${url}#page`,
+    name: v.title,
+    description: v.description,
+    url,
+    inLanguage: "en",
+    isPartOf: { "@type": "WebSite", url: absoluteUrl("/") },
+    about: { "@id": ORG_ID },
+    breadcrumb: {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+        { "@type": "ListItem", position: 2, name: "Catalog", item: absoluteUrl("/catalog") },
+        ...(v.path === "/catalog" ? [] : [{ "@type": "ListItem", position: 3, name: v.title, item: url }]),
+      ],
+    },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: items.length,
+      itemListElement: items.map((p, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: `${SITE_NAME} ${p.name}`,
+        url: absoluteUrl(`/products/${p.slug}`),
+      })),
+    },
+  };
+}
+
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
   const edit = (await loadContent()).pages["/catalog"];
   const v = view(parseCatalogParams(await searchParams));
@@ -103,9 +151,11 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
   const jar = await cookies();
   const picked = jar.get(SEASON_COOKIE.pick)?.value ?? jar.get(SEASON_COOKIE.season)?.value;
   const season = isSeason(picked) ? picked : null;
+  const items = listed(initial, v.path);
 
   return (
     <>
+      {items && items.length > 0 && <JsonLd data={structuredData(v, items)} />}
       {/* the colour field the glass toolbar, filters and cards sit on */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 bg-aurora" />
       <PageIntro

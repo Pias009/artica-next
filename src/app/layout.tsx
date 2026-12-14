@@ -4,7 +4,7 @@ import localFont from "next/font/local";
 import { CONTENT_ELEMENT, publicContent } from "@/lib/content/model";
 import { loadContent } from "@/lib/content/store";
 import { paintScript } from "@/lib/season";
-import { DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { DESCRIPTION, SITE_NAME, SITE_URL, HOME_TITLE } from "@/lib/site";
 import "./globals.css";
 
 /*
@@ -48,19 +48,19 @@ const navFont = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Chime Long · Wholesale footwear, factory-direct", template: `%s · ${SITE_NAME}` },
+  title: { default: HOME_TITLE, template: `%s · ${SITE_NAME}` },
   description: DESCRIPTION,
   applicationName: SITE_NAME,
   // the share image is the opengraph-image file beside this layout; these are the words that go with it
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    title: "Chime Long · Wholesale footwear, factory-direct",
+    title: HOME_TITLE,
     description: DESCRIPTION,
     url: "/",
     locale: "en_US",
   },
-  twitter: { card: "summary_large_image", title: "Chime Long · Wholesale footwear, factory-direct", description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: HOME_TITLE, description: DESCRIPTION },
   formatDetection: { telephone: false },
 };
 

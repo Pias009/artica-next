@@ -38,7 +38,9 @@ const organization = () => ({
   url: absoluteUrl("/"),
   logo: absoluteUrl("/images/chime-long-logo.png"),
   description: DESCRIPTION,
-  address: { "@type": "PostalAddress", addressLocality: "Guangzhou", addressCountry: "CN" },
+  // the year the About page gives ("since 2016")
+  foundingDate: "2016",
+  address: { "@type": "PostalAddress", addressLocality: "Guangzhou", addressRegion: "Guangdong", addressCountry: "CN" },
   areaServed: "Worldwide",
   knowsAbout: ["Wholesale footwear", "Private label footwear", "OEM shoe manufacturing", "Winter boots", "Footwear export shipping"],
   email: COMPANY.email.general,

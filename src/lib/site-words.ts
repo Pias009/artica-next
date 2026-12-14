@@ -209,6 +209,7 @@ export const FOOTER = part({
     ...item("c2-10", "Column 2, link 10", "Shipping terms", "/shipping", false),
     ...item("c2-11", "Column 2, link 11", "Buyer FAQ", "/faq", false),
     ...item("c2-12", "Column 2, extra link", "", "/assistant", false),
+    ...item("c2-13", "Column 2, link 13", "Buying guide", "/buying-guide"),
     "c3": t("Column 3: heading", "Company"),
     "show-c3": onOff("Column 3: shown"),
     ...item("c3-1", "Column 3, link 1", "About", "/about"),

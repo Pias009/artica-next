@@ -13,7 +13,10 @@ export const SITE_NAME = "Chime Long";
 
 // kept under ~155 characters so search results show it whole
 export const DESCRIPTION =
-  "Factory-direct wholesale boots, sneakers and sandals from Guangzhou for retailers and private-label brands. From 300 pairs per style, samples in 10 days.";
+  "Wholesale boots, sneakers and sandals from Guangzhou, China, for retailers and private-label brands. MOQ 300 pairs per style, samples in 10 days.";
+
+/** The home page's search title: what buyers type ("wholesale shoes", "boots supplier", "China") ahead of the name. */
+export const HOME_TITLE = "Wholesale Shoes & Boots Supplier in Guangzhou, China · Chime Long";
 
 /** "/catalog" → "https://…/catalog" */
 export const absoluteUrl = (path: string) => new URL(path, SITE_URL).toString();

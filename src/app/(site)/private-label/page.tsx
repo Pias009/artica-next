@@ -1,5 +1,7 @@
 import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
+import { PageLd } from "@/components/JsonLd";
+import { ORG_ID } from "@/lib/site";
 import Link from "next/link";
 import { PageIntro } from "@/components/PageIntro";
 import { Icon, type IconName } from "@/components/Icon";
@@ -12,12 +14,24 @@ import { SectionText } from "@/components/ui/SectionText";
 import { Txt } from "@/components/ui/Txt";
 import { MOQ_PAIRS, PRIVATE_LABEL_MIN } from "@/lib/products";
 
-export const generateMetadata = (): Promise<Metadata> =>
-  editableMeta({
+/** The page's own search title and description; the admin panel (Pages) can write over both. */
+const META = {
     title: "Private label and OEM footwear manufacturing",
     description: "Bespoke footwear development for private-label retailers and brands. MOQ from 600 pairs, custom outsoles, leathers, hardware and packaging.",
     path: "/private-label",
-  });
+  };
+
+/** What the page offers, as a service of the company, for search and answer engines. */
+const SERVICE = {
+  "@type": "Service",
+  name: META.title,
+  serviceType: "Private label footwear manufacturing",
+  description: META.description,
+  provider: { "@id": ORG_ID },
+  areaServed: "Worldwide",
+};
+
+export const generateMetadata = (): Promise<Metadata> => editableMeta(META);
 
 const CAPABILITIES: {
   title: string;
@@ -140,6 +154,7 @@ const PATH = "/private-label";
 export default function PrivateLabelPage() {
   return (
     <>
+      <PageLd path={META.path} name={META.title} description={META.description} main={SERVICE} />
       <PageIntro
         crumbs={[{ href: "/", label: "Home" }, { label: "Private label" }]}
         eyebrow="OEM and custom footwear"

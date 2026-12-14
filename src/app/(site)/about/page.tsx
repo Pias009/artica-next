@@ -1,5 +1,6 @@
 import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
+import { PageLd } from "@/components/JsonLd";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AboutGallery } from "@/components/about/AboutGallery";
@@ -18,12 +19,15 @@ import { Txt } from "@/components/ui/Txt";
 import { aboutPhoto, aboutPhotos } from "@/lib/about-photos";
 import { LEAD, MOQ_PAIRS, PACK } from "@/lib/products";
 
-export const generateMetadata = (): Promise<Metadata> => editableMeta({
+/** The page's own search title and description; the admin panel (Pages) can write over both. */
+const META = {
   title: "About us: wholesale footwear supplier in Guangzhou since 2016",
   description:
     "Guangzhou Chime Long Trading Co., Ltd. sources and exports wholesale shoes, boots and leather goods from Guangzhou and Wenzhou, with in-house sample development, production follow-up and quality control.",
   path: "/about",
-});
+};
+
+export const generateMetadata = (): Promise<Metadata> => editableMeta(META);
 
 /*
  * Every word and photo on this page is the admin panel's to change (Pages → About): each section is a SectionScope,
@@ -160,6 +164,7 @@ export default function AboutPage() {
   const showroom = aboutPhotos("showroom");
   return (
     <>
+      <PageLd type="AboutPage" path={META.path} name={META.title} description={META.description} />
       <Part id="intro">
         <AboutHero slides={HERO} />
       </Part>
