@@ -36,7 +36,12 @@ const organization = () => ({
   name: COMPANY.name,
   alternateName: SITE_NAME,
   url: absoluteUrl("/"),
-  logo: absoluteUrl("/images/chime-long-logo.png"),
+  logo: {
+    "@type": "ImageObject",
+    url: absoluteUrl("/images/chime-long-logo.png"),
+    width: 923,
+    height: 380,
+  },
   description: DESCRIPTION,
   // the year the About page gives ("since 2016")
   foundingDate: "2016",
