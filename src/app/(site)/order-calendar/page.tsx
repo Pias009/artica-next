@@ -3,18 +3,20 @@ import type { Metadata } from "next";
 import { IntroImage } from "@/components/buyer/IntroImage";
 import { SeasonCards } from "@/components/buyer/SeasonCards";
 import { ShelfDatePlanner } from "@/components/buyer/ShelfDatePlanner";
+import { PageLd } from "@/components/JsonLd";
 import { PageIntro } from "@/components/PageIntro";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { SectionScope } from "@/components/ui/SectionScope";
 import { Txt } from "@/components/ui/Txt";
 import { LEAD_DAYS, REVIEW_DAYS, SHELF_DAYS } from "@/lib/buyer-desk";
 
-export const generateMetadata = (): Promise<Metadata> =>
-  editableMeta({
-    title: "Order calendar: when to order winter boots",
-    description: `When to request samples and confirm bulk for northern and southern winter. Samples ${LEAD_DAYS.samples} days, production ${LEAD_DAYS.bulk}, delivery ${LEAD_DAYS.delivery}.`,
-    path: "/order-calendar",
-  });
+const META = {
+  title: "Order calendar: when to order winter boots",
+  description: `When to request samples and confirm bulk for northern and southern winter. Samples ${LEAD_DAYS.samples} days, production ${LEAD_DAYS.bulk}, delivery ${LEAD_DAYS.delivery}.`,
+  path: "/order-calendar",
+};
+
+export const generateMetadata = (): Promise<Metadata> => editableMeta(META);
 
 const STEPS = [
   [`${LEAD_DAYS.samples} days`, "Samples", "One pair of each style reaches you by express courier."],
@@ -33,6 +35,7 @@ const PATH = "/order-calendar";
 export default function OrderCalendarPage() {
   return (
     <>
+      <PageLd path={META.path} name={META.title} description={META.description} />
       <SectionScope id="intro" path={PATH}>
         <PageIntro
           crumbs={[{ href: "/", label: "Home" }, { href: "/buyer-desk", label: "Buyer desk" }, { label: "Order calendar" }]}

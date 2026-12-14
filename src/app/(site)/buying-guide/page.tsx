@@ -16,8 +16,8 @@ import { absoluteUrl, ORG_ID, SITE_NAME } from "@/lib/site";
  */
 const PATH = "/buying-guide";
 const META = {
-  title: "How to buy wholesale shoes from China: a buyer's guide",
-  description: `How ordering wholesale shoes from China works, step by step: MOQ (${MOQ_PAIRS} pairs per style), samples, lead times, payment, DDP, FOB and EXW shipping, and quality checks.`,
+  title: "How to buy wholesale shoes from China",
+  description: `Step-by-step guide to buying wholesale shoes from China: ${MOQ_PAIRS}-pair MOQ, 10-day samples, payment terms, DDP and FOB shipping, and QC checks.`,
   path: PATH,
 };
 export const generateMetadata = (): Promise<Metadata> => editableMeta(META);

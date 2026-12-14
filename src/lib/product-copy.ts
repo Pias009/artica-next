@@ -87,8 +87,8 @@ export function styleTitle(p: Product) {
   return long.length <= 47 ? long : `Wholesale ${lc(p.type)} – ${p.name}`;
 }
 
-/** Meta description: the style sentence, then the wholesale terms, within ~160 characters. */
+/** Meta description: the style sentence, then the wholesale terms, within 150 characters. */
 export function styleDescription(p: Product) {
   const full = `${p.desc}. Wholesale ${LINE_POSSESSIVE[p.line]} ${lc(p.type)} from ${MOQ_PAIRS} pairs, ${PACK} per case, ${p.sizes}.`;
-  return full.length <= 160 ? full : `${p.desc}. Wholesale from ${MOQ_PAIRS} pairs, ${PACK} per case, ${p.sizes}.`;
+  return full.length <= 150 ? full : `${p.desc}. Wholesale from ${MOQ_PAIRS} pairs, ${PACK} per case, ${p.sizes}.`;
 }

@@ -2,7 +2,7 @@ import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
 import { PageIntro } from "@/components/PageIntro";
 import { Icon } from "@/components/Icon";
-import { JsonLd } from "@/components/JsonLd";
+import { JsonLd, PageLd } from "@/components/JsonLd";
 import { OpenInquiryButton } from "@/components/OpenInquiryButton";
 import { AskInquiryButton } from "@/components/inquiry/AskInquiry";
 import { SectionScope } from "@/components/ui/SectionScope";
@@ -13,12 +13,13 @@ import { pageCopy } from "@/lib/content/live";
 import { FAQ } from "@/lib/faq";
 import { MOQ_CASES, MOQ_PAIRS, PACK } from "@/lib/products";
 
-export const generateMetadata = (): Promise<Metadata> =>
-  editableMeta({
-    title: "Wholesale footwear FAQ: MOQ, samples, payment",
-    description: `Answers for wholesale footwear buyers: ${MOQ_PAIRS}-pair MOQ, samples, payment terms, Net 30, letters of credit, DDP and FOB shipping, and defects.`,
-    path: "/faq",
-  });
+const META = {
+  title: "Wholesale footwear FAQ: MOQ, samples, payment",
+  description: `Answers for wholesale footwear buyers: ${MOQ_PAIRS}-pair MOQ, samples, payment terms, Net 30, letters of credit, DDP and FOB shipping, and defects.`,
+  path: "/faq",
+};
+
+export const generateMetadata = (): Promise<Metadata> => editableMeta(META);
 
 const CATEGORIES = FAQ;
 
@@ -47,6 +48,7 @@ export default function FaqPage() {
   const phone = pageCopy(PATH, "help.phone") ?? COMPANY.phone;
   return (
     <>
+      <PageLd path={META.path} name={META.title} description={META.description} />
       <JsonLd data={faqSchema()} />
       <PageIntro
         crumbs={[{ href: "/", label: "Home" }, { label: "Buyer FAQ" }]}

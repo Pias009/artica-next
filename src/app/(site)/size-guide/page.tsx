@@ -2,6 +2,7 @@ import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
+import { PageLd } from "@/components/JsonLd";
 import { OpenInquiryButton } from "@/components/OpenInquiryButton";
 import { PageIntro } from "@/components/PageIntro";
 import { EditableImage } from "@/components/ui/SectionData";
@@ -13,12 +14,13 @@ import { SIZE_CHART, sizeRange, sizeTable } from "@/lib/buyer-desk";
 import { LINE_LABEL, PACK, type ProductLine } from "@/lib/products";
 import { fill, SIZES, words } from "@/lib/site-words";
 
-export const generateMetadata = (): Promise<Metadata> =>
-  editableMeta({
-    title: "Shoe size guide: US, EU, UK and cm",
-    description: `Wholesale boot sizes in US, EU, UK and centimetres for men, women and kids, with the pairs of each size in a ${PACK}-pair case.`,
-    path: "/size-guide",
-  });
+const META = {
+  title: "Shoe size guide: US, EU, UK and cm",
+  description: `Wholesale boot sizes in US, EU, UK and centimetres for men, women and kids, with the pairs of each size in a ${PACK}-pair case.`,
+  path: "/size-guide",
+};
+
+export const generateMetadata = (): Promise<Metadata> => editableMeta(META);
 
 const LINES: ProductLine[] = ["men", "women", "kids"];
 
@@ -71,6 +73,7 @@ const COLUMNS = ["US", "EU", "UK", "Foot", "Per case"];
 export default function SizeGuidePage() {
   return (
     <>
+      <PageLd path={META.path} name={META.title} description={META.description} />
       <SectionScope id="intro" path={PATH}>
         <PageIntro
           crumbs={[{ href: "/", label: "Home" }, { href: "/buyer-desk", label: "Buyer desk" }, { label: "Size guide" }]}

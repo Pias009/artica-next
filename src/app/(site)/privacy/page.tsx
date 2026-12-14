@@ -1,14 +1,17 @@
 import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
+import { PageLd } from "@/components/JsonLd";
 import { LegalText } from "@/components/LegalText";
 import { PageIntro } from "@/components/PageIntro";
 import { COMPANY } from "@/lib/company";
 
-export const generateMetadata = (): Promise<Metadata> => editableMeta({
+const META = {
   title: "Privacy policy",
-  description: "What Chime Long collects when you send an inquiry or sign up for line sheets, why, and your rights.",
+  description: "What Chime Long collects from wholesale inquiries, line-sheet signups and buyer tools, how we use it, and your data privacy rights.",
   path: "/privacy",
-});
+};
+
+export const generateMetadata = (): Promise<Metadata> => editableMeta(META);
 
 // A working draft written from what the site actually collects: the client's lawyer reviews it before launch.
 const SECTIONS = [
@@ -96,6 +99,7 @@ const SECTIONS = [
 export default function PrivacyPage() {
   return (
     <>
+      <PageLd path={META.path} name={META.title} description={META.description} />
       <PageIntro crumbs={[{ href: "/", label: "Home" }, { label: "Privacy policy" }]} title="Privacy policy." text="What we collect, why, and what you can ask us to do with it." />
       <LegalText updated="November 10, 2026" sections={SECTIONS} path="/privacy" />
     </>

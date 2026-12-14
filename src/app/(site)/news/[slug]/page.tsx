@@ -11,7 +11,7 @@ import { OpenInquiryButton } from "@/components/OpenInquiryButton";
 import { SectionScope } from "@/components/ui/SectionScope";
 import { Txt } from "@/components/ui/Txt";
 import { COMPANY } from "@/lib/company";
-import { KIND_LABEL, plainText, summaryOf } from "@/lib/news/model";
+import { extractFaq, KIND_LABEL, plainText, summaryOf } from "@/lib/news/model";
 import { livePost, livePosts } from "@/lib/news/store";
 import { absoluteUrl, ORG_ID, pageMeta, SITE_NAME } from "@/lib/site";
 
@@ -27,7 +27,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await livePost((await params).slug);
   if (!post) return { title: "Post not found", robots: { index: false } };
-  const meta = pageMeta({ title: post.title, description: summaryOf(post, 160), path: `/news/${post.slug}`, ...(post.cover && { image: post.cover }) });
+  const meta = pageMeta({ title: post.title, description: summaryOf(post, 150), path: `/news/${post.slug}`, ...(post.cover && { image: post.cover }) });
   return {
     ...meta,
     openGraph: { ...meta.openGraph, type: "article", publishedTime: post.publishAt, modifiedTime: post.updatedAt, tags: post.tags },
@@ -49,6 +49,8 @@ export default async function PostPage({ params }: Props) {
   const newer = at > 0 ? all[at - 1] : undefined;
   const older = at >= 0 ? all[at + 1] : undefined;
   const author = post.author || `${SITE_NAME} team`;
+  const faqs = extractFaq(post.body);
+  const personAuthor = post.author && !/\bteam$/i.test(post.author.trim()) ? { "@type": "Person", name: post.author } : { "@id": ORG_ID };
 
   return (
     <>
@@ -57,13 +59,13 @@ export default async function PostPage({ params }: Props) {
           "@context": "https://schema.org",
           "@type": post.kind === "news" ? "NewsArticle" : "BlogPosting",
           headline: post.title,
-          description: summaryOf(post, 160),
+          description: summaryOf(post, 150),
           datePublished: post.publishAt,
           dateModified: post.updatedAt,
           mainEntityOfPage: url,
           url,
           ...(post.cover && { image: [absoluteUrl(post.cover)] }),
-          author: post.author ? { "@type": "Person", name: post.author } : { "@id": ORG_ID },
+          author: personAuthor,
           publisher: { "@id": ORG_ID },
           keywords: post.tags.join(", ") || undefined,
           articleSection: KIND_LABEL[post.kind],
@@ -71,6 +73,20 @@ export default async function PostPage({ params }: Props) {
           inLanguage: "en",
         }}
       />
+      {faqs.length > 0 && (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "@id": `${url}#faq`,
+            mainEntity: faqs.map((f) => ({
+              "@type": "Question",
+              name: f.q,
+              acceptedAnswer: { "@type": "Answer", text: f.a },
+            })),
+          }}
+        />
+      )}
       <JsonLd
         data={{
           "@context": "https://schema.org",

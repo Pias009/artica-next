@@ -1,6 +1,7 @@
 import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageLd } from "@/components/JsonLd";
 import { IntroImage } from "@/components/buyer/IntroImage";
 import { PageIntro } from "@/components/PageIntro";
 import { BusinessPlanner } from "@/components/planner/BusinessPlanner";
@@ -10,13 +11,14 @@ import { Txt } from "@/components/ui/Txt";
 import { LEAD_DAYS } from "@/lib/buyer-desk";
 import { MOQ_PAIRS } from "@/lib/products";
 
-export const generateMetadata = (): Promise<Metadata> =>
-  editableMeta({
-    title: "Business planner: plan a season of shoes from China",
-    description:
-      "Work out the order-by date for your market, what to buy for your budget, the landed cost per pair, your margin and the cash an import from China ties up. For new shops, growing stores and distributors.",
-    path: "/business-plan",
-  });
+const META = {
+  title: "Wholesale shoe season business planner",
+  description:
+    "Calculate your order-by date, stock budget, landed cost per pair, margin and cash flow for importing wholesale shoes from China.",
+  path: "/business-plan",
+};
+
+export const generateMetadata = (): Promise<Metadata> => editableMeta(META);
 
 const HOW = [
   [
@@ -46,6 +48,7 @@ const PATH = "/business-plan";
 export default function BusinessPlanPage() {
   return (
     <>
+      <PageLd path={META.path} name={META.title} description={META.description} />
       <SectionScope id="intro" path={PATH}>
         <PageIntro
           crumbs={[{ href: "/", label: "Home" }, { href: "/buyer-desk", label: "Buyer desk" }, { label: "Business planner" }]}

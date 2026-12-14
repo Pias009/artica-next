@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { IntroImage } from "@/components/buyer/IntroImage";
 import { Icon } from "@/components/Icon";
+import { PageLd } from "@/components/JsonLd";
 import { OpenInquiryButton } from "@/components/OpenInquiryButton";
 import { PageIntro } from "@/components/PageIntro";
 import { SectionHead } from "@/components/ui/SectionHead";
@@ -12,12 +13,13 @@ import { Txt } from "@/components/ui/Txt";
 import { REGISTRATION, VERIFY_STEPS } from "@/lib/buyer-desk";
 import { COMPANY, tel } from "@/lib/company";
 
-export const generateMetadata = (): Promise<Metadata> =>
-  editableMeta({
-    title: "Verify us: check a shoe supplier in China",
-    description: "Check Chime Long before you pay: company registration, a live factory tour, a company bank account only, and inspection before the balance.",
-    path: "/verify",
-  });
+const META = {
+  title: "Verify us: check a shoe supplier in China",
+  description: "Check Chime Long before you pay: company registration, a live factory tour, a company bank account only, and inspection before the balance.",
+  path: "/verify",
+};
+
+export const generateMetadata = (): Promise<Metadata> => editableMeta(META);
 
 /* Every word and photo here is the admin panel's to change (Pages → Verify us): each part is a SectionScope. */
 const PATH = "/verify";
@@ -25,6 +27,7 @@ const PATH = "/verify";
 export default function VerifyPage() {
   return (
     <>
+      <PageLd path={META.path} name={META.title} description={META.description} />
       <SectionScope id="intro" path={PATH}>
         <PageIntro
           crumbs={[{ href: "/", label: "Home" }, { href: "/buyer-desk", label: "Buyer desk" }, { label: "Verify us" }]}

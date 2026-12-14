@@ -21,9 +21,9 @@ import { LEAD, MOQ_PAIRS, PACK } from "@/lib/products";
 
 /** The page's own search title and description; the admin panel (Pages) can write over both. */
 const META = {
-  title: "About us: wholesale footwear supplier in Guangzhou since 2016",
+  title: "About Chime Long: Guangzhou shoe supplier",
   description:
-    "Guangzhou Chime Long Trading Co., Ltd. sources and exports wholesale shoes, boots and leather goods from Guangzhou and Wenzhou, with in-house sample development, production follow-up and quality control.",
+    "Guangzhou Chime Long exports wholesale boots and shoes since 2016, with in-house sampling, floor production tracking and batch inspection.",
   path: "/about",
 };
 
@@ -221,7 +221,7 @@ export default function AboutPage() {
       {/* what the team does for a buyer: small cards, one row of five on wide screens */}
       <Part id="h-services">
         <section aria-labelledby="h-services" className="mt-sec">
-          <SectionHead id="h-services" title="Your team on the ground in China." sub="One partner from the first sample to the sealed container, so doing business in China is simpler and more effective." />
+          <SectionHead id="h-services" title="Your team on the ground in China." sub="One partner from the first sample to the sealed container, keeping your production in China direct and predictable." />
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {SERVICES.map((v, i) => (
               <li key={v.title} className="rounded-card bg-tile p-5">

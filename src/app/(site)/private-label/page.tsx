@@ -17,7 +17,7 @@ import { MOQ_PAIRS, PRIVATE_LABEL_MIN } from "@/lib/products";
 /** The page's own search title and description; the admin panel (Pages) can write over both. */
 const META = {
     title: "Private label and OEM footwear manufacturing",
-    description: "Bespoke footwear development for private-label retailers and brands. MOQ from 600 pairs, custom outsoles, leathers, hardware and packaging.",
+    description: "Custom footwear manufacturing for private-label retailers and brands. MOQ from 600 pairs, with custom outsoles, leathers, hardware and boxes.",
     path: "/private-label",
   };
 
@@ -67,7 +67,7 @@ const CAPABILITIES: {
   {
     title: "Hardware and brand detailing",
     tag: "Branding",
-    desc: "Precision hardware finishes that stand up to salt, snow and moisture.",
+    desc: "Metal and trim finishes built to hold up in salt, snow and rain.",
     icon: "tag",
     items: [
       "Debossed genuine leather pull tabs",
@@ -171,14 +171,13 @@ export default function PrivateLabelPage() {
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
             <div>
               <Txt as="p" k="eyebrow" label="Small label" className="eyebrow">
-                Turnkey production
+                Full-cycle production
               </Txt>
               <SectionText as="h2" part="title" id="h-overview" className="type-section mt-3">
                 One partner, <em>sketch to shelf.</em>
               </SectionText>
               <SectionText part="sub" className="mt-5 max-w-[60ch] text-[16px] leading-relaxed text-ink-2">
-                We handle the whole product lifecycle: pattern design, cold-rated soles, selected leathers, and DDP customs
-                clearance to your warehouse door.
+                We handle pattern design, cold-rated soles, leather sourcing and DDP customs clearance to your warehouse door.
               </SectionText>
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <OpenInquiryButton buyerType="Private label brand" className="btn btn-dark">

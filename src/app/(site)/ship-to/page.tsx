@@ -1,6 +1,7 @@
 import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageLd } from "@/components/JsonLd";
 import { IntroImage } from "@/components/buyer/IntroImage";
 import { ShipToPicker } from "@/components/buyer/ShipToPicker";
 import { PageIntro } from "@/components/PageIntro";
@@ -9,13 +10,14 @@ import { SectionScope } from "@/components/ui/SectionScope";
 import { Txt } from "@/components/ui/Txt";
 import { MARKETS } from "@/lib/buyer-desk";
 
-export const generateMetadata = (): Promise<Metadata> =>
-  editableMeta({
-    title: "Wholesale footwear shipping by country",
-    description:
-      "Port, transit time, trade terms (DDP, FOB, EXW) and import rules for wholesale footwear shipped to North America, Europe, the UK, the Middle East and Australia.",
-    path: "/ship-to",
-  });
+const META = {
+  title: "Wholesale footwear shipping by country",
+  description:
+    "Arrival ports, transit times, DDP, FOB and EXW terms, and import rules for wholesale footwear shipped worldwide. Request a route quote.",
+  path: "/ship-to",
+};
+
+export const generateMetadata = (): Promise<Metadata> => editableMeta(META);
 
 /*
  * The words and photo are the admin panel's to change (Pages → Ships to your country): each part is a SectionScope,
@@ -26,6 +28,7 @@ const PATH = "/ship-to";
 export default function ShipToPage() {
   return (
     <>
+      <PageLd path={META.path} name={META.title} description={META.description} />
       <SectionScope id="intro" path={PATH}>
         <PageIntro
           crumbs={[{ href: "/", label: "Home" }, { href: "/buyer-desk", label: "Buyer desk" }, { label: "Ships to your country" }]}

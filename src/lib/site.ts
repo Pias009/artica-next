@@ -15,8 +15,8 @@ export const SITE_NAME = "Chime Long";
 export const DESCRIPTION =
   "Wholesale boots, sneakers and sandals from Guangzhou, China, for retailers and private-label brands. MOQ 300 pairs per style, samples in 10 days.";
 
-/** The home page's search title: what buyers type ("wholesale shoes", "boots supplier", "China") ahead of the name. */
-export const HOME_TITLE = "Wholesale Shoes & Boots Supplier in Guangzhou, China · Chime Long";
+/** The home page's search title: primary keywords upfront, kept under 60 characters. */
+export const HOME_TITLE = "Wholesale Shoes & Boots Supplier, China · Chime Long";
 
 /** "/catalog" → "https://…/catalog" */
 export const absoluteUrl = (path: string) => new URL(path, SITE_URL).toString();

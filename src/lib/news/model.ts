@@ -183,3 +183,41 @@ export function plainText(body: string) {
     .replace(/\s+/g, " ")
     .trim();
 }
+
+const stripInline = (text: string) =>
+  text
+    .replace(/\*\*(.+?)\*\*|\*(.+?)\*/g, "$1$2")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/**
+ * Pulls Q&A pairs out of a "## Frequently asked questions" (or "## FAQ") section so article pages can publish
+ * matching FAQPage structured data automatically. Each "### Question" pairs with the paragraphs/lists until the next heading.
+ */
+export function extractFaq(body: string): { q: string; a: string }[] {
+  const blocks = parseBody(body);
+  const start = blocks.findIndex((b) => b.type === "h2" && /^(frequently asked questions|faq)\b/i.test(b.text.trim()));
+  if (start < 0) return [];
+  const out: { q: string; a: string }[] = [];
+  let q = "";
+  let parts: string[] = [];
+  const push = () => {
+    if (q && parts.length) out.push({ q: stripInline(q), a: stripInline(parts.join(" ")) });
+    q = "";
+    parts = [];
+  };
+  for (let i = start + 1; i < blocks.length; i++) {
+    const b = blocks[i];
+    if (b.type === "h2") break;
+    if (b.type === "h3") {
+      push();
+      q = b.text;
+    } else if (q) {
+      if (b.type === "p" || b.type === "quote") parts.push(b.text);
+      else if (b.type === "ul" || b.type === "ol") parts.push(b.items.join(" "));
+    }
+  }
+  push();
+  return out;
+}

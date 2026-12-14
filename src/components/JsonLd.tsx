@@ -17,7 +17,7 @@ export function PageLd({
   description,
   main,
 }: {
-  type?: "WebPage" | "AboutPage" | "ContactPage";
+  type?: "WebPage" | "AboutPage" | "ContactPage" | "CollectionPage";
   path: string;
   name: string;
   description: string;

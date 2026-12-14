@@ -48,8 +48,8 @@ function view(s: CatalogState) {
       title: fill(w["season-title"], { season: t.name.toLowerCase() }),
       h1: fill(w["season-h1"], { season: t.name }),
       text: t.line,
-      // the terms only when they fit within ~160 characters
-      description: withTerms.length <= 160 ? withTerms : lead,
+      // the terms only when they fit within 150 characters
+      description: withTerms.length <= 150 ? withTerms : lead,
     };
   }
   if (s.features.length === 1 && s.line === "all" && only("features")) {

@@ -1,5 +1,6 @@
 import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
+import { PageLd } from "@/components/JsonLd";
 import { IntroImage } from "@/components/buyer/IntroImage";
 import { SeasonSignup } from "@/components/buyer/SeasonSignup";
 import { VisitRequest } from "@/components/buyer/VisitRequest";
@@ -10,12 +11,13 @@ import { SectionScope } from "@/components/ui/SectionScope";
 import { Txt } from "@/components/ui/Txt";
 import { TRADE_SHOWS } from "@/lib/buyer-desk";
 
-export const generateMetadata = (): Promise<Metadata> =>
-  editableMeta({
-    title: "Meet us: factory tours and trade shows",
-    description: "Tour the Chime Long factory on a live video call, visit us in Guangzhou, or meet the team at a trade show.",
-    path: "/meet",
-  });
+const META = {
+  title: "Meet us: factory tours and trade shows",
+  description: "Tour the Chime Long factory on a live video call, visit our Guangzhou showroom, or meet our trade team at upcoming footwear trade shows.",
+  path: "/meet",
+};
+
+export const generateMetadata = (): Promise<Metadata> => editableMeta(META);
 
 /* Every word and photo here is the admin panel's to change (Pages → Meet us): each part is a SectionScope. */
 const PATH = "/meet";
@@ -23,6 +25,7 @@ const PATH = "/meet";
 export default function MeetPage() {
   return (
     <>
+      <PageLd path={META.path} name={META.title} description={META.description} />
       <SectionScope id="intro" path={PATH}>
         <PageIntro
           crumbs={[{ href: "/", label: "Home" }, { href: "/buyer-desk", label: "Buyer desk" }, { label: "Meet us" }]}

@@ -1,5 +1,6 @@
 import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
+import { PageLd } from "@/components/JsonLd";
 import { ContainerPlanner } from "@/components/buyer/ContainerPlanner";
 import { IntroImage } from "@/components/buyer/IntroImage";
 import { PageIntro } from "@/components/PageIntro";
@@ -9,12 +10,13 @@ import { Txt } from "@/components/ui/Txt";
 import { CARTON, CONTAINERS } from "@/lib/buyer-desk";
 import { CASES_PER_PALLET, PACK } from "@/lib/products";
 
-export const generateMetadata = (): Promise<Metadata> =>
-  editableMeta({
-    title: "Shoe container planner: 20ft, 40ft, 40HC",
-    description: "Turn wholesale boot cases into pairs, pallets, volume and the container that fits: 20ft, 40ft or 40ft high cube.",
-    path: "/container-planner",
-  });
+const META = {
+  title: "Shoe container planner: 20ft, 40ft, 40HC",
+  description: "Turn wholesale boot cases into pairs, pallets, volume and the right 20ft, 40ft or 40HC container load. Start from your inquiry list.",
+  path: "/container-planner",
+};
+
+export const generateMetadata = (): Promise<Metadata> => editableMeta(META);
 
 /*
  * The words and photo are the admin panel's to change (Pages → Container planner): each part is a SectionScope. The
@@ -25,6 +27,7 @@ const PATH = "/container-planner";
 export default function ContainerPlannerPage() {
   return (
     <>
+      <PageLd path={META.path} name={META.title} description={META.description} />
       <SectionScope id="intro" path={PATH}>
         <PageIntro
           crumbs={[{ href: "/", label: "Home" }, { href: "/buyer-desk", label: "Buyer desk" }, { label: "Container planner" }]}

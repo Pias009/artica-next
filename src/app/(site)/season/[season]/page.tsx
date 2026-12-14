@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { HomePage } from "@/components/home/HomePage";
 import { loadContent } from "@/lib/content/store";
 import { isSeason, SEASON_IDS } from "@/lib/season";
+import { DESCRIPTION, HOME_TITLE, SITE_NAME } from "@/lib/site";
 
 /**
  * One home page per season, built ahead of time; proxy.ts serves "/" from the visitor's. Other values are turned away
@@ -18,10 +19,16 @@ export function generateStaticParams() {
 export async function generateMetadata(): Promise<Metadata> {
   // the home page's search title and description, if written in the admin panel (Pages → Home)
   const edit = (await loadContent()).pages["/"];
+  const title = edit?.title || HOME_TITLE;
+  const description = edit?.description || DESCRIPTION;
   return {
     alternates: { canonical: "/" },
-    ...(edit?.title && { title: { absolute: edit.title }, openGraph: { title: edit.title }, twitter: { title: edit.title } }),
+    ...(edit?.title && { title: { absolute: edit.title } }),
     ...(edit?.description && { description: edit.description }),
+    ...((edit?.title || edit?.description) && {
+      openGraph: { type: "website", siteName: SITE_NAME, locale: "en_US", url: "/", title, description },
+      twitter: { card: "summary_large_image", title, description },
+    }),
   };
 }
 

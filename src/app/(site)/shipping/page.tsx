@@ -26,7 +26,7 @@ const INCOTERMS = [
     code: "DDP",
     title: "Delivered duty paid",
     subtitle: "Recommended for most markets",
-    desc: "100% turnkey logistics. Chime Long covers ocean freight, customs tariffs, terminal fees, and inland trucking. The price quoted is the exact landed cost to your loading dock.",
+    desc: "Door-to-door freight with customs cleared. Chime Long covers ocean freight, tariffs, terminal fees and inland trucking. The price quoted is your landed cost to your loading dock.",
     bullets: [
       "No customs broker or import bond required by buyer",
       "Destination import duties and taxes included",
@@ -39,7 +39,7 @@ const INCOTERMS = [
     code: "FOB",
     title: "Free on board",
     subtitle: "Port of Ningbo or Shanghai",
-    desc: "Preferred by national department stores and retailers with proprietary global freight forwarder agreements and master ocean service contracts.",
+    desc: "For retailers and department stores that already work with their own freight forwarder and ocean contracts.",
     bullets: [
       "Goods cleared for export and loaded onto buyer's designated vessel",
       "Full export commercial invoice, packing list & COO provided",
@@ -52,11 +52,11 @@ const INCOTERMS = [
     code: "EXW",
     title: "Ex works",
     subtitle: "Collected at the factory gate",
-    desc: "Available for high-volume distributors consolidating multiple footwear and apparel lines in dedicated 40ft High Cube containers.",
+    desc: "For high-volume distributors consolidating footwear and apparel into dedicated 40ft High Cube containers.",
     bullets: [
       "Direct factory collection by buyer's logistics partner",
       "Export documentation prepared to buyer's forwarder format",
-      "Maximum cost efficiency for enterprise consolidation",
+      "Lowest unit cost when consolidating full containers",
       "Minimum order threshold: 2,400 pairs (200 cases)",
     ],
     recommended: false,

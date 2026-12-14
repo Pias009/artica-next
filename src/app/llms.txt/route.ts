@@ -1,4 +1,5 @@
 import { loadContent } from "@/lib/content/store";
+import { livePosts } from "@/lib/news/store";
 import { lc } from "@/lib/product-copy";
 import { categoryOf, LEAD, LINE_LABEL, MOQ_CASES, MOQ_PAIRS, PACK, PRIVATE_LABEL_MIN, products, type ProductLine } from "@/lib/products";
 import { absoluteUrl, SITE_NAME } from "@/lib/site";
@@ -16,11 +17,14 @@ const link = (name: string, path: string, note?: string) => `- [${name}](${absol
  * wholesale footwear gets our terms and styles right. Built from the same constants the pages use.
  */
 export async function GET() {
-  await loadContent();
+  const [content, posts] = await Promise.all([loadContent(), livePosts()]);
+  const visible = SITE_PAGES.filter((p) => content.pages[p.path]?.published !== false);
   const body = [
     `# ${SITE_NAME}`,
     "",
-    `> Factory-direct wholesale footwear from Guangzhou, China, for retailers, distributors and private-label brands worldwide: boots, sneakers, loafers, pumps and sandals for women, men and kids. ${products.length} styles, sold by the case.`,
+    `> Guangzhou Chime Long Trading Co., Ltd. is a factory-direct wholesale footwear supplier in Guangzhou, China, founded in 2016. Chime Long supplies wholesale boots, sneakers, loafers, pumps and sandals for women, men and kids to retailers, distributors and private-label brands worldwide across ${products.length} styles sold by the case.`,
+    "",
+    `Full single-file reference for AI retrieval: [llms-full.txt](${absoluteUrl("/llms-full.txt")})`,
     "",
     "## Wholesale terms",
     "",
@@ -30,13 +34,19 @@ export async function GET() {
     `- Quotes within ${LEAD.quote}; samples in ${parseInt(LEAD.samples, 10)} days; bulk production about ${parseInt(LEAD.bulk, 10)} days; delivery about ${parseInt(LEAD.delivery, 10)} days`,
     "- Ships worldwide on DDP, FOB or EXW terms",
     "",
-    ...SECTIONS.flatMap((s) => [`## ${s}`, "", ...SITE_PAGES.filter((p) => p.section === s).map((p) => link(p.name, p.path, p.summary)), ""]),
+    ...SECTIONS.flatMap((s) => {
+      const pages = visible.filter((p) => p.section === s);
+      return pages.length ? [`## ${s}`, "", ...pages.map((p) => link(p.name, p.path, p.summary)), ""] : [];
+    }),
     ...LINES.flatMap((line) => [
       `## ${LINE_LABEL[line]}'s styles`,
       "",
       ...products.filter((p) => p.line === line).map((p) => link(`${p.name} ${lc(p.type)}`, `/products/${p.slug}`, `${categoryOf(p)}, ${p.color.name.toLowerCase()}, ${p.sizes}`)),
       "",
     ]),
+    ...(content.pages["/news"]?.published !== false && posts.length
+      ? ["## News and buyer guides", "", ...posts.slice(0, 12).map((p) => link(p.title, `/news/${p.slug}`, p.excerpt || undefined)), ""]
+      : []),
   ].join("\n");
 
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });

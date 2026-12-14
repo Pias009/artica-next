@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cleanTags, isPostPhoto, isSlug, LIMITS, parseBody, parseInline, plainText, postState, readMinutes, safeHref, slugify, summaryOf } from "../src/lib/news/model.ts";
+import { cleanTags, extractFaq, isPostPhoto, isSlug, LIMITS, parseBody, parseInline, plainText, postState, readMinutes, safeHref, slugify, summaryOf } from "../src/lib/news/model.ts";
 import { SEED_POSTS } from "../scripts/news-seed-posts.mjs";
 
 test("slugs come from titles: lower case, dashes, no accents or symbols", () => {
@@ -96,4 +96,34 @@ test("the starter posts fit the post rules and use only allowed photos", () => {
     assert.ok(photos.length >= 1, `${p.slug}: has a photo in the text`);
   }
   assert.equal(SEED_POSTS.filter((p) => p.featured).length, 1);
+});
+
+test("extractFaq parses Q&A pairs from a Frequently asked questions section", () => {
+  const sample = [
+    "Intro text.",
+    "",
+    "## Frequently asked questions",
+    "",
+    "### What is the MOQ?",
+    "",
+    "The **minimum order** is [300 pairs](/buying-guide).",
+    "",
+    "### How fast do samples ship?",
+    "",
+    "Samples ship in 10 days.",
+    "",
+    "## Next steps",
+    "",
+    "### Ignored heading",
+    "",
+    "Outside FAQ.",
+  ].join("\n");
+  assert.deepEqual(extractFaq(sample), [
+    { q: "What is the MOQ?", a: "The minimum order is 300 pairs." },
+    { q: "How fast do samples ship?", a: "Samples ship in 10 days." },
+  ]);
+  for (const p of SEED_POSTS) {
+    assert.doesNotMatch(p.body, /—/);
+    assert.doesNotMatch(p.body, /\b(delve|tapestry|landscape|elevate|empower|unlock|navigate|crucial|pivotal|vital|testament|beacon|quietly|grounded in|furthermore|moreover)\b/i);
+  }
 });

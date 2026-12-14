@@ -11,7 +11,7 @@ export const FAQ: { name: string; faqs: { q: string; a: string }[] }[] = [
       },
       {
         q: `Can I customize the size breakdown per case?`,
-        a: `For orders under 1,000 pairs, cases ship in our proven standard size curves (e.g. Men US 7–13: 1-2-3-3-2-1). For orders of 1,000 pairs or more, we can calibrate custom case pack size ratios to match your specific regional or customer demographics.`,
+        a: `For orders under 1,000 pairs, cases ship in our standard size curves (e.g. Men US 7–13: 1-2-3-3-2-1). For orders of 1,000 pairs or more, we calibrate custom case pack size ratios to match your regional or customer size demand.`,
       },
       {
         q: `Can I split an order across two different colors?`,
@@ -32,7 +32,7 @@ export const FAQ: { name: string; faqs: { q: string; a: string }[] }[] = [
       },
       {
         q: `Can you supply physical leather and material swatch rings?`,
-        a: `Yes. We provide complete swatch ring kits including our 2.2mm waterproof cowhides, oiled nubucks, shearling trims, and rubber tread compound pucks free of charge to qualified retail buyers.`,
+        a: `We send swatch ring kits with 2.2 mm waterproof cowhide, oiled nubuck, shearling trim and rubber outsole samples free of charge to qualified trade buyers.`,
       },
     ],
   },
@@ -58,11 +58,11 @@ export const FAQ: { name: string; faqs: { q: string; a: string }[] }[] = [
     faqs: [
       {
         q: `What does DDP (Delivered Duty Paid) mean for our store?`,
-        a: `DDP means zero customs headaches for you. Where DDP is available for your country, Chime Long acts as the importer of record, handles import customs clearance at your destination, pays all import duties and harbor fees, and delivers directly to your loading dock. The price on your invoice is your final landed cost.`,
+        a: `DDP puts shipping and customs on us. Where DDP is available for your country, Chime Long acts as importer of record, clears customs, pays import duties and port fees, and delivers to your loading dock. The price on your invoice is your landed cost.`,
       },
       {
         q: `Can we use our own freight forwarder (FOB terms)?`,
-        a: `Absolutely. Major accounts frequently purchase on FOB terms (Port of Ningbo or Shanghai). We deliver the export cargo to your forwarder's CFS warehouse and provide all electronic EDI documentation.`,
+        a: `Yes. Larger accounts often buy on FOB terms (Port of Ningbo or Shanghai). We deliver the export cargo to your forwarder's CFS warehouse with full electronic EDI paperwork.`,
       },
       {
         q: `What happens if a pair arrives defective?`,

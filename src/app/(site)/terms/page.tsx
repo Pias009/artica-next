@@ -1,15 +1,18 @@
 import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
+import { PageLd } from "@/components/JsonLd";
 import { LegalText } from "@/components/LegalText";
 import { PageIntro } from "@/components/PageIntro";
 import { COMPANY } from "@/lib/company";
 import { MOQ_CASES, MOQ_PAIRS, PACK } from "@/lib/products";
 
-export const generateMetadata = (): Promise<Metadata> => editableMeta({
+const META = {
   title: "Terms of trade",
-  description: "Terms for using the Chime Long wholesale site and for quotes, samples, orders, inspection, delivery and claims.",
+  description: "Chime Long wholesale terms of trade for quotes, 300-pair MOQ orders, samples, inspection, DDP/FOB delivery and defect claims.",
   path: "/terms",
-});
+};
+
+export const generateMetadata = (): Promise<Metadata> => editableMeta(META);
 
 // A working draft: payment terms, the claims window and governing law are set by the client and their lawyer before launch.
 const SECTIONS = [
@@ -71,6 +74,7 @@ const SECTIONS = [
 export default function TermsPage() {
   return (
     <>
+      <PageLd path={META.path} name={META.title} description={META.description} />
       <PageIntro crumbs={[{ href: "/", label: "Home" }, { label: "Terms of trade" }]} title="Terms of trade." text="How quotes, samples, orders and deliveries work with us." />
       <LegalText updated="October 22, 2026" sections={SECTIONS} path="/terms" />
     </>

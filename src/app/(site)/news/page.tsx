@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/Icon";
+import { PageLd } from "@/components/JsonLd";
 import { PostCardTile, PostLead, PostRow } from "@/components/news/PostCards";
 import { PageIntro } from "@/components/PageIntro";
 import { SectionScope } from "@/components/ui/SectionScope";
@@ -72,6 +73,12 @@ export default async function NewsPage({ searchParams }: Props) {
 
   return (
     <>
+      <PageLd
+        type="CollectionPage"
+        path={PATH}
+        name={kind === "blog" ? "Blog: advice for footwear buyers" : kind === "news" ? "Factory news and updates" : "News and blog"}
+        description="Daily updates from Chime Long: new styles, factory and season news, trade shows, and practical advice for wholesale footwear buyers."
+      />
       <SectionScope id="intro" path={PATH}>
         <PageIntro
           crumbs={[{ href: "/", label: "Home" }, { label: "News & blog" }]}
