@@ -102,6 +102,9 @@ export async function POST(req: Request) {
     tools,
     activeTools: MODE_TOOLS[mode],
     stopWhen: isStepCount(4),
+    // two rounds of tool calls at most, then the model must write: a light model would otherwise keep looking things
+    // up until the steps run out and send only cards, with no answer (each round also adds a full model call)
+    prepareStep: ({ stepNumber }) => (stepNumber >= 2 ? { toolChoice: "none" } : undefined),
     maxOutputTokens: 600,
     temperature: 0.4,
     // the fallback model (model.ts) handles a busy provider; retrying the same one only adds waiting
