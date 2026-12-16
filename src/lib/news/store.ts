@@ -49,10 +49,15 @@ const cardOf = (d: Omit<PostDoc, "body">): Omit<Post, "body"> => ({
   updatedAt: new Date(d.updatedAt).toISOString(),
 });
 
+/*
+ * The cached reads throw on a database error instead of answering "nothing": unstable_cache keeps what a read returns
+ * (on Vercel across deploys too), so a read that failed once, on a cold start, kept showing "not found" for posts that
+ * were there. A thrown read is not kept; the live* functions below catch it.
+ */
+
 /** Every published post without its body (newest first), with its reading time worked out once. */
 async function readCards(): Promise<PostCard[]> {
-  try {
-    const docs = await posts()
+  const docs = await posts()
       .aggregate<Omit<PostDoc, "body"> & { words: number }>([
         { $match: { status: "published" } },
         { $sort: { publishAt: -1 } },
@@ -61,38 +66,42 @@ async function readCards(): Promise<PostCard[]> {
         { $project: { body: 0 } },
       ])
       .toArray();
-    return docs.map(({ words, ...d }) => ({ ...cardOf(d), minutes: Math.max(1, Math.round(words / 220)) }));
+  return docs.map(({ words, ...d }) => ({ ...cardOf(d), minutes: Math.max(1, Math.round(words / 220)) }));
+}
+
+async function readPost(slug: string): Promise<Post | null> {
+  const d = await posts().findOne({ slug, status: "published" });
+  return d ? toPost(d) : null;
+}
+
+// v2: the v1 entries could hold a failed read's empty answer
+const cachedCards = unstable_cache(readCards, ["news-cards-v2"], { tags: [NEWS_TAG], revalidate: 300 });
+const cachedPost = unstable_cache(readPost, ["news-post-v2"], { tags: [NEWS_TAG], revalidate: 300 });
+
+/** The posts visitors can read now, newest first. */
+export async function livePosts(kind?: PostKind): Promise<PostCard[]> {
+  if (!dbReady()) return [];
+  const now = Date.now();
+  try {
+    return (await cachedCards()).filter((p) => isLive(p, now) && (!kind || p.kind === kind));
   } catch (e) {
     console.error("[news] list read failed", e);
     return [];
   }
 }
 
-async function readPost(slug: string): Promise<Post | null> {
+/** One live post, or null (unknown, a draft, or not out yet). */
+export async function livePost(slug: string): Promise<(Post & { minutes: number }) | null> {
+  if (!dbReady()) return null;
   try {
-    const d = await posts().findOne({ slug, status: "published" });
-    return d ? toPost(d) : null;
+    // "no such post" is cached like any answer: ask the database itself before showing a 404, so a post saved since
+    // (or a cached miss) is never a dead link. An unknown address costs one indexed lookup.
+    const p = (await cachedPost(slug)) ?? (await readPost(slug));
+    return p && isLive(p) ? { ...p, minutes: readMinutes(p.body) } : null;
   } catch (e) {
     console.error("[news] post read failed", e);
     return null;
   }
-}
-
-const cachedCards = unstable_cache(readCards, ["news-cards-v1"], { tags: [NEWS_TAG], revalidate: 300 });
-const cachedPost = unstable_cache(readPost, ["news-post-v1"], { tags: [NEWS_TAG], revalidate: 300 });
-
-/** The posts visitors can read now, newest first. */
-export async function livePosts(kind?: PostKind): Promise<PostCard[]> {
-  if (!dbReady()) return [];
-  const now = Date.now();
-  return (await cachedCards()).filter((p) => isLive(p, now) && (!kind || p.kind === kind));
-}
-
-/** One live post, or null (unknown, a draft, or not out yet). */
-export async function livePost(slug: string): Promise<(Post & { minutes: number }) | null> {
-  if (!dbReady()) return null;
-  const p = await cachedPost(slug);
-  return p && isLive(p) ? { ...p, minutes: readMinutes(p.body) } : null;
 }
 
 /** Every post, drafts and scheduled ones included, for the admin panel (uncached). */
