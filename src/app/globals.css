@@ -932,6 +932,23 @@ main:has(> #hero) {
 html[data-season] {
   background: #ffffff;
 }
+
+/*
+ * Words written once per season (the About page's standards, components/about/SeasonStandards.tsx): every version is
+ * in the markup, only the one for <html data-season> shows. Before the theme script runs, the default season's shows.
+ */
+[data-season-only] {
+  display: none;
+}
+html:not([data-season]) [data-season-only="winter"],
+html[data-season="spring"] [data-season-only="spring"],
+html[data-season="summer"] [data-season-only="summer"],
+html[data-season="rainy"] [data-season-only="rainy"],
+html[data-season="autumn"] [data-season-only="autumn"],
+html[data-season="winter"] [data-season-only="winter"],
+html[data-season="holiday"] [data-season-only="holiday"] {
+  display: block;
+}
 html[data-season] body {
   background: transparent;
 }

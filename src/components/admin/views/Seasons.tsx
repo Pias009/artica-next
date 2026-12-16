@@ -14,6 +14,7 @@ import { saveSeasonCopyAction, saveSeasonsAction } from "@/app/admin/content-act
 import type { SiteContent } from "@/lib/content/model";
 import { SEASON_DATA } from "@/lib/season";
 import { CAMPAIGNS } from "@/components/home/EditorialCampaignBanner";
+import { STANDARDS } from "@/lib/about-standards";
 import type { SeasonId } from "@/lib/season";
 
 const MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
@@ -168,6 +169,7 @@ export function Seasons() {
             label={CAMPAIGNS[editing].label}
             hero={HERO_SEASON_COPY[editing]}
             campaign={CAMPAIGNS[editing]}
+            about={STANDARDS[editing]}
             value={copy[editing] ?? {}}
             styles={styles}
             pending={copySaver.pending}

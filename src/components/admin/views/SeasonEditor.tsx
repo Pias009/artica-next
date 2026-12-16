@@ -8,17 +8,20 @@ import { uploadImage } from "../upload-image";
 import type { SeasonCampaignConfig } from "@/components/home/EditorialCampaignBanner";
 import type { HeroSeasonCopy } from "@/components/home/HeroSpotlight";
 import { CAMPAIGN_PHOTOS, type SeasonCopy } from "@/lib/season-copy";
+import type { Check, Pillar, Standards, StandardsEdit } from "@/lib/about-standards";
 
 type Style = { slug: string; name: string; line: string };
 
 /**
- * One season's words and photo: the hero (badge, headline, line) and the campaign banner (tag, headline, line, accent
- * colour, photo, styles shown worn). Each box shows the built-in words faded; an empty box keeps them.
+ * One season's words and photo: the hero (badge, headline, line), the campaign banner (tag, headline, line, accent
+ * colour, photo, styles shown worn) and the About page's standards (heading, line, four standards, the checks). Each
+ * box shows the built-in words faded; an empty box keeps them.
  */
 export function SeasonEditor({
   label,
   hero,
   campaign,
+  about,
   value,
   styles,
   pending,
@@ -28,6 +31,7 @@ export function SeasonEditor({
   label: string;
   hero: HeroSeasonCopy;
   campaign: SeasonCampaignConfig;
+  about: Standards;
   value: SeasonCopy;
   styles: Style[];
   pending: boolean;
@@ -36,13 +40,26 @@ export function SeasonEditor({
 }) {
   const [h, setH] = useState(value.hero ?? {});
   const [c, setC] = useState(value.campaign ?? {});
+  const [a, setA] = useState<StandardsEdit>(value.about ?? {});
+  const setPillar = (i: number, k: keyof Pillar, v: string) => {
+    const list = Array.from({ length: about.pillars.length }, (_, j) => ({ ...a.pillars?.[j] }));
+    list[i][k] = v;
+    setA({ ...a, pillars: list });
+  };
+  const setCheck = (i: number, k: keyof Check, v: string) => {
+    const list = Array.from({ length: about.checks.length }, (_, j) => ({ ...a.checks?.[j] }));
+    list[i][k] = v;
+    setA({ ...a, checks: list });
+  };
   const [uploading, setUploading] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const image = c.image || campaign.image;
   const accent = c.accentColor || campaign.accentColor;
   const worn = c.wornSlugs?.length ? c.wornSlugs : campaign.wornSlugs;
-  const dirty = JSON.stringify({ hero: h, campaign: c }) !== JSON.stringify({ hero: value.hero ?? {}, campaign: value.campaign ?? {} });
+  const dirty =
+    JSON.stringify({ hero: h, campaign: c }) !== JSON.stringify({ hero: value.hero ?? {}, campaign: value.campaign ?? {} }) ||
+    JSON.stringify(filled(a)) !== JSON.stringify(filled(value.about ?? {}));
 
   const upload = async (f: File) => {
     setUploadError(null);
@@ -167,6 +184,32 @@ export function SeasonEditor({
         </div>
       </section>
 
+      <section aria-label={`${label} About page`} className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
+        <h3 className="text-[14px] font-semibold">About page: standards</h3>
+        <p className="-mt-2 text-[12.5px] text-ink/55">The &ldquo;{about.title}&rdquo; section on the About page, while it&apos;s {label.toLowerCase()} for the visitor.</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Heading" value={a.title ?? ""} max={70} placeholder={about.title} onChange={(v) => setA({ ...a, title: v })} />
+          <Field label="Line under the heading" value={a.sub ?? ""} max={140} placeholder={about.sub} onChange={(v) => setA({ ...a, sub: v })} />
+        </div>
+        {about.pillars.map((p, i) => (
+          <fieldset key={i} className="grid min-w-0 gap-3 rounded-2xl bg-white/50 p-3 ring-1 ring-ink/5">
+            <legend className="px-1 text-[12.5px] font-semibold text-ink/70">Standard {i + 1}</legend>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Tag" value={a.pillars?.[i]?.tag ?? ""} max={30} placeholder={p.tag} onChange={(v) => setPillar(i, "tag", v)} />
+              <Field label="Title" value={a.pillars?.[i]?.title ?? ""} max={50} placeholder={p.title} onChange={(v) => setPillar(i, "title", v)} />
+            </div>
+            <Field label="Text" value={a.pillars?.[i]?.text ?? ""} max={200} multiline placeholder={p.text} onChange={(v) => setPillar(i, "text", v)} />
+          </fieldset>
+        ))}
+        <Field label="Checks heading" value={a.checksTitle ?? ""} max={40} placeholder={about.checksTitle} onChange={(v) => setA({ ...a, checksTitle: v })} />
+        {about.checks.map((t, i) => (
+          <div key={i} className="grid gap-3 sm:grid-cols-2">
+            <Field label={`Check ${i + 1}`} value={a.checks?.[i]?.name ?? ""} max={40} placeholder={t.name} onChange={(v) => setCheck(i, "name", v)} />
+            <Field label={`Check ${i + 1}: what it confirms`} value={a.checks?.[i]?.result ?? ""} max={120} placeholder={t.result} onChange={(v) => setCheck(i, "result", v)} />
+          </div>
+        ))}
+      </section>
+
       {error && <p className="rounded-2xl bg-danger px-4 py-2 text-[13px] font-medium text-white">{error}</p>}
       <div className="sticky bottom-0 flex items-center justify-between gap-3 bg-[#f4f4f2]/95 py-3">
         <button
@@ -174,15 +217,28 @@ export function SeasonEditor({
           onClick={() => {
             setH({});
             setC({});
+            setA({});
           }}
           className="min-h-10 px-2 text-[13px] font-semibold text-ink/60 hover:text-ink"
         >
           Back to the built-in words
         </button>
-        <button type="button" disabled={!dirty || pending} onClick={() => onSave({ hero: h, campaign: c })} className="min-h-10 rounded-full bg-ink px-5 text-[13.5px] font-semibold text-white disabled:opacity-40">
+        <button type="button" disabled={!dirty || pending} onClick={() => onSave({ hero: h, campaign: c, about: a })} className="min-h-10 rounded-full bg-ink px-5 text-[13.5px] font-semibold text-white disabled:opacity-40">
           {pending ? "Publishing…" : `Publish ${label.toLowerCase()}`}
         </button>
       </div>
     </div>
   );
+}
+
+/** The About edit with its empty boxes left out, to tell a real change from a box typed in and cleared. */
+function filled(a: StandardsEdit) {
+  const strip = (o?: Record<string, string | undefined>) => Object.fromEntries(Object.entries(o ?? {}).filter(([, x]) => x?.trim()));
+  // empty items at the end mean nothing: [{tag}, {}] is the same edit as [{tag}]
+  const list = (l?: Record<string, string | undefined>[]) => {
+    const out = (l ?? []).map(strip);
+    while (out.length && !Object.keys(out[out.length - 1]).length) out.pop();
+    return out;
+  };
+  return { ...strip({ title: a.title, sub: a.sub, checksTitle: a.checksTitle }), pillars: list(a.pillars), checks: list(a.checks) };
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { AboutGallery } from "@/components/about/AboutGallery";
 import { SewingFilm, WalkFilm } from "@/components/about/AboutFilms";
+import { SeasonStandards } from "@/components/about/SeasonStandards";
 import { AboutHero } from "@/components/about/AboutHero";
 import { ProcessSteps, type Step } from "@/components/about/ProcessSteps";
 import { Icon } from "@/components/Icon";
@@ -67,36 +68,6 @@ const TERMS: [string, string][] = [
   ["Minimum order", `${MOQ_PAIRS} pairs per style`],
   ["Case pack", `${PACK} pairs, mixed size run`],
   ["Quote", `Within ${days(LEAD.quote)}`],
-];
-
-// Plain claims only: no certificates, test codes or figures the company can't show on paper
-const PILLARS = [
-  {
-    title: "Selected leathers",
-    subtitle: "Leather and suede",
-    desc: "Cowhide leathers and suedes chosen for each style, and checked before they are cut.",
-  },
-  {
-    title: "Soles made for winter",
-    subtitle: "Cold-rated",
-    desc: "Rubber soles that stay flexible and keep their grip when the weather turns cold.",
-  },
-  {
-    title: "Waterproof construction",
-    subtitle: "Waterproof",
-    desc: "Our waterproof styles are built with a sealed inner lining and taped seams to keep water out.",
-  },
-  {
-    title: "Warm linings",
-    subtitle: "Built for warmth",
-    desc: "Insulated linings and footbeds that help keep feet warm on cold ground.",
-  },
-];
-
-const CHECKS = [
-  { label: "Waterproof test", result: "Checked that water stays out" },
-  { label: "Cold rating test", result: "Checked for warmth and flexibility in the cold" },
-  { label: "Check before shipping", result: "Each order is inspected before it is packed" },
 ];
 
 /** A pair from leather to container, with the floor's own photo of each step. */
@@ -410,53 +381,9 @@ export default function AboutPage() {
         </section>
       </Part>
 
-      {/* the standards, laid out as a spec sheet */}
+      {/* the standards, laid out as a spec sheet, in the visitor's season (words per season: admin → Seasons) */}
       <Part id="h-standards">
-        <section aria-labelledby="h-standards" className="mt-sec">
-          <SectionHead id="h-standards" title="Built for the cold." sub="Waterproof, cold-rated, and checked before they ship." />
-          <div className="grid gap-12 border-t border-ink pt-8 lg:grid-cols-12 lg:gap-16">
-            <dl className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-7">
-              {PILLARS.map((p, i) => (
-                <div key={p.title}>
-                  <dt>
-                    <Txt k={`pillar-${i + 1}-tag`} label={`Standard ${i + 1}: tag`} className="block text-[13px] font-semibold text-brand">
-                      {p.subtitle}
-                    </Txt>
-                    <Txt k={`pillar-${i + 1}-title`} label={`Standard ${i + 1}: title`} className="mt-1.5 block text-[17px] font-semibold">
-                      {p.title}
-                    </Txt>
-                  </dt>
-                  <dd className="mt-2 text-[14.5px] leading-relaxed text-ink-2">
-                    <Txt k={`pillar-${i + 1}-text`} label={`Standard ${i + 1}: text`}>
-                      {p.desc}
-                    </Txt>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <div className="lg:col-span-5">
-              <Txt as="h3" k="tests-title" label="Tests: heading" className="block text-[14px] font-semibold text-ink-2">
-                What we check
-              </Txt>
-              <dl className="mt-3 border-t border-line">
-                {CHECKS.map((t, i) => (
-                  <div key={t.label} className="border-b border-line py-3.5">
-                    <dt>
-                      <Txt k={`test-${i + 1}-name`} label={`Test ${i + 1}: what it checks`} className="text-[15px] font-semibold">
-                        {t.label}
-                      </Txt>
-                    </dt>
-                    <dd className="mt-0.5 text-[14px] text-ink-2">
-                      <Txt k={`test-${i + 1}-result`} label={`Test ${i + 1}: result`}>
-                        {t.result}
-                      </Txt>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </div>
-        </section>
+        <SeasonStandards />
       </Part>
 
       <Part id="h-close">

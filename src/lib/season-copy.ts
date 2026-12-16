@@ -1,14 +1,17 @@
 /*
  * The words and photo each season shows on the home page, editable in the admin panel (Seasons): the hero's badge,
  * headline and line, and the campaign banner's tag, headline, line, accent colour, photo and the styles shown worn.
- * Only what the admin changed is stored; everything else stays as built (HeroSpotlight, EditorialCampaignBanner).
+ * Also the About page's standards section. Only what the admin changed is stored; everything else stays as built
+ * (HeroSpotlight, EditorialCampaignBanner, about-standards.ts).
  */
 
+import type { StandardsEdit } from "./about-standards";
 import type { SeasonId } from "./season";
 
 export type HeroCopy = { eyebrowBadge: string; headlineLead: string; headlineAccent: string; description: string };
 export type CampaignCopy = { seasonTag: string; headlineLead: string; headlineAccent: string; description: string; accentColor: string; image: string; alt: string; wornSlugs: string[] };
-export type SeasonCopy = { hero?: Partial<HeroCopy>; campaign?: Partial<CampaignCopy> };
+/** `about`: the About page's standards section for this season (about-standards.ts). */
+export type SeasonCopy = { hero?: Partial<HeroCopy>; campaign?: Partial<CampaignCopy>; about?: StandardsEdit };
 export type SeasonCopyMap = Partial<Record<SeasonId, SeasonCopy>>;
 
 /** Layers the admin's words over the built-in ones; empty fields keep the built-in text. */

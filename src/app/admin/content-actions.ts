@@ -15,6 +15,7 @@ import { can, type Permission } from "@/lib/admin/roles";
 import { ProductsPayload } from "@/lib/admin/product-schema";
 import { normalTrackerId, TRACKER_IDS, trackerIdOk, type TrackerId } from "@/lib/marketing/model";
 import { SEASON_IDS } from "@/lib/season";
+import { CHECK_COUNT, PILLAR_COUNT, type StandardsEdit } from "@/lib/about-standards";
 import { EDITABLE_PAGES } from "@/lib/site-pages";
 import { SAFE_LINK } from "@/lib/site-words";
 
@@ -213,10 +214,35 @@ const SeasonCopyEdit = z.object({
       wornSlugs: z.array(z.string().regex(/^[a-z0-9-]{1,60}$/)).max(4).optional(),
     })
     .optional(),
+  about: z
+    .object({
+      title: words(70),
+      sub: words(140),
+      checksTitle: words(40),
+      pillars: z.array(z.object({ tag: words(30), title: words(50), text: words(200) })).max(PILLAR_COUNT).optional(),
+      checks: z.array(z.object({ name: words(40), result: words(120) })).max(CHECK_COUNT).optional(),
+    })
+    .optional(),
 });
 const SeasonCopy = z.partialRecord(season, SeasonCopyEdit);
 
-/** Each season's hero and campaign words and photo (Seasons). Only filled fields are kept. */
+/** The About section's edit with empty words dropped; lists keep their positions (item 2 stays item 2). Undefined when empty. */
+function cleanAbout(a: z.infer<typeof SeasonCopyEdit>["about"]): StandardsEdit | undefined {
+  if (!a) return undefined;
+  const strip = <T extends Record<string, string | undefined>>(o: T) => Object.fromEntries(Object.entries(o).filter(([, x]) => x)) as Partial<T>;
+  const list = <T extends Record<string, string | undefined>>(l?: T[]) => {
+    const out = (l ?? []).map(strip);
+    return out.some((o) => Object.keys(o).length) ? out : undefined;
+  };
+  const own: StandardsEdit = { ...strip({ title: a.title, sub: a.sub, checksTitle: a.checksTitle }) };
+  const pillars = list(a.pillars);
+  const checks = list(a.checks);
+  if (pillars) own.pillars = pillars;
+  if (checks) own.checks = checks;
+  return Object.keys(own).length ? own : undefined;
+}
+
+/** Each season's hero and campaign words and photo, and its About page standards (Seasons). Only filled fields are kept. */
 export async function saveSeasonCopyAction(copy: unknown) {
   return save(["seasons"], SeasonCopy, copy, "season words", (v) => {
     // the headline's first part runs into its coloured end: it keeps the space between them
@@ -227,7 +253,8 @@ export async function saveSeasonCopyAction(copy: unknown) {
       Object.entries(v).flatMap(([id, c]) => {
         const hero = clean(c?.hero);
         const campaign = clean(c?.campaign);
-        const keep = { ...(hero && Object.keys(hero).length && { hero }), ...(campaign && Object.keys(campaign).length && { campaign }) };
+        const about = cleanAbout(c?.about);
+        const keep = { ...(hero && Object.keys(hero).length && { hero }), ...(campaign && Object.keys(campaign).length && { campaign }), ...(about && { about }) };
         return Object.keys(keep).length ? [[id, keep]] : [];
       }),
     );
