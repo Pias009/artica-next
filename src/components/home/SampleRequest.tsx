@@ -108,10 +108,10 @@ export function SampleRequest() {
             eyebrow="Samples"
             title={
               <>
-                Order <em>samples first.</em>
+                Order shoe samples <em>before you buy in bulk.</em>
               </>
             }
-            sub={`Check fit, leather and finish in your own hands. Samples reach you in about ${LEAD.samples.replace("d", "")} days.`}
+            sub={`One pair of each style reaches you in about ${LEAD.samples.replace("d", "")} days, so you can check the fit, leather and finish yourself.`}
             className="mb-8!"
           />
           <div className="flex items-baseline justify-between gap-3">

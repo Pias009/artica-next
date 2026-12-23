@@ -174,7 +174,7 @@ const PROGRAMS: Program[] = [
     tab: "Chain & department store",
     icon: "grid",
     buyer: "Retailer",
-    headline: "Volume across your doors, on your schedule.",
+    headline: "Volume orders, planned around your delivery dates.",
     first: { value: `${fmt(5 * 100 * PACK)} pairs`, note: "Example: 5 styles × 100 cases" },
     facts: [
       ["Pricing", `Tier pricing from ${fmt(TIER)} pairs`],
@@ -269,7 +269,7 @@ export function BuyerTypes() {
             Who we supply, <em>and how they order.</em>
           </>
         }
-        sub="Pick your kind of business to see a typical first order."
+        sub={`Chime Long is a wholesale footwear supplier in Guangzhou, China. Since 2016 we have exported women's, men's and kids' shoes and boots to retailers, distributors and private-label brands, from ${MOQ_PAIRS} pairs per style. Pick your kind of business to see a typical first order.`}
       />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,4fr)_minmax(0,9fr)]">

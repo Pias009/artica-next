@@ -32,7 +32,7 @@ export default function VerifyPage() {
         <PageIntro
           crumbs={[{ href: "/", label: "Home" }, { href: "/buyer-desk", label: "Buyer desk" }, { label: "Verify us" }]}
           title="Check your shoe supplier before you pay."
-          text="Buying from a new supplier overseas takes trust. Here is every way to check us before the first deposit."
+          text="If you haven't bought from us before, here is every way to check us before the first deposit."
           aside={<IntroImage src="/images/hero-gallery-bg.jpg" alt="Chime Long branded shoe boxes stacked in the studio" />}
         />
       </SectionScope>

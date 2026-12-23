@@ -113,9 +113,11 @@ export function LookbookFittingBanner() {
         <div>
           <Txt as="p" k="eyebrow" label="Small label above" className="eyebrow">Lookbook FW26</Txt>
           <SectionText as="h2" part="title" id="h-lookbook-fit" className="type-section mt-3">
-            See it <em>on foot.</em>
+            FW26 boots <em>on foot.</em>
           </SectionText>
-          <SectionText part="sub" className="mt-3 max-w-[52ch] text-[17px] text-ink-2" />
+          <SectionText part="sub" className="mt-3 max-w-[52ch] text-[17px] text-ink-2">
+            Women&apos;s, men&apos;s and kids&apos; boots shown worn, so you can judge the height and shape on the leg.
+          </SectionText>
         </div>
         <div role="tablist" aria-label="Filter looks" className="glass inline-flex max-w-full overflow-x-auto rounded-full p-1 scrollbar-none">
           {FILTERS.map((f) => {

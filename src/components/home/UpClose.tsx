@@ -173,7 +173,7 @@ export function UpClose() {
         <div className="mb-7 flex flex-wrap items-end justify-between gap-6 md:mb-9">
           <div className="max-w-[640px]">
             <SectionText as="h2" part="title" id="h-close" className="type-section mt-3">
-              Look closer. <em>Every stitch</em> inspected.
+              Inside the Nord <em>leather lace-up boot.</em>
             </SectionText>
             <SectionText part="sub" className="mt-2.5 text-[15px] leading-relaxed text-ink-2 md:text-[16px]">
               Tap a point on the boot to zoom in, or switch on the loupe to see the leather grain up close.
@@ -221,11 +221,11 @@ export function UpClose() {
                   ]),
                   ["full-view", "Viewer: label with no point picked", "Full view"],
                   ["tap", "Viewer: hint with no point picked", "Tap a point to zoom in"],
-                  ["angle-1", "Viewer: first angle button", "Lateral View"],
-                  ["angle-2", "Viewer: second angle button", "Medial Zip"],
+                  ["angle-1", "Viewer: first angle button", "Outer side"],
+                  ["angle-2", "Viewer: second angle button", "Zip side"],
                   ["loupe", "Viewer: loupe button", "Loupe"],
                   ["loupe-close", "Viewer: loupe button when on", "Close loupe"],
-                  ["overview", "Viewer: zoom-out button", "1× Overview"],
+                  ["overview", "Viewer: zoom-out button", "Full view"],
                   ["rating", "Viewer: rating tag", "Rated −25°C"],
                   ["hint-mouse", "Loupe hint (mouse)", "Move the cursor over the boot to inspect it"],
                   ["hint-touch", "Loupe hint (touch)", "Drag a finger over the boot to inspect it"],
@@ -373,7 +373,7 @@ export function UpClose() {
                         : "text-ink-2 hover:text-ink"
                     }`}
                   >
-                    {text("angle-1", "Lateral View")}
+                    {text("angle-1", "Outer side")}
                   </button>
                   <button
                     type="button"
@@ -389,7 +389,7 @@ export function UpClose() {
                         : "text-ink-2 hover:text-ink"
                     }`}
                   >
-                    {text("angle-2", "Medial Zip")}
+                    {text("angle-2", "Zip side")}
                   </button>
                 </div>
 
@@ -418,7 +418,7 @@ export function UpClose() {
                     className="hidden items-center gap-1 rounded-full border border-ink/10 bg-white/85 px-2.5 py-1.5 sm:inline-flex text-[13px] font-semibold text-ink-2 shadow-soft backdrop-blur-sm transition-all hover:bg-white hover:text-ink hover:shadow-xs"
                     title="Reset to full view"
                   >
-                    <span>{text("overview", "1× Overview")}</span>
+                    <span>{text("overview", "Full view")}</span>
                   </button>
                 </div>
               </div>

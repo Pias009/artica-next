@@ -52,14 +52,14 @@ export function ShowroomVisit() {
           className="mb-0! md:mb-0!"
           title={
             <>
-              Visit the <em>showroom.</em>
+              Visit our <em>Guangzhou showroom.</em>
             </>
           }
-          sub="Every style in the range on one floor, so a buying trip takes a day, not a week."
+          sub="Every style in the range on one floor, so a buying trip takes a day."
         />
         <ul className="mt-6 grid gap-3 text-[15px] text-ink-2">
           {[
-            ["see", "Feel the leather and the build of every style in hand."],
+            ["see", "Handle every style and check the leather and the build."],
             ["team", "Meet the team that develops your samples and checks your order."],
             ["where", "Offices in Guangzhou and Wenzhou, China's two shoemaking centres."],
           ].map(([k, t]) => (
@@ -120,10 +120,10 @@ export function FloorStrip() {
         id="h-floor"
         title={
           <>
-            From cut to <em>container.</em>
+            How our shoes are made, <em>from cutting to container.</em>
           </>
         }
-        sub="Every step at the factories we work with, followed by our team from the first cut to the sealed container."
+        sub="Our team follows every step at the factories we work with, until the container is sealed."
         right={
           <button
             type="button"

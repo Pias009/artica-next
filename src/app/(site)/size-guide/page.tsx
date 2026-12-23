@@ -77,8 +77,8 @@ export default function SizeGuidePage() {
       <SectionScope id="intro" path={PATH}>
         <PageIntro
           crumbs={[{ href: "/", label: "Home" }, { href: "/buyer-desk", label: "Buyer desk" }, { label: "Size guide" }]}
-          title="Every shoe size, in your market's numbers."
-          text={`US, EU, UK and foot length for each line, with how many pairs of each size come in one ${PACK}-pair case.`}
+          title="Shoe size guide: US, EU, UK and centimetres."
+          text={`Find each size in your market's numbers for women, men and kids, with how many pairs of each size come in one ${PACK}-pair case.`}
           aside={<SizeTrio />}
         />
       </SectionScope>

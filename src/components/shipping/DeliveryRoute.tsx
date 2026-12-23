@@ -141,7 +141,7 @@ export function DeliveryRoute() {
 
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
           <SectionText as="h1" part="title" className="font-headline text-[clamp(28px,3vw,40px)] leading-[1.08] font-semibold tracking-[-0.018em] [&_em]:font-medium [&_em]:text-brand">
-            From our line <em>to your door.</em>
+            Wholesale shoe shipping <em>from China to your door.</em>
           </SectionText>
           <div role="group" aria-label="Freight mode" className="inline-flex rounded-full bg-white/80 p-1 shadow-[0_1px_2px_rgb(18_20_22/.08)] ring-1 ring-ink/8">
             {ORDER.map((id) => (

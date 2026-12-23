@@ -15,7 +15,7 @@ import { MOQ_CASES, MOQ_PAIRS, PACK } from "@/lib/products";
 /** The page's own search title and description; the admin panel (Pages) can write over both. */
 const META = {
     title: "Shipping and trade terms: DDP, FOB, EXW",
-    description: "Wholesale shipping terms for buyers worldwide. DDP, FOB, and EXW logistics, transit times, pallet dimensions, and customs clearance.",
+    description: "Wholesale shipping terms for buyers worldwide: DDP, FOB and EXW, transit times, pallet dimensions and customs clearance.",
     path: "/shipping",
   };
 
@@ -26,12 +26,12 @@ const INCOTERMS = [
     code: "DDP",
     title: "Delivered duty paid",
     subtitle: "Recommended for most markets",
-    desc: "Door-to-door freight with customs cleared. Chime Long covers ocean freight, tariffs, terminal fees and inland trucking. The price quoted is your landed cost to your loading dock.",
+    desc: "We ship to your door with customs cleared, and cover ocean freight, tariffs, terminal fees and inland trucking. The price we quote is your landed cost to your loading dock.",
     bullets: [
-      "No customs broker or import bond required by buyer",
+      "You don't need a customs broker or import bond",
       "Destination import duties and taxes included",
-      "Door delivery to your retail DC or commercial warehouse",
-      "Liftgate and delivery appointments scheduled in advance",
+      "Delivered to your retail DC or commercial warehouse",
+      "Liftgate and delivery appointments booked in advance",
     ],
     recommended: true,
   },
@@ -41,10 +41,10 @@ const INCOTERMS = [
     subtitle: "Port of Ningbo or Shanghai",
     desc: "For retailers and department stores that already work with their own freight forwarder and ocean contracts.",
     bullets: [
-      "Goods cleared for export and loaded onto buyer's designated vessel",
-      "Full export commercial invoice, packing list & COO provided",
-      "Buyer assumes responsibility once container is onboard",
-      "Lower upfront unit cost without freight markup",
+      "We clear the goods for export and load them onto your vessel",
+      "Commercial invoice, packing list and certificate of origin provided",
+      "You take responsibility once the container is on board",
+      "Lower unit cost up front, with no freight markup",
     ],
     recommended: false,
   },
@@ -52,12 +52,12 @@ const INCOTERMS = [
     code: "EXW",
     title: "Ex works",
     subtitle: "Collected at the factory gate",
-    desc: "For high-volume distributors consolidating footwear and apparel into dedicated 40ft High Cube containers.",
+    desc: "For high-volume distributors combining footwear and apparel in their own 40ft High Cube containers.",
     bullets: [
-      "Direct factory collection by buyer's logistics partner",
-      "Export documentation prepared to buyer's forwarder format",
+      "Your logistics partner collects from the factory",
+      "Export papers prepared in your forwarder's format",
       "Lowest unit cost when consolidating full containers",
-      "Minimum order threshold: 2,400 pairs (200 cases)",
+      "Minimum order: 2,400 pairs (200 cases)",
     ],
     recommended: false,
   },
@@ -93,7 +93,7 @@ const PACKAGING_SPECS = [
   {
     title: "Barcodes and tickets",
     value: "GS1 / UPC ready",
-    desc: "Every shoe box and master carton carries pre-printed, high-contrast scannable barcodes.",
+    desc: "Every shoe box and master carton comes with a high-contrast barcode already printed and ready to scan.",
   },
 ];
 
@@ -280,7 +280,7 @@ export default function ShippingPage() {
                 Every batch checked <em>before the container is sealed.</em>
               </>
             }
-            sub="Our quality engineers test random cartons from each batch, so nothing arrives as a surprise."
+            sub="Our quality engineers test random cartons from each batch."
             right={
               <Link href="/quality">
                 <ArrowLink>

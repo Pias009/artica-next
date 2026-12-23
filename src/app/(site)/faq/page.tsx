@@ -11,6 +11,7 @@ import { Txt } from "@/components/ui/Txt";
 import { COMPANY } from "@/lib/company";
 import { pageCopy } from "@/lib/content/live";
 import { FAQ } from "@/lib/faq";
+import { LEAD_DAYS } from "@/lib/buyer-desk";
 import { MOQ_CASES, MOQ_PAIRS, PACK } from "@/lib/products";
 
 const META = {
@@ -53,8 +54,8 @@ export default function FaqPage() {
       <PageIntro
         crumbs={[{ href: "/", label: "Home" }, { label: "Buyer FAQ" }]}
         eyebrow="Buyer FAQ"
-        title="Wholesale buyer FAQ."
-        text="MOQs, samples, payment, shipping and lead times, answered plainly."
+        title="Wholesale footwear FAQ."
+        text={`The minimum is ${MOQ_PAIRS} pairs per style, samples take about ${LEAD_DAYS.samples} days and production about ${LEAD_DAYS.bulk}. The answers below cover payment, shipping and the rest.`}
       />
 
       <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-14">
@@ -96,7 +97,7 @@ export default function FaqPage() {
                 Trade desk
               </Txt>
               <SectionText as="h2" part="title" className="mt-3 font-headline text-[24px] leading-tight font-semibold tracking-[-0.01em]">
-                Have an unlisted question?
+                Question not listed here?
               </SectionText>
               <SectionText part="sub" className="mt-2 text-[15px] leading-relaxed text-ink-2">
                 Our wholesale accounts team replies to trade inquiries within 24 hours.

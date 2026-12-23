@@ -18,7 +18,7 @@ const LEAD = LEAD_DAYS.bulk + LEAD_DAYS.delivery + SHELF_DAYS;
 const WEEKS = Math.round(LEAD / 7);
 /** Under this many days to a season's order date, its card says so. */
 const SOON_DAYS = 30;
-const STATEMENT = `Pairs you confirm today reach your shelves in about ${WEEKS} weeks. So stock for the season your customers will walk in with, *not the weather outside today.*`;
+const STATEMENT = `Pairs you confirm today reach your shelves in about ${WEEKS} weeks, so order for *the season your customers will be shopping in then.*`;
 
 type Stop = { label: string; date?: Date; sub?: string; strong?: boolean };
 

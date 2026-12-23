@@ -79,7 +79,7 @@ const CAPABILITIES: {
   {
     title: "Retail packaging and barcodes",
     tag: "Packaging",
-    desc: "Shelf-ready presentation set up to your distribution spec.",
+    desc: "Shelf-ready boxes and labels, set up to your distribution spec.",
     icon: "box",
     items: [
       "Rigid gift and kraft shoe boxes",
@@ -95,7 +95,7 @@ const TIERS = [
     name: "Branded archive",
     moq: `${MOQ_PAIRS} pairs`,
     leadTime: "30–35 days",
-    desc: "Pick any proven Chime Long silhouette and add your branded insole, heel emboss and retail box.",
+    desc: "Pick any proven Chime Long style and add your branded insole, heel emboss and retail box.",
     features: ["Existing tested lasts and outsoles", "Branded insole and foil-stamped heel", "Your branded outer shoe box", "Prototype confirmed in 10 days"],
     recommended: false,
   },
@@ -117,7 +117,7 @@ const TIERS = [
     name: "Full bespoke tooling",
     moq: "1,200+ pairs",
     leadTime: "60–75 days",
-    desc: "Ground-up development: your own last shapes, sole mould tooling and upper construction.",
+    desc: "Developed from scratch: your own last shapes, sole mould tooling and upper construction.",
     features: [
       "100% exclusive mould ownership",
       "3D CAD modelling and wooden test lasts",
@@ -144,7 +144,7 @@ const STEPS = [
   {
     title: "Customs and delivery",
     time: "Days 56–75",
-    desc: "Container or LCL freight, cleared through customs and delivered to your 3PL or distribution centre.",
+    desc: "We ship by container or LCL, clear customs and deliver to your 3PL or distribution centre.",
   },
 ];
 
@@ -159,7 +159,7 @@ export default function PrivateLabelPage() {
         crumbs={[{ href: "/", label: "Home" }, { label: "Private label" }]}
         eyebrow="OEM and custom footwear"
         title="Private label footwear, under your brand."
-        text="OEM and private-label manufacturing for retailers, apparel brands and department stores."
+        text={`We make OEM and private-label footwear for retailers, apparel brands and department stores, from ${PRIVATE_LABEL_MIN} pairs per style.`}
       />
 
       {/* Overview */}
@@ -171,7 +171,7 @@ export default function PrivateLabelPage() {
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
             <div>
               <Txt as="p" k="eyebrow" label="Small label" className="eyebrow">
-                Full-cycle production
+                From design to delivery
               </Txt>
               <SectionText as="h2" part="title" id="h-overview" className="type-section mt-3">
                 One partner, <em>sketch to shelf.</em>
@@ -188,7 +188,7 @@ export default function PrivateLabelPage() {
                 </OpenInquiryButton>
                 <Link href="/catalog" className="btn btn-line">
                   <Txt k="cta-catalog" label="Button: base silhouettes">
-                    Explore base silhouettes
+                    See the base styles
                   </Txt>
                 </Link>
               </div>
@@ -224,7 +224,7 @@ export default function PrivateLabelPage() {
         <section aria-labelledby="h-capabilities" className="mt-sec">
           <SectionHead
             id="h-capabilities"
-            eyebrow="Manufacturing scope"
+            eyebrow="What we make"
             title={
               <>
                 Every component, <em>made to your spec.</em>
@@ -337,7 +337,7 @@ export default function PrivateLabelPage() {
         <section aria-labelledby="h-roadmap" className="mt-sec">
           <SectionHead
             id="h-roadmap"
-            eyebrow="Development roadmap"
+            eyebrow="Timeline"
             title={
               <>
                 From first sketch <em>to delivered carton.</em>
@@ -369,7 +369,7 @@ export default function PrivateLabelPage() {
         <ClosingBand
           id="h-close"
           eyebrow="Ready to build your line?"
-          title="Talk directly with our OEM technical lead."
+          title="Talk to our OEM technical lead."
           text="Send your moodboard or volume plan. We sign an NDA on request."
           action={
             <div className="flex flex-none flex-wrap gap-2">

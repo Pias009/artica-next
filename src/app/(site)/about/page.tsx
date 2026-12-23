@@ -24,7 +24,7 @@ import { LEAD, MOQ_PAIRS, PACK } from "@/lib/products";
 const META = {
   title: "About Chime Long: Guangzhou shoe supplier",
   description:
-    "Guangzhou Chime Long exports wholesale boots and shoes since 2016, with in-house sampling, floor production tracking and batch inspection.",
+    "Guangzhou Chime Long has exported wholesale boots and shoes since 2016, with in-house sampling, production tracking on the floor and batch inspection.",
   path: "/about",
 };
 
@@ -54,11 +54,11 @@ const GLANCE: [string, string][] = [
 
 /** What the team does for a buyer, from sourcing to the container. */
 const SERVICES: { icon: "search" | "sample" | "layers" | "shield" | "truck"; title: string; text: string }[] = [
-  { icon: "search", title: "Sourcing and supply chain", text: "The right factory for each style, from a network we have built across Guangzhou and Wenzhou since 2016." },
-  { icon: "sample", title: "Sample development", text: "Our development team turns your idea, photo or tech pack into an accurate sample before you commit." },
+  { icon: "search", title: "Sourcing and supply chain", text: "We choose the factory for each style from the network we have built across Guangzhou and Wenzhou since 2016." },
+  { icon: "sample", title: "Sample development", text: "Send an idea, a photo or a tech pack, and our development team makes an accurate sample before you commit." },
   { icon: "layers", title: "Production follow-up", text: "A project manager follows your order on the factory floor and keeps you updated at every stage." },
-  { icon: "shield", title: "Quality control", text: "Our inspectors check materials, the line and the finished pairs, so every pair is made properly." },
-  { icon: "truck", title: "Export and shipping", text: "Packing, paperwork and container loading handled, to your port or your door." },
+  { icon: "shield", title: "Quality control", text: "Our inspectors check the materials, the line and the finished pairs." },
+  { icon: "truck", title: "Export and shipping", text: "We handle packing, paperwork and container loading, to your port or your door." },
 ];
 
 /** The terms every buyer asks about first, from the site's own numbers (lib/products.ts). */
@@ -88,8 +88,8 @@ const HERO = ["hero-showroom", "hero-sewing-hall", "hero-production-floor", "her
 /** The rooms behind the production floor, each with its photos. */
 const ROOMS: { group: string; title: string; text: string }[] = [
   { group: "warehouse", title: "Raw material warehouse", text: "Leather and materials wait on automated racks and come to the line when a run needs them, so a reorder uses the same hides as the first." },
-  { group: "sample", title: "Sample room", text: "Where our development team makes and corrects your samples before any bulk order starts. Changes to a last, a colour or a sole are made here." },
-  { group: "testing", title: "Testing room", text: "Where materials and finished pairs are checked on the bench before a run is released." },
+  { group: "sample", title: "Sample room", text: "Our development team makes and corrects your samples here before any bulk order starts, including changes to a last, a colour or a sole." },
+  { group: "testing", title: "Testing room", text: "Materials and finished pairs are checked on the bench here before a run is released." },
 ];
 
 /** The showroom collage: the room wide, a tall wall of boots beside it, the display table and the meeting room under. */
@@ -149,13 +149,13 @@ export default function AboutPage() {
             </SectionText>
             <div className="mt-6 grid max-w-[62ch] gap-4 text-[17px] leading-relaxed text-ink-2">
               <Txt as="p" k="para-1" label="Paragraph 1">
-                Founded in 2016, Guangzhou Chime Long Trading Co., Ltd. is an international trading company specialising in wholesale shoes, boots and leather goods for retailers, distributors and private-label brands around the world.
+                Guangzhou Chime Long Trading Co., Ltd. is an international trading company, founded in 2016. We supply wholesale shoes, boots and leather goods to retailers, distributors and private-label brands around the world.
               </Txt>
               <Txt as="p" k="para-2" label="Paragraph 2">
-                With offices in Guangzhou and Wenzhou, China&rsquo;s two leading shoe manufacturing centres, we work hand in hand with experienced factories. Our development team turns your ideas into accurate samples, and our project managers and quality inspectors follow every production run closely, so each pair leaves the line made right.
+                We have offices in Guangzhou and Wenzhou, China&rsquo;s two leading shoe manufacturing centres, and work closely with experienced factories. Our development team turns your ideas into accurate samples, and our project managers and quality inspectors follow every production run.
               </Txt>
               <Txt as="p" k="para-3" label="Paragraph 3">
-                Like the kapok tree that blooms red across Guangzhou every spring, tough and brilliant, we bring the best of Chinese footwear to buyers everywhere, built on integrity and partnerships where both sides win.
+                The kapok is a tough tree, and every spring it blooms red across Guangzhou. We&rsquo;d like buyers to know us the same way: for the best of Chinese footwear, honest dealing and partnerships where both sides win.
               </Txt>
             </div>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -192,7 +192,7 @@ export default function AboutPage() {
       {/* what the team does for a buyer: small cards, one row of five on wide screens */}
       <Part id="h-services">
         <section aria-labelledby="h-services" className="mt-sec">
-          <SectionHead id="h-services" title="Your team on the ground in China." sub="One partner from the first sample to the sealed container, keeping your production in China direct and predictable." />
+          <SectionHead id="h-services" title="What our team does for you in China." sub="We look after your order from the first sample to the sealed container." />
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {SERVICES.map((v, i) => (
               <li key={v.title} className="rounded-card bg-tile p-5">
@@ -302,7 +302,7 @@ export default function AboutPage() {
               Visit the showroom.
             </SectionText>
             <SectionText part="sub" className="mt-4 text-[17px] leading-relaxed text-ink-2">
-              Every style in the range on one floor, so a buying trip takes a day, not a week. We look forward to meeting you in China.
+              Every style in the range on one floor, so a buying trip takes a day. We look forward to meeting you in China.
             </SectionText>
             <ul className="mt-7 grid gap-3.5 border-t border-line pt-6">
               {VISIT.map((v, i) => (
@@ -389,8 +389,8 @@ export default function AboutPage() {
       <Part id="h-close">
         <ClosingBand
           id="h-close"
-          title="Let's make your business in China easier."
-          text="Request the line sheet and samples, or meet us in Guangzhou or Wenzhou. We're here for you any time."
+          title="Ask for the line sheet, or come and see us."
+          text="We can send samples too. You can visit us in Guangzhou or Wenzhou."
           action={
             <div className="flex flex-none flex-wrap gap-2">
               <OpenInquiryButton className="btn flex-none bg-white text-ink hover:bg-white/85">

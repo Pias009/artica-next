@@ -64,10 +64,10 @@ export function GlobalReach() {
       <div className="mb-8 md:mb-10">
         <Txt as="p" k="eyebrow" label="Small label above" className="eyebrow">Worldwide</Txt>
         <SectionText as="h2" part="title" id="h-worldwide" className="type-section mt-3 max-w-[20ch]">
-          From our factory to <em>your shelves, anywhere.</em>
+          Wholesale shoes shipped <em>from China, worldwide.</em>
         </SectionText>
         <SectionText part="sub" className="mt-3 max-w-[52ch] text-[17px] text-ink-2">
-          Every order ships from Guangzhou, DDP, FOB or EXW, door-to-door or to your port.
+          Every order ships from Guangzhou on DDP, FOB or EXW terms, to your door or to your port.
         </SectionText>
       </div>
 

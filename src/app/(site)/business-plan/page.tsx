@@ -26,7 +26,7 @@ const HOW = [
     `Shoes are made to order in about ${LEAD_DAYS.bulk} days, then cross the sea. Summer stock ordered in May arrives when summer is ending, so we plan back from the season you can still catch.`,
   ],
   [
-    "Start small, start proven",
+    "Start with a few proven styles",
     `A first order of two or three proven styles at our ${MOQ_PAIRS}-pair minimum each teaches you more than ten styles at once, and leaves cash for the balance payment.`,
   ],
   [
@@ -52,7 +52,7 @@ export default function BusinessPlanPage() {
       <SectionScope id="intro" path={PATH}>
         <PageIntro
           crumbs={[{ href: "/", label: "Home" }, { href: "/buyer-desk", label: "Buyer desk" }, { label: "Business planner" }]}
-          title="Plan your next season from China."
+          title="Plan your next wholesale shoe season."
           text="When to order so the stock lands in time, what to buy for your budget, what each pair costs landed, and the cash it needs. Built from our own lead times and order terms."
           aside={<IntroImage src="/images/models/08-banner-duo-campaign-pavilion.jpg" alt="Two models in the season's boots outside a pavilion" />}
         />

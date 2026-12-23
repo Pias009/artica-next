@@ -266,10 +266,10 @@ export const EXPORT_DOCS = ["Commercial invoice", "Packing list", "Bill of ladin
 /* ---- Quality ---- */
 
 export const QUALITY_STEPS = [
-  { icon: "layers", title: "Materials in", text: "Leather, linings and soles are checked against your approved sample before cutting." },
+  { icon: "layers", title: "Materials in", text: "We check leather, linings and soles against your approved sample before cutting." },
   { icon: "sample", title: "Your fit sample", text: `You approve a sample in your size run before bulk starts. Samples reach you in about ${LEAD_DAYS.samples} days.` },
   { icon: "rows", title: "Checks on the line", text: "Stitching, bonding and sizing are checked at each stage of the line." },
-  { icon: "shield", title: "Final inspection", text: "Random pairs from every batch are inspected, and a photo report reaches you before shipping." },
+  { icon: "shield", title: "Final inspection", text: "We inspect random pairs from every batch and send you a photo report before shipping." },
   { icon: "user", title: "Your own inspector", text: "Send your own QC or a third-party inspector before the balance is paid." },
 ] as const;
 

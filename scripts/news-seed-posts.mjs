@@ -49,178 +49,182 @@ export const SEED_POSTS = [
     cover: P.showroomTable,
     coverAlt: "Boots displayed on a white table in front of full shelves in the showroom",
     tags: ["Winter line", "Samples", "New styles"],
-    body: `Five winter styles from Guangzhou Chime Long are open for sampling across men's, women's and kids' runs. Every style ships in 12-pair mixed-size cases, with samples dispatched in about 10 days and bulk production starting at 300 pairs per style.
+    body: `You can now order samples of five boots from our winter range: two for men, two for women and one for kids. Samples ship in about 10 days. If you like what you see, bulk orders start at 300 pairs per style, packed in 12-pair cases of mixed sizes.
 
-## The five styles open for sampling
+## The five styles
 
-Two men's leather styles cover US sizes 7–13. Nord is a full-grain leather lace-up boot with a warm shearling-blend lining and a 6 mm rubber lug outsole rated to −25°C. Tundra is a smooth leather ankle boot built with a long diagonal side zip and a stitched cap toe.
+**Nord** is the men's lace-up: full-grain leather, a warm shearling-blend lining and a 6 mm rubber lug outsole rated to −25°C. **Tundra** is the men's zip boot, in smooth leather with a long diagonal side zip and a stitched cap toe. Both come in US 7–13.
 
-Two women's suede boots cover US sizes 5–10. Mira is a black suede ankle boot with an inside zip and a block heel, and Mira Tall extends the same suede upper and zip construction to a 38 cm knee-high shaft.
+For women, **Mira** is a black suede ankle boot with an inside zip and a block heel. **Mira Tall** is the same suede and zip taken up to a 38 cm knee-high shaft. Both come in US 5–10.
 
-For kids in Youth sizes 11–4, Pop is a pink patent 8-eyelet lace-up boot with black collar trim, a side zip and a welt-look rubber sole. Each style has its own specification page in the [wholesale footwear catalog](/catalog), listing materials and the exact size breakdown per case.
+**Pop** is the kids' one, in Youth 11–4: a pink patent lace-up with 8 eyelets, black collar trim, a side zip and a welt-look rubber sole. Every style has its own page in the [catalog](/catalog), with the materials and the number of pairs per size in a case.
 
 ![Finished black ankle boots being checked on the line](${P.finishing})
 
-## How sample orders work
+## How to get samples
 
-1. Add the styles you want to review to your inquiry list, or [send a sample request](/send-inquiry) directly.
-2. The trade desk replies within 24 hours with tier pricing and courier confirmation.
-3. Physical sample pairs ship by express air in about 10 days so you can test fit, leather and finish in person.
-4. Once you approve the sample, bulk production runs about 45 days, followed by about 20 days for door-to-door delivery.
+1. Add the styles you're interested in to your inquiry list, or just [ask for samples](/send-inquiry).
+2. We'll reply within 24 hours with tier pricing and the courier details.
+3. Your samples ship by express air in about 10 days. Try them on, flex them and look closely at the leather and finish.
+4. Once you approve them, bulk production takes about 45 days, and door-to-door delivery about 20 more.
 
-## Minimum orders and pricing tiers
+## Minimums and pricing
 
-Each style starts at **300 pairs**, which equals 25 cases of 12 pairs, and orders scale up in steps of 5 cases (60 pairs). Private-label branding and custom colourways start at 600 pairs per style, and volume tier pricing begins at 1,000 pairs. Sample fees are credited back in full when you confirm a bulk order of 300 pairs or more.
+The minimum is **300 pairs per style**. That's 25 cases of 12, and you can add to it in steps of 5 cases (60 pairs). Your own branding or custom colours start at 600 pairs per style, and tier pricing starts at 1,000. If you go on to order 300 pairs or more, we credit your sample fees in full.
 
-Questions about materials, sizing or landed costs? [Contact the trade desk](/contact) for a quote within one working day.`,
+Got a question about materials, sizing or landed cost? [Ask the trade desk](/contact) and you'll have a quote within one working day.`,
   },
   {
     slug: "how-to-import-wholesale-winter-boots-from-china",
     kind: "blog",
     featured: false,
     publishAt: "2026-12-07T08:00:00Z",
-    title: "How to import wholesale winter boots from China without surprises",
+    title: "How to import wholesale winter boots from China",
     excerpt:
-      "A practical guide to importing wholesale winter boots from China: 300-pair MOQs, 10-day samples, DDP vs FOB shipping, and QC checks.",
+      "Importing winter boots from China for the first time? What to check, when to order and what it takes: 300-pair minimums, 10-day samples, DDP or FOB shipping, and quality checks.",
     cover: P.showroomWall,
     coverAlt: "Winter boots arranged on lit shelves inside the Chime Long wholesale showroom",
     tags: ["Importing", "Winter boots", "Wholesale", "DDP shipping", "Quality control"],
-    body: `Importing wholesale winter boots from China takes about 75 production and transit days from sample approval to delivery. At Chime Long, orders start at 300 pairs per style in 12-pair mixed-size cases, with quotes in 24 hours, samples in 10 days, bulk production in 45 days and shipping in 20 days.
+    body: `If you're importing winter boots from China for the first time, allow about 75 days from asking for samples to boots at your door, plus the time you take to review them. With us that's 10 days for samples, 45 for bulk production and 20 for shipping. Orders start at 300 pairs per style in 12-pair mixed-size cases, and you'll have a quote within 24 hours.
 
-> Case-pack wholesale means every master carton arrives with a balanced spread of sizes ready for retail shelves, rather than single-size boxes that leave slow sizes sitting in your stockroom.
+Most of the problems we'd want you to avoid start before you've paid a deposit: skipping the samples, guessing at lead times, or picking a shipping term that doesn't suit you. They're hard to fix once the ship has sailed, so this guide goes through an order in the sequence you'll deal with it.
 
-Most import problems happen before the first deposit leaves your bank. Rushing past physical samples, misreading container lead times, or choosing the wrong freight contract creates delays you cannot fix once a vessel sails. Here is how experienced footwear buyers structure an order from Guangzhou and Wenzhou from start to finish.
+## Minimums and what's in a case
 
-## Minimum order quantities and 12-pair case ratios
+Every colour of every style has to be cut, dyed and set up on the lasting line separately. That's why the minimum applies to each style and colour, and you can't spread it over a mixed assortment.
 
-Factories cut leather, dye hides and set up lasting lines per colourway. Because of that setup cost, minimum order quantities apply to each style and colour rather than across a mixed assortment.
+### Catalog styles and private label
 
-### Standard catalog vs. private-label minimums
+Catalog styles start at **300 pairs per style**, which is 25 cartons of 12 pairs. After that you add 5 cases (60 pairs) at a time. If you want the same boot in two colours, that's 300 pairs of each, so 600 in total.
 
-Standard catalog styles from Chime Long start at **300 pairs per style**, equal to 25 master cartons of 12 pairs. Adding more volume moves in increments of 5 cases (60 pairs). If you want two colours of the same boot, each colourway runs 300 pairs for a 600-pair total.
+If you want your own logo on the insole, pull tab or shoe box, plan on **600 pairs per style** using our existing lasts and soles. A custom outsole needs its own tooling and starts at 1,200 pairs. At 1,000 pairs per style you reach tier pricing, and you can also change the size split inside each case.
 
-Private-label orders with your own logo on the insole, pull tab or shoe box start at **600 pairs per style** on existing lasts and soles. Full custom outsole tooling starts at 1,200 pairs. Volume tier pricing opens at 1,000 pairs per style, which is also the threshold where you can adjust the size breakdown inside each case.
+### Inside a 12-pair case
 
-### Inside a 12-pair mixed-size case
+Standard cases come with the sizes already mixed. The middle sizes get two or three pairs because they sell the most, and the sizes at each end get one:
 
-Standard orders ship in pre-packed 12-pair size curves built around retail sell-through. Middle sizes carry two or three pairs per carton, while end sizes carry one pair each:
+- Men's (US 7–13): 1 pair each of 7, 12 and 13, 2 pairs each of 8, 9 and 11, and 3 pairs of 10.
+- Women's (US 5–10): 1 pair each of 5 and 10, 2 pairs each of 6 and 9, and 3 pairs each of 7 and 8.
+- Kids' (Youth 11–4): 1 pair each of 11, 3 and 4, 2 pairs each of 12, 13 and 2, and 3 pairs of 1.
 
-- Men's cases (US 7–13) hold 1 pair each of sizes 7, 12 and 13, 2 pairs each of 8, 9 and 11, and 3 pairs of size 10.
-- Women's cases (US 5–10) hold 1 pair each of sizes 5 and 10, 2 pairs each of 6 and 9, and 3 pairs each of sizes 7 and 8.
-- Kids' cases (Youth 11–4) hold 1 pair each of sizes 11, 3 and 4, 2 pairs each of 12, 13 and 2, and 3 pairs of size 1.
+If your customers shop in EU or UK sizes, check the [size guide](/size-guide) before you settle on quantities.
 
-Compare full US, EU, UK and centimetre conversions in the [wholesale shoe size guide](/size-guide) before locking in your first order.
+## Before you pay a deposit
 
-## Verification and sampling before paying a deposit
-
-Cross-border footwear buying relies on clear verification before money moves. You should confirm both the legal supplier and the physical boot in hand before signing off a production contract.
+Check two things before you sign anything: that the company is who it says it is, and that the boot is as good in your hands as it looked on screen.
 
 ![Sample makers inspecting winter boot prototypes at work tables](${P.sample2})
 
-### Verifying the supplier first
+### Check the supplier
 
-Always check who is on the proforma invoice before sending a deposit. Request the supplier's Chinese business licence and look up their unified social credit code on China's official [National Enterprise Credit Information Publicity System](https://www.gsxt.gov.cn/).
+Ask for the supplier's Chinese business licence and look up the unified social credit code on the official [National Enterprise Credit Information Publicity System](https://www.gsxt.gov.cn/). The name there should match the one on your proforma invoice.
 
-Arrange a live video walkthrough of the showroom and production floor so you see the lines in operation. Once you receive a proforma invoice, pay only into the company bank account named on it, and treat any email claiming bank details have changed as a red flag until confirmed by phone. Our [supplier verification checklist](/verify) covers every step our trade desk supports.
+Then ask for a live video tour, so you can see the showroom and the lines running. When the invoice comes, pay only into the company bank account printed on it. If you get an email saying the bank details have changed, don't pay until you've checked by phone. Our [verify us page](/verify) shows how to do each of these checks on us.
 
-### What to inspect on a physical sample
+### Check the sample
 
-Photos never tell you how a winter boot flexes or feels inside the collar. Order physical samples first. In-stock archive samples dispatch by express courier in 24 to 48 hours, while made-to-order prototypes take about 10 business days.
+You can't tell from a photo how a boot flexes, or how it feels around the ankle. In-stock samples leave by express courier in 24 to 48 hours, and made-to-order prototypes take about 10 business days.
 
-When the box arrives, check five things on real feet:
+When the box arrives, put the boots on someone's feet and check five things:
 
-1. Flex the outsole repeatedly to confirm the rubber stays pliable and shows no white stress marks at the welt.
-2. Inspect seam density along the vamp and heel counter, checking for loose thread ends or excess glue along the sole line.
-3. Run the zip up and down ten times to check smoothness and backing tape clearance.
-4. Measure the insole length and test the fit across two or three foot widths.
-5. Check lining thickness from the collar down to the toe box, where cold air hits first.
+1. Bend the outsole again and again. The rubber should stay flexible, with no white stress marks at the welt.
+2. Look along the seams on the vamp and heel for loose threads, and along the sole line for extra glue.
+3. Run the zip up and down ten times. It should move smoothly and not catch the tape behind it.
+4. Measure the insole, then try the boot on two or three different foot widths.
+5. Feel the lining from the collar all the way down to the toes, where the cold gets in first.
 
-At Chime Long, 100% of your sample fees are credited on your commercial invoice once you confirm a bulk order of 300 pairs or more.
+When you confirm a bulk order of 300 pairs or more, we credit 100% of your sample fees on the invoice.
 
-## Step-by-step production and shipping timeline
+## How long it all takes
 
-Winter footwear sells inside a tight weather window. Missing shelf dates by three weeks can cut a full-price retail season in half, so build your schedule backwards from the day boxes need to reach your stockroom.
+Winter boots only sell for a few months, and boots that turn up three weeks late miss some of your best full-price weeks. So pick the date you need them in your stockroom and plan back from there.
 
 ![Workers stitching leather uppers along the sewing hall lines](${P.sewingHall})
 
-### Six stages from quote to shelf
+### From quote to shelf
 
-1. Request a quote from the [wholesale catalog](/catalog) with your styles, case counts and destination country; pricing returns within 24 hours.
-2. Review physical samples for fit, leather grain and outsole grip before approving the pre-production specification.
-3. Confirm bulk quantities and transfer the 30% deposit so hides and linings are reserved.
-4. Bulk cutting, stitching, lasting and finishing take about 45 days under floor inspection.
-5. Approve the pre-shipment inspection report or send your own third-party inspector before paying the 70% balance against the Bill of Lading.
-6. Ocean transit and customs delivery take about 20 days on standard lanes, plus a few days for unpacking and ticketing.
+1. Choose your styles from the [catalog](/catalog) and send us the number of cases and the country you're shipping to. We'll send prices within 24 hours.
+2. Go over the samples for fit, leather and grip, then approve the specification.
+3. Confirm your quantities and pay the 30% deposit, so we can reserve the hides and linings.
+4. Cutting, stitching, lasting and finishing take about 45 days, with inspectors on the floor.
+5. Read the pre-shipment inspection report, or send your own inspector, before you pay the 70% balance against the Bill of Lading.
+6. Shipping and customs take about 20 days on standard routes. Leave a few more days to unpack and ticket everything.
 
-### A worked autumn retail example
+### An example for October
 
-Suppose your stores need winter boots on shelves by October 15. Subtract 7 days for store receiving and 20 days for shipping, which sets your factory dispatch deadline around September 18. Counting back 45 days of production puts your bulk order confirmation on August 4. Allow 10 days for sample courier delivery and 10 days for your internal team review, and your sample request should go out by mid-July.
+Say you want boots in your stores by October 15. Take off 7 days for receiving and 20 for shipping, and they need to leave the factory around September 18. Production takes 45 days, so you'd confirm the bulk order by August 4. Allow 10 days for samples to reach you and another 10 for your team to look them over, and your sample request should go out by mid-July.
 
-Use the interactive [winter boot order calendar](/order-calendar) to calculate exact cut-off dates for Northern Hemisphere, Southern Hemisphere and Holiday reorder windows, or model your budget and cash cycle in the [business planner](/business-plan).
+The [order calendar](/order-calendar) works this out for your own dates, including Southern Hemisphere winters and holiday reorders. If you want to look at budget and cash flow too, try the [business planner](/business-plan).
 
-## Choosing between DDP, FOB and EXW shipping terms
+## DDP, FOB or EXW?
 
-Your trade term decides who books the vessel, clears import customs and pays destination tariffs. Choosing the right rule from the [ICC Incoterms 2020 framework](https://iccwbo.org/business-solutions/incoterms-rules/incoterms-2020/) keeps landed costs predictable.
+These three terms decide who books the ship, who clears customs and who pays the import duty. They come from the [ICC's Incoterms 2020 rules](https://iccwbo.org/business-solutions/incoterms-rules/incoterms-2020/).
 
 ![Export shoe cartons stacked on pallets ready for loading](${P.pallets})
 
-### Delivered duty paid (DDP) for landed cost clarity
+### DDP: we do the shipping and customs
 
-Under DDP, Chime Long acts as importer of record where available, books freight, clears destination customs, pays import duties and delivers directly to your warehouse dock. The quote on your proforma invoice is your final landed cost, which removes customs surprises for independent retailers and first-time importers.
+With delivered duty paid, we book the freight, clear customs, pay the import duties and deliver to your warehouse. Where it's available, we also act as importer of record. The price on your proforma invoice is your final landed cost, which makes this the easiest choice for a first import or an independent shop.
 
-### Free on board (FOB) from Ningbo or Shanghai
+### FOB: your forwarder takes over at the port
 
-Under FOB, Chime Long clears export customs in China and delivers your cartons to your freight forwarder's container freight station or vessel at Ningbo or Shanghai. Established retail chains with their own ocean freight contracts prefer FOB because they control vessel routing and pay factory pricing without freight markup.
+With free on board, we clear the goods for export and hand them to your freight forwarder at Ningbo or Shanghai. Larger retailers with their own freight contracts tend to prefer it, because they control the route and there's no freight markup in the price.
 
-### Ex works (EXW) for container consolidation
+### EXW: you collect from the factory
 
-EXW suits high-volume distributors consolidating footwear alongside apparel or accessories into full 40ft containers, starting from 2,400 pairs (200 cases). Your forwarder collects directly from the factory gate and manages export clearance.
+Ex works is for distributors who are filling 40ft containers with shoes, clothing and accessories together. It starts at 2,400 pairs (200 cases). Your forwarder collects from the factory gate and handles the export clearance.
 
-### Carton, pallet and container capacities
+### What fits in a container
 
-Every Chime Long master carton holds 12 boxed pairs and averages **16.8 kg** and **0.082 CBM**. One heat-treated ISPM-15 pallet holds about 30 cases (360 pairs). A 20ft container fits roughly 280 cases (3,360 pairs), a 40ft container fits 560 cases (6,720 pairs), and a 40ft High Cube fits 600 cases (7,200 pairs). Orders under 100 cases usually ship more economically via shared LCL freight. Test your exact case count in the [container planner](/container-planner) or compare lanes on the [shipping terms page](/shipping).
+One carton holds 12 boxed pairs, weighs about **16.8 kg** and takes up **0.082 CBM**. A heat-treated ISPM-15 pallet holds about 30 cases (360 pairs).
 
-## Quality control and import compliance documents
+- 20ft container: roughly 280 cases (3,360 pairs)
+- 40ft container: about 560 cases (6,720 pairs)
+- 40ft High Cube: about 600 cases (7,200 pairs)
 
-Never wait until containers reach your port to check quality or paperwork. Both product faults and missing compliance declarations stop goods at the border.
+If you're ordering fewer than 100 cases, sharing a container (LCL) usually works out cheaper. Put your own numbers into the [container planner](/container-planner), or compare routes on the [shipping page](/shipping).
+
+## Quality checks and import papers
+
+Sort out quality and paperwork before the container leaves. A fault or a missing document can hold your boots at the border.
 
 ![Finished winter boots checked along the factory finishing conveyor](${P.conveyor})
 
-### Pre-shipment inspection before paying the balance
+### Inspection before you pay the balance
 
-Our floor inspectors check hides before cutting, verify stitching and sole bonding during production, and audit random finished cartons before sealing the container. You receive a photo and measurement report prior to release, and you are always welcome to send an independent inspector before paying the 70% balance. See every stage on our [quality and documents page](/quality).
+Our inspectors check the hides before cutting, the stitching and sole bonding during production, and random cartons before the container is sealed. You get a report with photos and measurements before anything is released. You're also welcome to send an independent inspector before you pay the 70% balance. The [quality page](/quality) goes through each check.
 
-### Regional compliance rules to confirm early
+### Rules in your country
 
-Tell the trade desk your destination country on day one so materials and labelling match local import laws:
+Tell us where you're shipping to at the very start, so the materials and labels suit your local rules:
 
-- European Union and UK buyers should request chemical compliance documentation under [ECHA REACH rules](https://echa.europa.eu/regulations/reach/understanding-reach), along with upper, lining and sole material pictograms under Footwear Directive 94/11/EC.
-- United States buyers ordering kids' styles must meet [US CPSC CPSIA limits](https://www.cpsc.gov/Business--Manufacturing/Business-Education/childrens-products) for lead and phthalates and carry a Children's Product Certificate, plus California Prop 65 labelling where applicable.
-- Middle East, Australian and Latin American buyers should check country-of-origin stamps, ISPM-15 pallet certificates and destination-specific certificates such as Saudi SABER or China-Chile origin certificates.
+- **EU and UK:** ask for chemical compliance documents under the [REACH rules](https://echa.europa.eu/regulations/reach/understanding-reach), and labels showing the upper, lining and sole materials (Directive 94/11/EC).
+- **United States:** kids' styles must meet the [CPSIA limits](https://www.cpsc.gov/Business--Manufacturing/Business-Education/childrens-products) for lead and phthalates and come with a Children's Product Certificate. California may also need a Prop 65 label.
+- **Middle East, Australia and Latin America:** check country-of-origin marks, ISPM-15 pallet certificates and any local certificate, such as SABER for Saudi Arabia or a China-Chile certificate of origin.
 
-Review port and compliance notes for your market on [shipping by country](/ship-to), or start a sample and pricing inquiry through our [private-label and OEM desk](/private-label).
+You'll find the port and import notes for your market under [shipping by country](/ship-to). If you're planning your own brand, start with the [private label page](/private-label).
 
 ## Frequently asked questions
 
 ### How many pairs do I need to order per style?
 
-Standard catalog orders start at 300 pairs per style, which equals 25 mixed-size cases of 12 pairs. Private-label branding and custom colourways start at 600 pairs per style, while exclusive outsole mould tooling starts at 1,200 pairs.
+300 pairs per style for catalog boots, which is 25 mixed-size cases of 12. Your own branding or custom colours start at 600 pairs per style, and a new outsole mould starts at 1,200.
 
 ### Can I split 300 pairs across two colours?
 
-No. Each 300-pair production lot is dyed, cut and lasted in one colourway. Ordering one boot style in two colours, such as Black and Cognac, requires 300 pairs per colour for a combined order of 600 pairs.
+No. Each lot of 300 pairs is dyed, cut and lasted in one colour. The same boot in two colours, say Black and Cognac, means 300 pairs of each and 600 in total.
 
 ### How much cash does a first winter boot order tie up?
 
-Standard production terms require a 30% deposit when you confirm the order and the remaining 70% balance against the Bill of Lading and pre-shipment inspection report. Established accounts can apply for Net 30 or Net 60 credit terms, and Letters of Credit are accepted above $50,000 USD.
+You pay a 30% deposit when you confirm the order, and the other 70% against the Bill of Lading and pre-shipment inspection report. Established accounts can apply for Net 30 or Net 60 terms, and we accept Letters of Credit above $50,000 USD.
 
 ### Do I need a customs broker if I order on DDP terms?
 
-No. Where DDP shipping is available for your destination country, Chime Long handles export paperwork, ocean freight, import customs clearance, duties and inland dock delivery, so you do not need to hire a customs broker.
+No. Where we offer DDP for your country, we take care of the export papers, ocean freight, customs clearance, duties and delivery to your dock.
 
 ### What happens if pairs arrive with a manufacturing defect?
 
-Every batch is checked before container sealing, and balance payment follows inspection. If a verified manufacturing defect is still found after delivery, Chime Long issues a 100% credit note or ships replacement pairs with your next dispatch.`,
+We check every batch before the container is sealed, and you pay the balance after inspection. If you still find a manufacturing defect and we verify it, we'll give you a 100% credit note or send replacement pairs with your next dispatch.`,
   },
   {
     slug: "inside-the-showroom",
@@ -233,25 +237,23 @@ Every batch is checked before container sealing, and balance payment follows ins
     cover: P.showroomWide,
     coverAlt: "The showroom seen from the entrance, with a long white table",
     tags: ["Showroom", "Factory"],
-    body: `Photos on a screen only tell part of the story. A boot has to be held, flexed and tried on before it goes on your shelf, and that is what our Guangzhou showroom is built for.
+    body: `It's hard to judge a boot from a photo. Before one goes on your shelf you want to hold it, flex it and try it on, and that's what our Guangzhou showroom is for.
 
 ![A wall of boots on lit shelves](${P.showroomWall})
 
-## What sits on the shelves
+## What's on the shelves
 
-Shelves run along three walls of the room. They hold the current wholesale line beside earlier styles and material options, so you can see how a waterproof cowhide or suede looks in a finished boot instead of guessing from a small swatch.
+Shelves run along three walls. The current wholesale line sits next to earlier styles and material options, so you can see how waterproof cowhide or suede looks on a finished boot as well as on a swatch.
 
-The long white table in the middle is where buyers compare pairs side by side. You put one lug sole next to another, check two shearling linings together, or hold the same silhouette in two colourways under natural light.
+The long white table in the middle is for comparing. Put two lug soles next to each other, feel two shearling linings, or hold the same boot in two colours. If you're torn between two styles, pick up both. Five minutes with the pair of them usually settles it.
 
 ![The meeting room where buyers review samples](${P.showroomMeeting})
 
-## Inside the meeting room
+## The meeting room
 
-Next door is a quieter room for finalizing an order line by line. Buyers review size ratios, case quantities, target ship dates and any private-label changes. Decisions made at that table go straight into your proforma quote.
+There's a quieter room next door for going through your order line by line: size ratios, case quantities, ship dates and any private-label changes. Whatever you decide there goes straight into your quote.
 
-> Putting two physical boots side by side on a table settles fit and material questions in five minutes.
-
-Can't travel to Guangzhou right now? Request physical sample pairs or book a live video walkthrough on our [meet us page](/meet), or [contact the trade desk](/contact) to schedule a visit.`,
+Can't get to Guangzhou? Ask us for samples, or book a live video walkthrough on the [meet us page](/meet). If you can make the trip, [get in touch](/contact) and we'll set a date.`,
   },
   {
     slug: "when-to-order-for-next-winter",
@@ -260,39 +262,43 @@ Can't travel to Guangzhou right now? Request physical sample pairs or book a liv
     publishAt: "2026-11-25T08:00:00Z",
     title: "Ordering for next winter: when to start",
     excerpt:
-      "From the first sample request to boots at your door takes about 75 days, plus your review time. Here is how to work back from the day you want them on the shelf.",
+      "It takes about 75 days to get from a first sample request to boots at your door, plus your review time. Here's how to work back from the day you want them on the shelf.",
     cover: P.container,
     coverAlt: "Cartons loaded inside a shipping container",
     tags: ["Planning", "Lead times", "Winter line"],
-    body: `From sample approval to boots arriving at your door takes about 65 days, or roughly 75 days if you count the 10-day sample dispatch from the start. Working backwards from your target shelf date keeps winter stock from arriving after the cold snap begins.
+    body: `Allow about 75 days from asking for samples to boots at your door, or about 65 if you've already approved the sample. The easiest way to plan is to start with the day you want them on the shelf and count back, so they don't turn up after the cold weather does.
 
-## Lead times behind the schedule
+## Where the time goes
 
-Chime Long quotes every inquiry within 24 hours. Physical samples take about 10 days to reach you, and your team's fit and material review moves at whatever pace you need. Once you approve the sample and send the 30% deposit, bulk production runs about 45 days, followed by roughly 20 days for door-to-door delivery.
+- **Quote:** within 24 hours.
+- **Samples:** about 10 days to reach you.
+- **Your review:** take as long as you need, but remember that every week you take moves the rest back too.
+- **Bulk production:** about 45 days once you've approved the sample and sent the 30% deposit.
+- **Delivery:** roughly 20 days door to door.
 
-Add those numbers together and you need at least 75 factory and transit days, plus your own sample review window.
+That comes to at least 75 days, before you add your own review time.
 
 ![Stacks of packed export cartons](${P.cartons})
 
-## A worked example for October retail
+## Counting back from October
 
-Say your stores need winter boots on display by mid-October. Count back 65 days for bulk production and delivery, and your bulk order needs confirmation in early August. Leave two weeks for sample courier time and internal team review, and your initial sample request should go out by mid-July.
+Say you want winter boots in your stores by mid-October. Production and delivery take 65 days, so you'd need to confirm the bulk order in early August. Leave two weeks for the samples to arrive and your team to look at them, and you should be asking for samples by mid-July.
 
-Adding a one-week buffer on top protects your launch date. Peak autumn production slots fill quickly across Guangzhou and Wenzhou lines, and a spare week in your stockroom costs far less than empty shelves in October.
+We'd add a spare week on top. The lines in Guangzhou and Wenzhou fill up quickly before autumn, and having boots in the stockroom a week early costs you far less than empty shelves in October.
 
-## Plan your exact cut-off dates
+## Work out your own dates
 
-Use the [order calendar](/order-calendar) to pick your shelf date and generate each milestone automatically.
+Pick your shelf date in the [order calendar](/order-calendar) and it'll show you when each step needs to happen.
 
 ## Frequently asked questions
 
 ### When should Northern Hemisphere retailers order winter boots?
 
-For mid-October shelf placement in North America, Europe or the UK, request samples by mid-July and confirm bulk production by early August. Reorders of previously approved styles skip the sample step and can start in mid-August.
+To have boots on the shelf by mid-October in North America, Europe or the UK, ask for samples by mid-July and confirm the bulk order by early August. If you're reordering a style you've already approved, you can skip the samples and start in mid-August.
 
 ### How long does bulk shoe production take after sample approval?
 
-Bulk production takes about 45 days after sample sign-off and deposit receipt. Allow an additional 20 days on average for ocean freight and delivery, depending on your destination port and whether you ship DDP or FOB.`,
+About 45 days from when you approve the sample and we receive the deposit. Allow another 20 days on average for freight and delivery. That part depends on your port and on whether you ship DDP or FOB.`,
   },
   {
     slug: "from-leather-to-carton-how-a-winter-boot-is-made",
@@ -305,43 +311,43 @@ Bulk production takes about 45 days after sample sign-off and deposit receipt. A
     cover: P.sewingHall,
     coverAlt: "Rows of stitching stations in the sewing hall",
     tags: ["Factory", "How it's made"],
-    body: `Every Chime Long winter boot moves through five factory stages (cutting, stitching, lasting, sole pressing and finishing, and mixed-size case packing) over a 45-day bulk run. Inside a weatherproof boot, dozens of seams and layers have to meet cleanly so the pair keeps water out and holds its shape.
+    body: `A bulk run of winter boots takes about 45 days. In that time each pair is cut, stitched, lasted, soled and finished, then packed into a mixed-size case. There are dozens of seams and layers in a boot, and they all have to meet cleanly for it to keep water out and hold its shape.
 
-## 1. Cutting the upper hides
+## 1. Cutting
 
-Each upper starts as inspected cowhide, suede or patent material. Cutting presses stamp out pattern pieces, while operators position dies carefully to avoid natural scars, stretch marks and thin spots along the edge of a hide.
+The upper starts as cowhide, suede or patent that we've already inspected. A press stamps out the pieces. The operator places each die by hand to keep clear of scars, stretch marks and the thin parts near the edge of the hide.
 
 ![A cutting machine cutting leather pattern pieces](${P.cutting})
 
-## 2. Stitching uppers in the sewing hall
+## 2. Stitching
 
-Cut pieces move to dedicated sewing stations where operators assemble quarters, vamps, collars, zips, eyelets and warm shearling-blend linings. Seam tension and stitch spacing define how the boot looks and seals, so line supervisors check uppers at each station before they move forward.
+The pieces go to the sewing hall, where they become an upper: quarters, vamp, collar, zip, eyelets and, on the warm styles, a shearling-blend lining. Thread tension and stitch spacing affect how the boot looks and how well it seals, so line supervisors check the uppers at each station before passing them on.
 
 ![Workers stitching uppers at sewing stations](${P.stitching})
 
-## 3. Lasting the shape
+## 3. Lasting
 
-The stitched upper is pulled tight over a foot-shaped form called a last. Lasting locks in toe spring, heel support and internal fit for the life of the boot, so machines form the shape and technicians inspect every pair by hand.
+Next the upper is pulled tight over a last, which is a form shaped like a foot. This sets the fit, the heel support and the lift at the toe for as long as the boot is worn. A machine does the pulling, and a technician checks every pair by hand.
 
 ![Brown leather shoes on a lasting machine](${P.lasting})
 
-## 4. Sole attachment and finishing
+## 4. Soles and finishing
 
-Rubber lug outsoles are bonded and pressed onto the lasted upper, then cured. On the finishing conveyor, pairs are cleaned, edges are trimmed, laces are threaded, and inspectors match left and right boots side by side before boxing.
+The rubber lug outsole is bonded and pressed onto the upper, then left to cure. On the finishing line the boots are cleaned, trimmed and laced. An inspector puts the left and right side by side to make sure they match before they're boxed.
 
-## 5. Packing into 12-pair cases
+## 5. Packing
 
-Approved pairs go into individual branded or private-label shoe boxes, then into double-wall export cartons packed in 12-pair mixed size runs. See more of our production floors on the [About Chime Long page](/about) or [arrange a factory tour](/contact).
+Each pair goes into its own shoe box, ours or yours if you're ordering private label. The boxes are packed 12 to a double-wall export carton in mixed sizes. There are more photos of the floors on the [About page](/about), or you can [arrange a visit](/contact) and see it for yourself.
 
 ## Frequently asked questions
 
 ### Why does lasting matter so much on winter boots?
 
-Lasting shapes the upper around the foot form before the sole is attached. Poor lasting causes twisted heels, tight toe boxes or sole separation after a few weeks of cold-weather wear.
+It gives the boot its shape before the sole goes on. If it's done badly, you can end up with a twisted heel, a tight toe or a sole that comes away after a few weeks in the cold.
 
 ### Are materials checked before cutting starts?
 
-Yes. Incoming cowhides, suedes, linings and rubber outsoles are checked against your approved sample for thickness, colour consistency and flex before any cutting dies hit the material.`,
+Yes. We check the cowhide, suede, linings and rubber outsoles against your approved sample for thickness, colour and flex before anything is cut.`,
   },
   {
     slug: "how-a-12-pair-mixed-size-case-works",
@@ -350,55 +356,55 @@ Yes. Incoming cowhides, suedes, linings and rubber outsoles are checked against 
     publishAt: "2026-11-11T08:00:00Z",
     title: "How a 12-pair mixed-size case works",
     excerpt:
-      "Every style ships in cases of 12 pairs with a set spread of sizes. Here is what is inside a men's, women's and kids' case, and why the ratio is built that way.",
+      "Every style ships in cases of 12 pairs with a set spread of sizes. Here's what comes in a men's, women's and kids' case, and why we split the sizes that way.",
     cover: P.boxes,
     coverAlt: "Shoe boxes stacked at a packing table",
     tags: ["Ordering", "Sizes", "Cases"],
-    body: `Wholesale boots from Chime Long ship in pre-sorted 12-pair cases rather than single-size boxes. Each master carton gives a retail store a complete size curve out of the box, weighted toward the middle sizes that sell fastest.
+    body: `Our boots ship in cases of 12 pairs with the sizes already mixed. Open one case and you have a full size run for the shelf, with more pairs in the middle sizes because those sell fastest.
 
-## What sits inside each 12-pair case
+## What's in each case
 
-Every product line follows a fixed 12-pair size breakdown for standard orders under 1,000 pairs.
+For orders under 1,000 pairs per style, the split is always the same.
 
-### Men's case breakdown (US 7–13)
+### Men's (US 7–13)
 
-- 1 pair each of sizes 7, 12 and 13
-- 2 pairs each of sizes 8, 9 and 11
-- 3 pairs of size 10
+- 1 pair each of 7, 12 and 13
+- 2 pairs each of 8, 9 and 11
+- 3 pairs of 10
 
-### Women's case breakdown (US 5–10)
+### Women's (US 5–10)
 
-- 1 pair each of sizes 5 and 10
-- 2 pairs each of sizes 6 and 9
-- 3 pairs each of sizes 7 and 8
+- 1 pair each of 5 and 10
+- 2 pairs each of 6 and 9
+- 3 pairs each of 7 and 8
 
-### Kids' case breakdown (Youth 11–4)
+### Kids' (Youth 11–4)
 
-- 1 pair each of sizes 11, 3 and 4
-- 2 pairs each of sizes 12, 13 and 2
-- 3 pairs of size 1
+- 1 pair each of 11, 3 and 4
+- 2 pairs each of 12, 13 and 2
+- 3 pairs of 1
 
 ![Boxing finished pairs into cases](${P.boxing})
 
-## Why buyers use mixed-size curves
+## Why we split it this way
 
-Core sizes move three times faster than end sizes in most footwear stores. Weighting two or three pairs toward the middle sizes keeps shelves stocked through peak weeks, while keeping one pair at each end lets you fit wider customers without getting stuck with excess clearance stock.
+You'll sell more of the middle sizes, so two or three pairs of each keep you stocked through the busy weeks. One pair at each end means you can still look after the customer who takes a 13, without a stack of them left for the clearance sale.
 
-## How case counts scale up
+## Ordering more
 
-Standard orders start at 25 cases per style (300 pairs) and scale in steps of 5 cases (60 pairs). Private label starts at 600 pairs per style. Once an order reaches 1,000 pairs per style, we can adjust the 12-pair size ratio to match your regional customer demand.
+You start with 25 cases per style (300 pairs) and add 5 cases (60 pairs) at a time. Private label starts at 600 pairs per style. From 1,000 pairs per style, we can change the split to suit the sizes your customers buy.
 
-Check EU, UK and centimetre conversions in the [size guide](/size-guide), or calculate container loads on the [buyer desk](/buyer-desk).
+The [size guide](/size-guide) has the EU, UK and centimetre conversions, and the [buyer desk](/buyer-desk) will turn your cases into a container load.
 
 ## Frequently asked questions
 
 ### Can I order custom size ratios inside each case?
 
-Yes, for orders of 1,000 pairs or more per style. Orders below 1,000 pairs ship in our standard 12-pair size curves for men, women and kids to keep packing fast and unit costs low.
+Yes, from 1,000 pairs per style. Below that we pack the standard split for men, women and kids, which keeps packing quick and your cost per pair down.
 
 ### Can I order just one or two individual sizes instead of full cases?
 
-No. Wholesale orders are packed in full 12-pair cases per style and colourway, starting at 25 cases (300 pairs) per style.`,
+No. We only pack full 12-pair cases per style and colour, starting at 25 cases (300 pairs) per style.`,
   },
   {
     slug: "starting-a-private-label-boot-line",
@@ -407,44 +413,43 @@ No. Wholesale orders are packed in full 12-pair cases per style and colourway, s
     publishAt: "2026-11-04T08:00:00Z",
     title: "Starting a private-label boot line: what to prepare",
     excerpt:
-      "Your name on the boot, the box and the carton. What to have ready before you ask, what can change, and how sampling works for a private-label order.",
+      "Want your name on the boot, the box and the carton? Here's what to have ready before you ask, what can change, and how sampling works for a private-label order.",
     cover: P.sample2,
     coverAlt: "Sample makers at work tables in the sample room",
     tags: ["Private label", "Samples"],
-    body: `Private-label footwear puts your own brand on the boot, insole, shoe box and export carton, starting at 600 pairs per style on proven lasts and outsoles. Preparing four items before sending your brief cuts weeks off sample development.
+    body: `With private label, it's your brand on the boot, the insole, the shoe box and the carton. Orders start at 600 pairs per style on lasts and outsoles we already use. Have the four things below ready when you write to us and the sampling will go a lot quicker.
 
-## Four things to prepare before asking for a quote
+## What to have ready
 
-Gather your vector logo files in AI, SVG or PDF format and mark where each mark should sit, such as the heel emboss, woven insole label, zip pull and outer shoe box. Choose a base silhouette from our catalog or attach clear reference photos showing the toe shape and shaft height you want.
-
-Note any changes to standard colours, leathers or hardware finishes early, because custom dyeing adds sourcing days before sample making starts. Finally, share your target quantities and retail launch window so our development desk can map a realistic schedule from day one.
+- **Your logo**, as an AI, SVG or PDF file. Tell us where you want it: the heel, the insole label, the zip pull, the shoe box.
+- **A boot to start from.** Pick one from our catalog, or send clear photos that show the toe shape and shaft height you're after.
+- **Any changes** to the colour, leather or hardware. Tell us early, because custom dyeing adds days before we can even make a sample.
+- **Your quantities and launch date**, so we can tell you from the start whether the timing works.
 
 ![Pattern makers at cutting machines in the sample room](${P.sample1})
 
-## How the private-label sample round works
+## How the samples work
 
-1. Send your brief and target dates; our OEM desk replies within 24 hours with technical questions and tier pricing.
-2. Our sample room builds branded fit prototypes with your logos and trims in about 10 to 14 days.
-3. You inspect fit, materials and branding in hand and mark any adjustments before bulk cutting begins.
-4. Once you sign off the final prototype, that approved sample becomes the reference standard for the entire production run.
+1. Send us your brief and dates. We'll reply within 24 hours with our questions and tier pricing.
+2. The sample room makes prototypes with your logo and trims, in about 10 to 14 days.
+3. You try them, check the materials and branding, and tell us what to change before we cut the bulk order.
+4. The prototype you sign off becomes the standard. We inspect every bulk pair against it before shipping.
 
-> The approved sample is the contract: every bulk pair is measured and inspected against it before shipping.
+## What makes it faster or slower
 
-## What changes your lead time
+It's quickest to put your brand on leathers and lasts we already have: roughly 30 to 40 days of production after you approve the sample. With Pantone-dyed leather or new hardware, allow 40 to 45 days. A new outsole mould takes 60 to 75 days and starts at 1,200 pairs.
 
-Putting your brand onto existing catalog leathers and lasts moves fastest, taking roughly 30 to 40 days for production after sample sign-off. Pantone-dyed hides or new hardware finishes run 40 to 45 days, while exclusive outsole mould tooling starts at 1,200 pairs and runs 60 to 75 days.
-
-See full options and tiers on our [private-label manufacturing page](/private-label), or [send your brief](/contact) to get started.
+The [private label page](/private-label) compares the options side by side. When you're ready, [send us your brief](/contact).
 
 ## Frequently asked questions
 
 ### What is the minimum order for private-label shoes?
 
-Custom colourways, materials and branded trims start at 600 pairs per style on existing lasts. If you only want your logo on the insole, heel and box of an existing catalog style, options start from 300 pairs; exclusive new outsole moulds start at 1,200 pairs.
+600 pairs per style for custom colours, materials and branded trims on our existing lasts. If you only want your logo on the insole, heel and box of a boot we already make, you can start from 300. New outsole moulds start at 1,200 pairs.
 
 ### Will you sell my private-label designs to other buyers?
 
-No. Your logos, packaging artwork and any exclusive mould tooling you commission are used solely for your orders, and we sign an NDA on request.`,
+No. We use your logos, packaging artwork and any exclusive moulds you pay for on your orders only, and we'll sign an NDA if you ask.`,
   },
   {
     slug: "what-we-check-before-a-carton-is-sealed",
@@ -453,43 +458,43 @@ No. Your logos, packaging artwork and any exclusive mould tooling you commission
     publishAt: "2026-10-28T08:00:00Z",
     title: "What we check before a carton is sealed",
     excerpt:
-      "Every batch is inspected before it ships. A look at what gets checked on the line, in the testing room and at the packing table.",
+      "Every batch is inspected before it ships. Here's what we check on the line, in the testing room and at the packing table.",
     cover: P.conveyor,
     coverAlt: "Workers at a conveyor finishing line",
     tags: ["Quality", "Factory"],
-    body: `Every Chime Long order goes through line inspection, testing-room bench checks and a pre-shipment packing audit before containers are sealed. Catching a crooked seam or mismatched pair on the factory floor takes minutes, whereas discovering it in a retail store costs a customer.
+    body: `If we spot a crooked seam or a mismatched pair at the factory, it takes minutes to put right. If it gets as far as your store, it can cost you a customer. So every order is checked on the line, in the testing room and again at the packing table before the container is sealed.
 
-## Checks along the finishing line
+## On the finishing line
 
-Inspectors examine every pair as it comes off the finishing conveyor. They check that stitching lines stay straight with no skipped stitches or loose thread ends, and verify that sole bond edges are clean without glue residue on the suede or leather upper.
+An inspector looks at every pair as it comes off the line. The stitching should be straight, with no skipped stitches or loose threads. The edge of the sole should be clean, with no glue on the suede or leather.
 
-Each left and right shoe is paired side by side to confirm matching grain, colour shade, shaft height and toe shape, while zips and eyelets are tested for smooth movement.
+Then the left and right go side by side to check that the grain, colour, height and toe shape match. We try the zips and check the eyelets too.
 
 ![Test benches in the testing room](${P.testing})
 
-## Bench checks in the testing room
+## In the testing room
 
-Random pairs pulled from live production runs go to our testing room. Technicians test cold-flex durability, waterproof immersion seals and sole peel strength against your approved sample spec before releasing the batch to packing.
+We pull random pairs from production and test them on the bench. We're looking at how they flex in the cold, whether they keep water out and how firmly the sole is attached, all against the sample you approved. The batch isn't packed until that's done.
 
-## Verifying ratios at the packing table
+## At the packing table
 
-Before master cartons are taped shut, packers audit the sizes inside each box against the 12-pair case ratio so every carton holds the right size curve. Outer cartons are stencilled with style code, colour, size breakdown, case number and your shipping marks.
+Before a carton is taped shut, we check the sizes inside against the 12-pair split, so you get the run you ordered. The outside is marked with the style code, colour, sizes, case number and your shipping marks.
 
 ![A packing station with cartons](${P.packing})
 
-## Inspection before final payment
+## Before you pay the balance
 
-Every order includes a photo inspection report before dispatch, and the 70% balance is due only against the Bill of Lading and pre-shipment inspection. You can also send your own third-party QC team before releasing the balance. Read more on the [quality and documents page](/quality).
+You get an inspection report with photos before the order leaves. The 70% balance is due only against the Bill of Lading and that pre-shipment inspection, and you're welcome to send your own inspector first. There's more on the [quality page](/quality).
 
 ## Frequently asked questions
 
 ### Can I send my own third-party inspector before paying the balance?
 
-Yes. Buyers are welcome to appoint an independent inspection company or visit the floor themselves before the 70% balance payment is released.
+Yes. You can book an independent inspection company or come to the floor yourself before you pay the 70% balance.
 
 ### What test reports can buyers request for import compliance?
 
-Depending on the style and destination market, you can request REACH chemical reports for the EU and UK, CPSIA certificates for US kids' styles, California Prop 65 reports, material composition sheets and certificates of origin.`,
+It depends on the style and where you're shipping. You can ask for REACH chemical reports for the EU and UK, CPSIA certificates for US kids' styles, California Prop 65 reports, material composition sheets and certificates of origin.`,
   },
   {
     slug: "planning-a-shipment-cases-pallets-containers",
@@ -502,34 +507,39 @@ Depending on the style and destination market, you can request REACH chemical re
     cover: P.pallets,
     coverAlt: "Packed cartons on pallets",
     tags: ["Shipping", "Planning"],
-    body: `Every Chime Long export carton holds 12 pairs of shoes, averages 16.8 kg and measures 0.082 CBM, packing roughly 30 cases per pallet and up to 600 cases in a 40ft High Cube container. Knowing how cases translate into pallets and container volume keeps freight quotes accurate from the start.
+    body: `One of our cartons holds 12 pairs, weighs about 16.8 kg and takes up 0.082 CBM. You'll get roughly 30 cases on a pallet, and up to 600 in a 40ft High Cube container. Once you know those numbers, you can work out most of your shipment before you ask for a freight quote.
 
-## Turning pairs into pallets and containers
+## From cases to containers
 
-One style at our minimum order equals 25 cases, or 300 pairs. An indicative ISPM-15 heat-treated pallet holds about 30 cases (360 pairs). Across standard ocean containers, a 20ft container takes roughly 280 cases (3,360 pairs), a 40ft container holds about 560 cases (6,720 pairs), and a 40ft High Cube fits around 600 cases (7,200 pairs).
+One style at our minimum is 25 cases, or 300 pairs. Here's roughly what fits:
 
-Exact loads shift slightly by boot height because tall knee-high boots require deeper shoe boxes than low ankle boots, and every proforma quote confirms the final carton dimensions for your mix.
+- Pallet (ISPM-15, heat-treated): about 30 cases, 360 pairs
+- 20ft container: about 280 cases, 3,360 pairs
+- 40ft container: about 560 cases, 6,720 pairs
+- 40ft High Cube: about 600 cases, 7,200 pairs
+
+Knee-high boots need deeper boxes than ankle boots, so the exact load depends on your mix. We confirm the final carton sizes on every quote.
 
 ![Cartons loaded inside a shipping container](${P.container})
 
-## Shared freight vs. full containers
+## Share a container or fill your own?
 
-Orders under 100 cases (1,200 pairs) usually cost less to ship as shared Less-than-Container-Load (LCL) cargo rather than paying for an empty container. Once an order across several styles approaches 250 cases or more, booking a dedicated 20ft container lowers per-pair shipping cost and skips consolidation waits at the port.
+If you're ordering fewer than 100 cases (1,200 pairs), it usually costs less to share a container with other shippers. That's called LCL, and you don't pay for space you aren't using. From around 250 cases across your styles, look at booking your own 20ft container. The cost per pair comes down, and your boots don't have to wait at the port for the rest of the load.
 
-## Door-to-door delivery and trade terms
+## Getting it to your door
 
-Delivery takes about 20 days on standard routes once containers leave the factory, though ocean transit varies from 14–18 days to Los Angeles up to 30–36 days to Rotterdam. Include your destination country when sending an inquiry so we quote the right DDP, FOB or EXW route.
+Delivery takes about 20 days on standard routes once the container leaves the factory. The time at sea varies a lot, from 14–18 days to Los Angeles up to 30–36 days to Rotterdam. Tell us your country when you send the inquiry, so we can quote the right route on DDP, FOB or EXW terms.
 
-Calculate your exact load with the [container planner](/container-planner), or compare ports and lead times on the [shipping terms page](/shipping).
+Try your own numbers in the [container planner](/container-planner), or compare ports and times on the [shipping page](/shipping).
 
 ## Frequently asked questions
 
 ### How many pairs of winter boots fit in a 40ft High Cube container?
 
-A 40ft High Cube container holds roughly 600 master cartons, or about 7,200 pairs at 12 pairs per carton, depending on box heights across ankle, tall and kids' styles.
+About 7,200 pairs, which is roughly 600 cartons of 12. The exact number depends on the mix of ankle, tall and kids' boots, because the boxes are different heights.
 
 ### When should a wholesale buyer choose LCL instead of a full container?
 
-Orders below 100 cases (1,200 pairs) generally cost less per pair in shared LCL space. Orders above 250 cases usually fill enough volume to justify a dedicated 20ft container.`,
+Below 100 cases (1,200 pairs), sharing generally costs less per pair. Above 250 cases, you'll usually have enough to make your own 20ft container worthwhile.`,
   },
 ].map((p) => ({ ...p, author: AUTHOR }));

@@ -97,10 +97,10 @@ export function AboutHero({ slides: built }: { slides: AboutPhoto[] }) {
           id="h-about"
           className="max-w-[17ch] font-headline text-[clamp(38px,5.6vw,80px)] leading-[0.98] font-semibold tracking-[-0.03em] [&_em]:font-normal"
         >
-          Your footwear partner in China, <em>since 2016.</em>
+          Wholesale footwear supplier in China, <em>since 2016.</em>
         </SectionText>
         <SectionText part="sub" className="mt-5 max-w-[54ch] text-[clamp(16px,1.4vw,19px)] leading-relaxed text-white/85">
-          Chime Long sources, develops and exports shoes, boots and leather goods from Guangzhou and Wenzhou, China&rsquo;s two great shoemaking centres, with our own sample development, production follow-up and quality control.
+          Chime Long sources, develops and exports shoes, boots and leather goods from Guangzhou and Wenzhou, China&rsquo;s two great shoemaking centres. We develop the samples, follow production and check quality ourselves.
         </SectionText>
         <div className="mt-7 flex flex-wrap gap-3">
           <Link href="/catalog" className="btn bg-white text-ink hover:bg-white/90">

@@ -21,7 +21,7 @@ const SHIP: Check = { name: "Check before shipping", result: "Each order is insp
 export const STANDARDS: Record<SeasonId, Standards> = {
   spring: {
     title: "Light on the feet.",
-    sub: "Soft, flexible, and checked before they ship.",
+    sub: "Soft, flexible shoes, checked before they ship.",
     checksTitle: "What we check",
     pillars: [
       { tag: "Leather and suede", title: "Soft uppers", text: "Supple leathers and suedes that bend with the foot from the first wear." },
@@ -37,7 +37,7 @@ export const STANDARDS: Record<SeasonId, Standards> = {
   },
   summer: {
     title: "Made for the heat.",
-    sub: "Light, breathable, and checked before they ship.",
+    sub: "Light, breathable pairs, checked before they ship.",
     checksTitle: "What we check",
     pillars: [
       { tag: "Straps and buckles", title: "Straps that stay put", text: "Straps and buckles set to hold the foot steady without rubbing." },
@@ -53,7 +53,7 @@ export const STANDARDS: Record<SeasonId, Standards> = {
   },
   rainy: {
     title: "Built for the rain.",
-    sub: "Water-resistant, sure-footed, and checked before they ship.",
+    sub: "Water-resistant pairs with good grip, checked before they ship.",
     checksTitle: "What we check",
     pillars: [
       { tag: "Water-resistant", title: "Uppers that shed water", text: "Water-resistant leathers and coated uppers that keep rain from soaking through." },
@@ -69,7 +69,7 @@ export const STANDARDS: Record<SeasonId, Standards> = {
   },
   autumn: {
     title: "Ready for the first cold snap.",
-    sub: "Leather, suede, and checked before they ship.",
+    sub: "Leather and suede boots, checked before they ship.",
     checksTitle: "What we check",
     pillars: [
       { tag: "Leather and suede", title: "Selected leathers", text: "Cowhide leathers and suedes chosen for each style, and checked before they are cut." },
@@ -85,7 +85,7 @@ export const STANDARDS: Record<SeasonId, Standards> = {
   },
   winter: {
     title: "Built for the cold.",
-    sub: "Waterproof, cold-rated, and checked before they ship.",
+    sub: "Waterproof, cold-rated boots, checked before they ship.",
     checksTitle: "What we check",
     pillars: [
       { tag: "Leather and suede", title: "Selected leathers", text: "Cowhide leathers and suedes chosen for each style, and checked before they are cut." },
@@ -101,7 +101,7 @@ export const STANDARDS: Record<SeasonId, Standards> = {
   },
   holiday: {
     title: "Dressed for the season.",
-    sub: "Party finishes, warm cuffs, and checked before they ship.",
+    sub: "Party finishes and warm cuffs, checked before they ship.",
     checksTitle: "What we check",
     pillars: [
       { tag: "Finishes", title: "Patent and shine", text: "Patent leathers and polished finishes kept clean and even from pair to pair." },

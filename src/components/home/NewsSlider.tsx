@@ -21,7 +21,7 @@ export async function NewsSlider() {
         id="h-news"
         title={
           <>
-            News from the factory, <em>and ideas for your shelves.</em>
+            Footwear news <em>and wholesale buying advice.</em>
           </>
         }
         sub="New styles, factory and season updates, trade shows, and advice for wholesale buyers."

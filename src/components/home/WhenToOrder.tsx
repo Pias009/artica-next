@@ -1,5 +1,6 @@
 import { Txt } from "../ui/Txt";
 import { SectionHead } from "../ui/SectionHead";
+import { LEAD_DAYS } from "@/lib/buyer-desk";
 import { SeasonScroller } from "./SeasonScroller";
 
 /**
@@ -16,10 +17,10 @@ export function WhenToOrder() {
             eyebrow="Order calendar"
             title={
               <>
-                Plan ahead for <em>every season.</em>
+                When to order shoes <em>for each season.</em>
               </>
             }
-            sub="Samples first, then the bulk order, production and delivery, in that order, so the boots are on your shelves before the season starts."
+            sub={`Allow ${LEAD_DAYS.samples} days for samples, ${LEAD_DAYS.bulk} for production and ${LEAD_DAYS.delivery} for delivery, plus time to approve the samples and unpack. Count back from the day you want the shoes on your shelves.`}
             right={<Txt as="p" k="hint" label="Note on the right" className="hidden text-[14px] text-muted lg:block">Three seasons, four steps each</Txt>}
           />
         }

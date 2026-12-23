@@ -23,7 +23,7 @@ export async function GET() {
   const visible = SITE_PAGES.filter((p) => content.pages[p.path]?.published !== false);
 
   const lines: string[] = [
-    `# ${COMPANY.name} (${SITE_NAME}) — Complete Wholesale Reference`,
+    `# ${COMPANY.name} (${SITE_NAME}): complete wholesale reference`,
     "",
     `> ${COMPANY.name} (${SITE_NAME}) is a factory-direct wholesale footwear supplier founded in 2016 in Guangzhou, China, with offices in Guangzhou and Wenzhou. ${SITE_NAME} supplies wholesale boots, sneakers, loafers, pumps and sandals across ${products.length} styles for women, men and kids to retailers, distributors and private-label brands worldwide.`,
     "",

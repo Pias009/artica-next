@@ -125,10 +125,10 @@ export function SeasonPick() {
             Plan ahead
           </Txt>
           <SectionText as="h2" part="title" id="h-pick" className="type-section mt-4">
-            Which season are you <em>selling?</em>
+            Which season are you <em>buying for?</em>
           </SectionText>
           <SectionText part="sub" className="mx-auto mt-4 max-w-[44ch] text-[17px] text-ink-2">
-            Pick one and we&apos;ll show you the styles that sell then.
+            Pick one to see its wholesale styles and whether there&apos;s still time to order.
           </SectionText>
         </div>
 

@@ -27,8 +27,8 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const sp = await searchParams;
   const kind = POST_KINDS.find((k) => k === one(sp.kind));
   const meta = await editableMeta({
-    title: kind === "blog" ? "Blog: advice for footwear buyers" : kind === "news" ? "Factory news and updates" : "News and blog",
-    description: "Daily updates from Chime Long: new styles, factory and season news, trade shows, and practical advice for wholesale footwear buyers.",
+    title: kind === "blog" ? "Blog: advice for footwear buyers" : kind === "news" ? "Factory news and updates" : "Wholesale footwear news and advice",
+    description: "News from Chime Long: new styles, factory and season news, trade shows, and practical advice for wholesale footwear buyers.",
     path: PATH,
   });
   // filtered and older pages point search engines at the main list
@@ -76,14 +76,14 @@ export default async function NewsPage({ searchParams }: Props) {
       <PageLd
         type="CollectionPage"
         path={PATH}
-        name={kind === "blog" ? "Blog: advice for footwear buyers" : kind === "news" ? "Factory news and updates" : "News and blog"}
-        description="Daily updates from Chime Long: new styles, factory and season news, trade shows, and practical advice for wholesale footwear buyers."
+        name={kind === "blog" ? "Blog: advice for footwear buyers" : kind === "news" ? "Factory news and updates" : "Wholesale footwear news and advice"}
+        description="News from Chime Long: new styles, factory and season news, trade shows, and practical advice for wholesale footwear buyers."
       />
       <SectionScope id="intro" path={PATH}>
         <PageIntro
           crumbs={[{ href: "/", label: "Home" }, { label: "News & blog" }]}
-          title="News from the factory, and ideas for your shelves."
-          text="Daily updates from Chime Long: new styles and seasons, what's happening at the factory, trade shows, and practical advice for buying footwear wholesale."
+          title="Footwear news and wholesale buying advice."
+          text="New styles and seasons, what's happening at the factory, trade shows, and practical advice for buying footwear wholesale."
         />
       </SectionScope>
 

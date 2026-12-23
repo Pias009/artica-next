@@ -70,7 +70,7 @@ const SECTIONS: { id: string; q: string; a: string; more: ReactNode }[] = [
       <>
         <p>
           The minimum applies to each colourway, because each production lot is cut, dyed and lasted per colour. An order of one style in two colours is therefore{" "}
-          {MOQ_PAIRS * 2} pairs. Mixing several styles in one shipment is normal: each style simply meets its own minimum.
+          {MOQ_PAIRS * 2} pairs. Mixing several styles in one shipment is normal: each style meets its own minimum.
         </p>
         <p>
           Cases ship in set size runs (for example US 7–13 for men), so you order cases rather than single sizes. Orders of 1,000 pairs or more can have a custom
@@ -96,7 +96,7 @@ const SECTIONS: { id: string; q: string; a: string; more: ReactNode }[] = [
   {
     id: "payment",
     q: "How do you pay a shoe supplier in China?",
-    a: "The standard terms are a 30% deposit when the order is confirmed and the 70% balance against the bill of lading and pre-shipment inspection certificate, paid only to the company's own bank account. Letters of credit at sight are accepted for larger orders.",
+    a: "The standard terms are a 30% deposit when the order is confirmed and the 70% balance against the bill of lading and pre-shipment inspection certificate, paid only to the company's own bank account. We accept letters of credit at sight for larger orders.",
     more: (
       <>
         <p>
@@ -152,7 +152,7 @@ const SECTIONS: { id: string; q: string; a: string; more: ReactNode }[] = [
   {
     id: "quality",
     q: "How do I avoid quality problems when buying shoes from China?",
-    a: "Approve a sample first, agree the specification in writing, and pay the balance only after a pre-shipment inspection. If a pair still arrives with a manufacturing defect, it is credited or replaced on your next shipment.",
+    a: "Approve a sample first, agree the specification in writing, and pay the balance only after a pre-shipment inspection. If a pair still arrives with a manufacturing defect, we credit it or replace it on your next shipment.",
     more: (
       <p>
         Ask for the checks made during production as well as the final inspection, and for the test reports your market requires. The{" "}

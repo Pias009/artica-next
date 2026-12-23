@@ -31,8 +31,8 @@ export default function ContainerPlannerPage() {
       <SectionScope id="intro" path={PATH}>
         <PageIntro
           crumbs={[{ href: "/", label: "Home" }, { href: "/buyer-desk", label: "Buyer desk" }, { label: "Container planner" }]}
-          title="How many shoes fit in a container."
-          text="Enter your cases, or start from your inquiry list, and see the pallets, volume and the container that fits best."
+          title="How many pairs of shoes fit in a container?"
+          text={`${CONTAINERS.map((c) => `A ${c.name} holds about ${(c.cases * PACK).toLocaleString("en-US")} pairs`).join(". ")}. Enter your cases, or start from your inquiry list, to see the pallets, the volume and the container that fits.`}
           aside={<IntroImage src="/images/workshop-boxes.webp" alt="An open Chime Long shoe box lined with tissue, ready for packing" />}
         />
       </SectionScope>
@@ -43,7 +43,7 @@ export default function ContainerPlannerPage() {
 
       <SectionScope id="h-loads" path={PATH}>
         <section aria-labelledby="h-loads" className="mt-sec">
-          <SectionHead id="h-loads" title="The numbers behind it." sub="Indicative; every quote confirms the exact load." />
+          <SectionHead id="h-loads" title="Cases and pairs per container." sub="Indicative; every quote confirms the exact load." />
           <dl className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
             {[
               ["One case", `${PACK} pairs · ${CARTON.cbm} m³ · ${CARTON.kg} kg`],

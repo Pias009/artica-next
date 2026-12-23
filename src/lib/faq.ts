@@ -7,15 +7,15 @@ export const FAQ: { name: string; faqs: { q: string; a: string }[] }[] = [
     faqs: [
       {
         q: `What is the minimum order quantity (MOQ)?`,
-        a: `Our standard minimum order quantity is ${MOQ_PAIRS} pairs per style (which equals ${MOQ_CASES} master cartons of ${PACK} pairs each). For private-label custom colorways or material developments, the minimum is ${PRIVATE_LABEL_MIN} pairs.`,
+        a: `Our standard minimum is ${MOQ_PAIRS} pairs per style, which is ${MOQ_CASES} master cartons of ${PACK} pairs. Private-label orders with custom colorways or materials start at ${PRIVATE_LABEL_MIN} pairs.`,
       },
       {
         q: `Can I customize the size breakdown per case?`,
-        a: `For orders under 1,000 pairs, cases ship in our standard size curves (e.g. Men US 7–13: 1-2-3-3-2-1). For orders of 1,000 pairs or more, we calibrate custom case pack size ratios to match your regional or customer size demand.`,
+        a: `For orders under 1,000 pairs, cases ship in our standard size curves (e.g. Men US 7–13: 1-2-3-3-2-1). From 1,000 pairs, we can set a custom size ratio per case to match the sizes your region or customers buy.`,
       },
       {
         q: `Can I split an order across two different colors?`,
-        a: `Each ${MOQ_PAIRS}-pair production lot is dyed and lasted per colorway. If you wish to split across two colors (e.g., 300 Black and 300 Cognac), the total order volume would be 600 pairs.`,
+        a: `Each color needs its own minimum, because every ${MOQ_PAIRS}-pair production lot is dyed and lasted per colorway. Two colors (e.g., 300 Black and 300 Cognac) make an order of 600 pairs.`,
       },
     ],
   },
@@ -23,16 +23,16 @@ export const FAQ: { name: string; faqs: { q: string; a: string }[] }[] = [
     name: "Samples and prototypes",
     faqs: [
       {
-        q: `How long do physical samples take to arrive?`,
-        a: `In-stock archive samples dispatch via DHL/FedEx Express within 24–48 hours and arrive in most countries within 4–7 business days. Custom prototype lasts or bespoke colorway swatches take approximately 10–14 business days.`,
+        q: `How long do samples take to arrive?`,
+        a: `In-stock archive samples leave by DHL or FedEx Express within 24–48 hours and reach most countries in 4–7 business days. Custom prototype lasts and custom colorway swatches take about 10–14 business days.`,
       },
       {
-        q: `Is sample cost deductible against bulk production?`,
-        a: `Yes. Sample pairs are billed at standard wholesale sample rates ($75–$95/pair including express courier air freight). Upon confirmation of your production order of 300+ pairs, 100% of your sample fees are credited directly on your commercial invoice.`,
+        q: `Is the sample cost credited against a bulk order?`,
+        a: `Yes. Samples are billed at our standard wholesale sample rate of $75–$95 a pair, including express air courier. When you confirm a production order of 300+ pairs, we credit 100% of your sample fees on the commercial invoice.`,
       },
       {
-        q: `Can you supply physical leather and material swatch rings?`,
-        a: `We send swatch ring kits with 2.2 mm waterproof cowhide, oiled nubuck, shearling trim and rubber outsole samples free of charge to qualified trade buyers.`,
+        q: `Can you send leather and material swatch rings?`,
+        a: `Yes. We send qualified trade buyers a free swatch ring kit with 2.2 mm waterproof cowhide, oiled nubuck, shearling trim and rubber outsole samples.`,
       },
     ],
   },
@@ -41,15 +41,15 @@ export const FAQ: { name: string; faqs: { q: string; a: string }[] }[] = [
     faqs: [
       {
         q: `What are your standard wholesale payment terms?`,
-        a: `Standard production terms are 30% deposit upon order confirmation and tech pack sign-off, with the remaining 70% balance due upon presentation of the Bill of Lading (BL) and pre-shipment inspection certificate.`,
+        a: `You pay a 30% deposit when you confirm the order and sign off the tech pack. The remaining 70% is due against the Bill of Lading (BL) and pre-shipment inspection certificate.`,
       },
       {
         q: `Do you offer Net 30 or Net 60 trade terms?`,
-        a: `Yes. For established retailers, department store accounts, and multi-season partners, we offer Net 30 or Net 60 credit terms subject to approval through our credit factoring underwriters (CIT / Euler Hermes).`,
+        a: `Yes, for established retailers, department store accounts and multi-season partners. Net 30 and Net 60 terms are subject to approval through our credit factoring underwriters (CIT / Euler Hermes).`,
       },
       {
         q: `Do you accept Letters of Credit (LC)?`,
-        a: `Yes. Irrevocable Letters of Credit (LC at sight) issued by major international prime commercial banks are accepted for orders exceeding $50,000 USD.`,
+        a: `Yes. For orders over $50,000 USD we accept irrevocable Letters of Credit (LC at sight) issued by major international prime commercial banks.`,
       },
     ],
   },
@@ -66,7 +66,7 @@ export const FAQ: { name: string; faqs: { q: string; a: string }[] }[] = [
       },
       {
         q: `What happens if a pair arrives defective?`,
-        a: `Every order is checked before it ships. If a manufacturing defect is still found, we provide an immediate 100% credit note or replacement pair on your next dispatch.`,
+        a: `Every order is checked before it ships. If you still find a manufacturing defect, we immediately issue a 100% credit note or send a replacement pair with your next dispatch.`,
       },
     ],
   },

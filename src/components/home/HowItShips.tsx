@@ -169,7 +169,7 @@ export function HowItShips() {
             How your order is <em>packed and shipped.</em>
           </>
         }
-        sub="From one pair to a full pallet, packed the way your stockroom works."
+        sub={`Each pair has its own box, ${PACK} boxed pairs fill a mixed-size case, and the cases travel on pallets.`}
       />
       <ol className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">
         {STEPS.map((s, i) => {

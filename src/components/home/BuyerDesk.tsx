@@ -90,7 +90,7 @@ export function BuyerDesk({ heading = true }: { heading?: boolean }) {
               Plan the order, <em>check the supplier.</em>
             </>
           }
-          sub="Answers to what every buyer asks a new factory, before you send a single email."
+          sub="Shoe sizes, container loads, import rules, quality checks and our company details, ready before you email us."
           right={
             <Link href="/buyer-desk">
               <ArrowLink><Txt k="link" label="Link on the right">Open the buyer desk</Txt></ArrowLink>

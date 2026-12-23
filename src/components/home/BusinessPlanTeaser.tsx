@@ -57,7 +57,7 @@ export function BusinessPlanTeaser() {
           <TxtCatalog
             items={[
               ["dates", "Dates card: label", "Your dates"],
-              ["plain-title", "Dates card: headline before the visitor's country is known", "Order by the date, not the season."],
+              ["plain-title", "Dates card: headline before the visitor's country is known", "Every season has an order-by date."],
               ["plain-text", "Dates card: line before the visitor's country is known", "Production, sea transit and customs add up to 2.5–3 months from order to shelf for most markets."],
             ]}
           />
@@ -68,7 +68,7 @@ export function BusinessPlanTeaser() {
                 {fill(words(HOME_LABELS)["plan-by"], { season: seasonName(t.now.season).toLowerCase() })} <span className="text-brand">{fmt.date(t.now.orderBy)}</span>.
               </>
             ) : (
-              text("plain-title", "Order by the date, not the season.")
+              text("plain-title", "Every season has an order-by date.")
             )}
           </p>
           <p className="mt-3 max-w-[52ch] text-[15px] text-ink-2">

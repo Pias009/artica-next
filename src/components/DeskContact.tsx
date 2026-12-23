@@ -74,7 +74,7 @@ function Box({ source }: { source: string }) {
             [
               ["point1", "New styles each season", "sample"],
               ["point2", "Order-by dates for your market", "clock"],
-              ["point3", "Direct answers, no bots", "mail"],
+              ["point3", "Direct answers from the desk", "mail"],
             ] as const
           ).map(([k, text, icon]) => (
             <li key={k} className="flex items-center gap-2 whitespace-nowrap">

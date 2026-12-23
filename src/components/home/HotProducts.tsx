@@ -123,7 +123,9 @@ export function HotProducts() {
           <SectionText as="h2" part="title" id="h-hot" className="type-section mt-3">
             The styles buyers <em>reorder.</em>
           </SectionText>
-          <SectionText part="sub" className="mt-3 max-w-[52ch] text-[17px] text-ink-2" />
+          <SectionText part="sub" className="mt-3 max-w-[52ch] text-[17px] text-ink-2">
+            This season&apos;s wholesale shoes and boots, from {MOQ_PAIRS} pairs per style and {PACK} pairs to a case.
+          </SectionText>
         </div>
         <div className="flex items-center gap-4">
           {MOVING && (

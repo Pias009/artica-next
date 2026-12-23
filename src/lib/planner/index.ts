@@ -34,7 +34,7 @@ export const LEVELS: Record<Level, { name: string; who: string; styles: number; 
     styles: 6,
     split: { core: 0.6, seasonal: 0.3, test: 0.1 },
     margin: 0.55,
-    promise: "A core-plus-seasonal mix, early reorders and freight that pays its way.",
+    promise: "A mix of core and seasonal styles, with early reorders and freight costed per pair.",
   },
   pro: {
     name: "Distributor or brand",
@@ -42,7 +42,7 @@ export const LEVELS: Record<Level, { name: string; who: string; styles: number; 
     styles: 8,
     split: { core: 0.5, seasonal: 0.3, test: 0.2 },
     margin: 0.4,
-    promise: "Numbers first: a full assortment, container-optimised, private label from 600 pairs.",
+    promise: "A full assortment planned to fill the container, with private label from 600 pairs.",
   },
 };
 
@@ -344,8 +344,8 @@ function deskNotes(p: Core): DeskNote[] {
   const marketing: string[] = [
     `Start teasing the new styles on ${fmt.date(addDays(cash.sellFrom, -14))}, two weeks before launch, open on ${fmt.date(cash.sellFrom)}, and push again mid-season around ${fmt.date(addDays(cash.sellFrom, daysBetween(cash.sellFrom, target.end) / 2))}.`,
     hero
-      ? `Lead with ${hero.product.name} in your window and ads${hero.product.badge ? `: it's one of our ${hero.product.badge === "Top reorder" ? "most reordered" : "trending"} styles` : ""}. One strong story sells better than many small ones.`
-      : "Lead with one hero style in your window and ads: one strong story sells better than many small ones.",
+      ? `Lead with ${hero.product.name} in your window and ads${hero.product.badge ? `: it's one of our ${hero.product.badge === "Top reorder" ? "most reordered" : "trending"} styles` : ""}.`
+      : "Lead with one style in your window and ads; it sells better than featuring many at once.",
     `Set the markdown date now: ${fmt.date(addDays(target.end, -21))}, three weeks before the season ends, clears what's left without eating into the full-price weeks.`,
   ];
 

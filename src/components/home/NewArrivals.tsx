@@ -66,9 +66,11 @@ export function NewArrivals() {
         <div>
           <Txt as="p" k="eyebrow" label="Small label above" className="eyebrow">New &amp; Now</Txt>
           <SectionText as="h2" part="title" id="h-new" className="type-section mt-3">
-            Just landed, and right <em>for now.</em>
+            New wholesale styles <em>for this season.</em>
           </SectionText>
-          <SectionText part="sub" className="mt-3 max-w-[52ch] text-[17px] text-ink-2" />
+          <SectionText part="sub" className="mt-3 max-w-[52ch] text-[17px] text-ink-2">
+            Add the ones you like to your inquiry and we&apos;ll send tier pricing within 24 hours.
+          </SectionText>
         </div>
         <div role="tablist" aria-label="Filter New &amp; Now by line" className="glass no-scrollbar inline-flex max-w-full overflow-x-auto rounded-full p-1">
           {FILTERS.map((f) => {

@@ -62,10 +62,10 @@ export function BestSellers() {
         eyebrow="The range"
         title={
           <>
-            The wholesale range, <em>by line.</em>
+            Wholesale shoes and boots <em>for women, men and kids.</em>
           </>
         }
-        sub="Every style, line by line. Slide a row or open the whole line."
+        sub="The whole range, grouped by line. Slide along a row, or open a line to see every style in it."
         right={
           <div className="flex items-center gap-5">
             {view === "list" && <MotionToggle stopped={stopped} onToggle={() => setStopped((v) => !v)} />}

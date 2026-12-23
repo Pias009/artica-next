@@ -55,10 +55,10 @@ export function OrderSheet() {
         eyebrow="Order sheet"
         title={
           <>
-            Your order sheet, <em>built as you browse.</em>
+            Your wholesale order sheet, <em>filled in as you browse.</em>
           </>
         }
-        sub="Every style you add becomes a line with its size breakdown. Tier pricing back within 24 hours."
+        sub="Each style you add gets its own line with a size breakdown. Send us the sheet and tier pricing comes back within 24 hours."
         right={
           <div className="flex flex-wrap gap-3">
             <a href="#styles" className="btn btn-line">

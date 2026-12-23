@@ -107,11 +107,11 @@ export function FactoryFilm() {
         <div className="lg:col-start-1 lg:row-start-1 lg:self-end">
           <h2 id="h-inside" className="type-section text-white">
             <Txt k="title" label="Title">
-              See the line at work.
+              Watch the shoes being made.
             </Txt>
           </h2>
           <Txt as="p" k="sub" label="Line under the title" className="mt-4 max-w-[38ch] text-[16px] leading-relaxed text-white/65">
-            Unedited clips from the floor, silent. Pick one, or let them play through.
+            Unedited, silent clips from a production floor we work with. Pick one, or let them play through.
           </Txt>
         </div>
 

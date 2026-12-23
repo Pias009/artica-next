@@ -34,7 +34,7 @@ const SHOWROOMS: {
     city: "Guangzhou showroom",
     type: "Sales and samples",
     address: "Guangzhou, China · the exact address comes with your appointment",
-    notes: "The full range on display, with size runs to try on. We meet you here and arrange the factory visits.",
+    notes: "Come and see the full range, with size runs to try on. We'll meet you here and arrange your factory visits.",
     hours: "Mon–Fri, 9:00–18:00 China time, by appointment",
     icon: "pin",
   },
@@ -42,7 +42,7 @@ const SHOWROOMS: {
     city: "Partner factories",
     type: "Production and quality",
     address: "Guangdong, China",
-    notes: "Cutting, stitching, lasting and packing on the floors we work with. You or your own inspector are welcome on the line.",
+    notes: "See cutting, stitching, lasting and packing on the floors we work with. You or your own inspector are welcome on the line.",
     hours: "Visits arranged by the trade desk",
     icon: "shield",
   },
@@ -50,7 +50,7 @@ const SHOWROOMS: {
     city: "Export shipping",
     type: "Freight and customs",
     address: "From the ports of Ningbo or Shanghai",
-    notes: "Containers loaded and checked at the port, with customs papers and the inspection report sent to you before sailing.",
+    notes: "We load and check containers at the port, and send you the customs papers and inspection report before sailing.",
     hours: "Mon–Sat, 8:30–18:30 China time",
     icon: "truck",
   },
@@ -92,8 +92,8 @@ export default function ContactPage() {
       <PageLd type="ContactPage" path={META.path} name={META.title} description={META.description} />
       <PageIntro
         crumbs={[{ href: "/", label: "Home" }, { label: "Contact and showrooms" }]}
-        eyebrow="Commercial trade inquiries"
-        title="Talk to the trade desk."
+        eyebrow="Trade inquiries"
+        title="Contact our wholesale trade desk."
         text="Showroom visits, samples, line sheets or a shipment on the water: one team, a reply within 24 hours."
       />
 
@@ -102,7 +102,7 @@ export default function ContactPage() {
         <section aria-labelledby="h-hubs">
           <SectionHead
             id="h-hubs"
-            eyebrow="Physical hubs"
+            eyebrow="Where to find us"
             title={
               <>
                 Showroom, factories <em>and port.</em>
@@ -193,9 +193,9 @@ export default function ContactPage() {
       <SectionScope id="h-walkthrough" path={PATH}>
         <ClosingBand
           id="h-walkthrough"
-          eyebrow="Digital showroom preview"
-          title="Book a one-to-one virtual walkthrough."
-          text="Can't visit Guangzhou? Our accounts team hosts a 20-minute private video call to show samples, leather swatches and case-pack curves."
+          eyebrow="By video call"
+          title="See the range on a private video call."
+          text="Can't visit Guangzhou? Book 20 minutes with our accounts team and they'll show you samples, leather swatches and case-pack curves."
           action={
             <div className="flex flex-none flex-col items-start gap-2 md:items-end">
               <OpenInquiryButton className="btn bg-white text-ink hover:bg-white/85">

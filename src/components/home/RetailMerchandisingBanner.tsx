@@ -14,8 +14,8 @@ import { MOQ_PAIRS, PACK } from "@/lib/products";
 
 /** The terms a retailer asks first, straight from the catalogue's own numbers. */
 const POINTS = [
-  { icon: "box", title: `From ${MOQ_PAIRS} pairs per style`, body: `${PACK} to a case, sizes mixed your way` },
-  { icon: "sample", title: "Samples in 10 days", body: "Fit and finish in your hands first" },
+  { icon: "box", title: `From ${MOQ_PAIRS} pairs per style`, body: `${PACK} to a case, in a mixed size run` },
+  { icon: "sample", title: "Samples in 10 days", body: "Check fit and finish first" },
   { icon: "truck", title: "Door-to-door, worldwide", body: "DDP, FOB or EXW" },
 ] as const;
 
@@ -82,10 +82,10 @@ export function RetailMerchandisingBanner() {
         <div className="flex flex-col justify-center p-6 sm:p-10 lg:p-12 xl:p-14">
           <Txt as="p" k="eyebrow" label="Small label above" className="eyebrow">Worn in the city</Txt>
           <SectionText as="h2" part="title" id="h-merchandising" className="type-section mt-3 max-w-[15ch]">
-            Made to stop <em>foot traffic.</em>
+            Wholesale boots, <em>styled for the city.</em>
           </SectionText>
           <SectionText part="sub" className="mt-4 max-w-[36ch] text-[16px] leading-relaxed text-ink-2">
-            Real looks on real streets, to picture every pair in your windows.
+            The range worn on city streets, to help you picture it in your windows.
           </SectionText>
 
           <ul data-points className="mt-7 max-w-[420px] divide-y divide-ink/8 border-y border-ink/8">
