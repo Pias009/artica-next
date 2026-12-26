@@ -10,7 +10,16 @@ import type { ProductLine } from "../products";
 import { card, type Card } from "./skills";
 
 /** What the visitor told the planner page (kept in their browser, sent with each planning message). */
-export type PlanProfile = { country?: string; level?: Level; firstOrder?: boolean; budget?: number; lines?: ProductLine[] };
+export type PlanProfile = {
+  country?: string;
+  level?: Level;
+  firstOrder?: boolean;
+  budget?: number;
+  lines?: ProductLine[];
+  /** Their whole plan and its check: as text for the model, and as the ready answer to "check my plan". */
+  brief?: string;
+  check?: string;
+};
 
 const SEASON_WORD = /\b(spring|summer|autumn|fall|winter|holiday|christmas|rainy|monsoon)\b/i;
 

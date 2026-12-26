@@ -1,11 +1,13 @@
 "use client";
 
-import { useId, useState } from "react";
+import Link from "next/link";
+import { useId } from "react";
 import { Icon } from "../Icon";
 import { TxtCatalog } from "../ui/Txt";
 import { useSectionData } from "../ui/SectionData";
 import { EXPORT_DOCS, MARKET_COUNTRIES, MARKETS, marketOf } from "@/lib/buyer-desk";
-import { useUI } from "@/lib/store";
+import { sendPlan, useOrderPlan, usePlanCountry } from "@/lib/order-plan-store";
+import { DESK_PLAN, words } from "@/lib/site-words";
 
 /** The picker's words and each market's port, transit and rules; editable in Admin → Pages → Ships to your country ("picker"). */
 const PICKER_WORDS: [k: string, label: string, text: string][] = [
@@ -31,8 +33,9 @@ const PICKER_DEFAULT = Object.fromEntries(PICKER_WORDS.map(([k, , t]) => [k, t])
 /** Pick a country: the port, transit time, trade terms and what the import usually needs. */
 export function ShipToPicker() {
   const uid = useId();
-  const [country, setCountry] = useState("United States");
-  const openDrawer = useUI((s) => s.openDrawer);
+  // the country is the order plan's, else the one the visitor is browsing from
+  const country = usePlanCountry() ?? "United States";
+  const setPlan = useOrderPlan((s) => s.setPlan);
   const market = marketOf(country)!;
   const { text } = useSectionData();
   const w = (k: string) => text(k, PICKER_DEFAULT[k]);
@@ -50,7 +53,7 @@ export function ShipToPicker() {
         <label htmlFor={`${uid}-country`} className="text-[15px] font-semibold">
           {w("ask")}
         </label>
-        <select id={`${uid}-country`} value={country} onChange={(e) => setCountry(e.target.value)} className="field mt-3 max-w-[320px]">
+        <select id={`${uid}-country`} value={country} onChange={(e) => setPlan({ country: e.target.value })} className="field mt-3 max-w-[320px]">
           {MARKET_COUNTRIES.map((c) => (
             <option key={c}>{c}</option>
           ))}
@@ -92,13 +95,14 @@ export function ShipToPicker() {
         </ul>
         <p className="mt-6 text-[14px] font-semibold">{w("papers")}</p>
         <p className="mt-2 text-[15px] text-ink-2">{EXPORT_DOCS.map((_, i) => w(`doc-${i + 1}`)).join(" · ")}</p>
-        <button
-          type="button"
-          onClick={() => openDrawer(undefined, undefined, `Shipping to ${country}: please quote ${m.terms[0]}.`, "shipping")}
-          className="btn btn-dark mt-8"
-        >
-          {w("quote-a")} {m.terms[0]} {w("quote-to")} {country} <Icon name="arrow" />
-        </button>
+        <div className="mt-8 flex flex-wrap gap-2">
+          <Link href="/quality" onClick={() => setPlan({ country })} className="btn btn-dark">
+            {words(DESK_PLAN)["next-check"]} <Icon name="arrow" />
+          </Link>
+          <button type="button" onClick={() => sendPlan({ country }, "shipping")} className="btn btn-line">
+            {w("quote-a")} {m.terms[0]} {w("quote-to")} {country}
+          </button>
+        </div>
         <p className="mt-3 max-w-[52ch] text-[13px] text-muted">{w("note")}</p>
       </div>
     </div>

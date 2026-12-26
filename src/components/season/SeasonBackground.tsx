@@ -49,7 +49,8 @@ export function SeasonBackground() {
 
       {/* Seasonal Graphic Theme Layer */}
       <div
-        className={`absolute inset-0 size-full transition-opacity duration-700 ${
+        // headings run down the left edge: the graphics fade out there, and stay faint on phones, where text spans the page
+        className={`absolute inset-0 size-full transition-opacity duration-700 max-md:opacity-40 md:[mask-image:linear-gradient(90deg,transparent_45%,#000_65%)] ${
           animated ? "" : "motion-pause"
         }`}
       >

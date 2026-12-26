@@ -9,9 +9,11 @@ import { AdminIcon, Card, CardHead, CountUp, Meter, useEntered } from "../ui";
 import type { PanelVisitors } from "@/lib/admin/panel";
 
 type Visitor = PanelVisitors["people"][number];
-const SOURCE_TONE = ["bg-ink", "bg-ink/70", "bg-brand", "bg-ink/45", "bg-brand/55", "bg-ink/20", "bg-ink/10", "bg-brand/30"];
+const SOURCE_TONE = ["bg-ink", "bg-ink/70", "bg-brand", "bg-ink/45", "bg-brand/55", "bg-ink/20", "bg-ink/10", "bg-brand/30", "bg-ink/55", "bg-brand/75"];
 const EMPTY: PanelVisitors = {
   sessions: 0,
+  views: 0,
+  typicalTime: null,
   live: 0,
   pagesPerVisit: 0,
   onePage: 0,
@@ -62,16 +64,16 @@ export function Visitors() {
     return () => clearInterval(id);
   }, [router]);
 
-  const max = Math.max(1, data.funnel[0]?.n ?? 0);
+  const max = Math.max(1, ...data.funnel.map((f) => f.n));
 
   return (
     <div className="grid gap-4 lg:grid-cols-12">
       {/* the headline numbers */}
       {(
         [
-          ["Visits, last 7 days", data.sessions, "", "each visit counted once a day", false],
-          ["On the site now", data.live, "", "active in the last 5 minutes", true],
-          ["Pages per visit", Math.round(data.pagesPerVisit * 10) / 10, "", "last 7 days", false],
+          ["Visits, last 7 days", data.sessions, "", "a new visit after 30 minutes away", false],
+          ["On the site now", data.live, "", "with a page open in front of them", true],
+          ["Pages per visit", Math.round(data.pagesPerVisit * 10) / 10, "", data.typicalTime ? `typical visit ${data.typicalTime} · last 7 days` : "last 7 days", false],
           ["Leave after one page", data.onePage, "%", "last 7 days", false],
         ] as const
       ).map(([label, n, suffix, sub, dark], k) => (
@@ -89,8 +91,8 @@ export function Visitors() {
       <Card i={4} className="lg:col-span-7 lg:min-h-[600px]">
         <CardHead
           title="Visitors"
-          sub="Everyone who has visited, newest first, one card each. Pick one to follow their footprint."
-          right={<span className="text-[12.5px] text-ink/50 tabular-nums">{visitors.length} visitors</span>}
+          sub="Every visit, newest first, one card each. Pick one to follow their footprint."
+          right={<span className="text-[12.5px] text-ink/50 tabular-nums">{visitors.length} visits</span>}
         />
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <div role="group" aria-label="Show" className="flex flex-wrap gap-1 rounded-full bg-ink/[0.05] p-1">
@@ -145,7 +147,9 @@ export function Visitors() {
                       </span>
                     </span>
                     <span className="mt-0.5 block truncate text-[12px] text-ink/55">
-                      <span aria-hidden="true">{v.flag}</span> {v.country} · {v.device} · from {v.source} · {v.pages} {v.pages === 1 ? "page" : "pages"} in {v.minutes} min
+                      <span aria-hidden="true">{v.flag}</span> {v.country} · {v.device} · from {v.source} · {v.pages} {v.pages === 1 ? "page" : "pages"}
+                      {v.time && ` in ${v.time}`}
+                      {v.of > 1 && ` · visit ${v.nth} of ${v.of} that day`}
                     </span>
                   </span>
                 </span>
@@ -192,7 +196,7 @@ export function Visitors() {
                   ["Came from", current.source],
                   ["Searched for", current.searched ? `“${current.searched}”` : "Nothing"],
                   ["First seen", seen(current.firstSeen)],
-                  ["On the site", `${current.minutes} min · ${current.pages} ${current.pages === 1 ? "page" : "pages"}`],
+                  ["On the site", `${current.time ?? "Time not known"} · ${current.pages} ${current.pages === 1 ? "page" : "pages"}`],
                 ] as const
               ).map(([k, val]) => (
                 <div key={k} className="rounded-2xl bg-white/8 p-3">
@@ -215,6 +219,7 @@ export function Visitors() {
                     />
                     <p className="text-[12px] font-semibold text-white/55">
                       {s.label} · +{s.after}
+                      {s.on && ` · stayed ${s.on}`}
                     </p>
                     <p className="text-[14px] font-semibold break-all">{s.detail ?? s.page}</p>
                     {s.detail && <p className="text-[12px] text-white/50">on {s.page}</p>}
@@ -229,16 +234,14 @@ export function Visitors() {
 
       {/* where the path loses people */}
       <Card i={6} className="lg:col-span-7">
-        <CardHead title="Where they drop out" sub="This week's visitors, step by step along the buying path" />
+        <CardHead title="Where they drop out" sub="This week's visits, step by step along the buying path. Some skip a step, so a later one can be higher." />
         <ol className="mt-5 grid gap-3">
           {data.funnel.map((f, i) => {
-            const prev = data.funnel[i - 1]?.n ?? 0;
-            const drop = i && prev ? Math.max(0, Math.round((1 - f.n / prev) * 100)) : 0;
             return (
               <li key={f.step}>
-                {i > 0 && (
+                {i > 0 && data.funnel[i - 1].n > 0 && (
                   <p className="mb-1.5 flex items-center gap-1.5 pl-1 text-[12px] font-semibold text-danger">
-                    <AdminIcon name="down" className="size-3.5" /> {drop}% dropped out here
+                    <AdminIcon name="down" className="size-3.5" /> {f.stopped}% went no further
                   </p>
                 )}
                 <div className="flex items-baseline justify-between gap-3 text-[13.5px]">
@@ -383,8 +386,9 @@ export function Visitors() {
       </Card>
 
       <p className="px-2 text-[12.5px] text-ink/50 lg:col-span-12">
-        From the site&apos;s own visitor log: no cookies, nothing stored on visitors&apos; devices, no IP addresses kept. Each visit gets a made-up name; its id
-        changes every day, so the same person shows as a new visitor the next day. A visitor who sends an inquiry or signs up is shown by the email they
+        From the site&apos;s own visitor log: no cookies, nothing stored on visitors&apos; devices, no IP addresses kept. Each visitor gets a made-up name; it
+        changes every day, so the same person shows as someone new the next day, and people sharing one connection and the same browser can show as one. Time counts only
+        while a page is on screen and in use; visits logged before pages reported their time show an estimate, or none. Signed-in staff aren&apos;t counted. A visitor who sends an inquiry or signs up is shown by the email they
         gave. Browsers that ask not to be tracked aren&apos;t. Kept for good: nothing is deleted on a timer. The list shows the newest 300 visits.
       </p>
     </div>
@@ -444,7 +448,7 @@ function Trail({ v }: { v: Visitor }) {
       {v.trail.slice(v.trail.length > 7 ? -6 : 0).map((s, i, shown) => {
         const last = i === shown.length - 1;
         return (
-          <span key={s.page + s.at} className="flex items-center gap-1.5 motion-safe:animate-[admin-in_.45s_cubic-bezier(.22,1,.36,1)_both]">
+          <span key={`${s.page}${s.at}${i}`} className="flex items-center gap-1.5 motion-safe:animate-[admin-in_.45s_cubic-bezier(.22,1,.36,1)_both]">
             {(i > 0 || v.trail.length > 7) && <span aria-hidden="true" className="h-px w-3 bg-ink/25" />}
             <span
               className={clsx(

@@ -16,6 +16,10 @@ export const MODES: { id: KaiMode; label: string; hint: string }[] = [
 
 /** Where the business planner keeps the visitor's answers (see components/planner). */
 export const PLAN_KEY = "cl-plan";
+/** And what they need from us, from its last step (never their contact details). */
+export const NEEDS_KEY = "cl-plan-needs";
+/** The question the planner's "check my plan" buttons ask Kai (answered from the plan itself: planner/brief.ts). */
+export const CHECK_PLAN = "Check my business plan: what is good, what is risky and what is missing?";
 
 /**
  * The panel's state, so any page can open Kai at a desk (the planner's "Ask the planning desk", the home page) and

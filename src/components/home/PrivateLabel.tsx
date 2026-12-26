@@ -38,8 +38,7 @@ export function PrivateLabel() {
         <span aria-hidden className="absolute top-1/2 right-[-10%] -z-10 size-[min(90vw,720px)] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,#fff_0%,rgb(255_255_255/0)_65%)] opacity-80" />
 
         <div className="px-[clamp(20px,5vw,72px)] pt-9 md:py-16">
-          <Txt as="p" k="eyebrow" label="Small label above" className="eyebrow">Private label · OEM</Txt>
-          <SectionText as="h2" part="title" id="h-partner" className="type-section mt-3 max-w-[14ch]">
+          <SectionText as="h2" part="title" id="h-partner" className="type-section max-w-[14ch]">
             Your brand <em>on our boots.</em>
           </SectionText>
           <SectionText part="sub" className="mt-4 max-w-[40ch] text-[17px] text-ink-2">
@@ -87,7 +86,7 @@ export function PrivateLabel() {
             <button
               type="button"
               className="btn btn-dark"
-              onClick={() => openDrawer("Private label brand", undefined, typed ? `Private label brand name: ${brand.trim()}` : undefined, "private_label")}
+              onClick={() => openDrawer("Private label brand", undefined, typed ? `Private label brand name: ${brand.trim()}` : undefined, "private_label", "brand")}
             >
               {typed ? fill(words(HOME_LABELS)["brand-get"], { brand: brand.trim() }) : <Txt k="button" label="Button">Get private-label pricing</Txt>}
               <Icon name="arrow" className="size-4" />

@@ -1,5 +1,5 @@
 import "server-only";
-import { visits } from "../analytics/visits";
+import { PER_VISIT, visits } from "../analytics/visits";
 import { inquiries } from "../leads/db";
 import { absoluteUrl } from "../site";
 
@@ -20,8 +20,9 @@ export async function weeklySummary() {
       ])
       .toArray(),
     visits()
-      .distinct("sid", { at: { $gte: since } })
-      .then((x) => x.length)
+      .aggregate<{ n: number }>([{ $match: { at: { $gte: since } } }, ...PER_VISIT, { $group: { _id: "$sid" } }, { $count: "n" }])
+      .next()
+      .then((x) => x?.n ?? 0)
       .catch(() => 0),
   ]);
   const total = byStatus.filter((s) => s._id !== "spam").reduce((a, s) => a + s.n, 0);

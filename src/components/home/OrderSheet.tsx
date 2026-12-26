@@ -58,7 +58,7 @@ export function OrderSheet() {
             Your wholesale order sheet, <em>filled in as you browse.</em>
           </>
         }
-        sub="Each style you add gets its own line with a size breakdown. Send us the sheet and tier pricing comes back within 24 hours."
+        sub="Each style gets its own line and size breakdown. Tier pricing comes back within 24 hours."
         right={
           <div className="flex flex-wrap gap-3">
             <a href="#styles" className="btn btn-line">

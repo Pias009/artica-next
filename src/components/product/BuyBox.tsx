@@ -157,7 +157,7 @@ export function BuyBox({ id }: { id: string }) {
         <AskInquiryButton product={id} className="inline-flex min-h-11 items-center gap-2 text-[13px] font-semibold text-ink-2 hover:text-ink">
           <Icon name="mail" className="size-4" /> {w.email}
         </AskInquiryButton>
-        <button type="button" onClick={() => openDrawer(undefined, undefined, `Sample request: ${picked.map((x) => byId[x].name).join(", ") || p.name}. One pair each.`)} className="inline-flex min-h-11 items-center gap-2 text-[13px] font-semibold text-ink-2 hover:text-ink">
+        <button type="button" onClick={() => openDrawer(undefined, undefined, `Sample request: ${picked.map((x) => byId[x].name).join(", ") || p.name}. One pair each.`, undefined, `samples-${p.slug}`)} className="inline-flex min-h-11 items-center gap-2 text-[13px] font-semibold text-ink-2 hover:text-ink">
           <Icon name="sample" className="size-4" /> {w.sample}
         </button>
       </div>

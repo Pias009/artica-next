@@ -13,7 +13,7 @@ if (!uri) throw new Error("Set MONGODB_URI in .env.local");
 const dbName = process.env.MONGODB_DB || "chimelong";
 
 const STATUS = ["new", "replied", "quoted", "won", "lost", "spam"];
-const INTENT = ["quote", "sample", "visit", "private_label", "shipping"];
+const INTENT = ["quote", "sample", "visit", "private_label", "shipping", "contact", "business_plan"];
 const mail = {
   bsonType: "object",
   required: ["attempts", "nextAt", "sentAt", "lastError"],
@@ -103,6 +103,7 @@ try {
     { key: { at: -1 }, name: "at" },
     { key: { sid: 1, at: 1 }, name: "sid_at" },
     { key: { kind: 1, at: -1 }, name: "kind_at" },
+    { key: { vid: 1 }, name: "vid", sparse: true },
   ]);
   // the marketing desk (src/lib/marketing/store.ts): subscribers with SUB- ids, the mail schedule, the ideas board
   await db.collection("subscribers").createIndexes([

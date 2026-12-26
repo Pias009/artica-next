@@ -2,10 +2,10 @@
 
 import { ObjectId } from "mongodb";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { audit, requireAdmin, sessions, signIn, signOut } from "@/lib/admin/auth";
 import { adminHref } from "@/lib/admin/door-server";
-import { inquiryDetail, retryEmails } from "@/lib/admin/inquiries";
+import { deleteInquiries, inquiryDetail, retryEmails } from "@/lib/admin/inquiries";
 import { draftReply, type ReplyDraft } from "@/lib/assistant/reply";
 import { REPLY_BODY_MAX, REPLY_SUBJECT_MAX } from "@/lib/admin/reply-templates";
 import { dbReady, inquiries, type InquiryMessage, type Status } from "@/lib/leads/db";
@@ -67,6 +67,49 @@ export async function retryEmailsAction(form: FormData) {
     detail: `sent ${r.sent}, failed ${r.failed}`,
   });
   revalidatePath(`/admin/inquiries/${ref}`);
+}
+
+/** The most one delete takes: more than the board (150) or a page of the list (25) can ever select. */
+const DELETE_MAX = 200;
+
+async function removeInquiries(input: unknown): Promise<{ ok: true; refs: string[] } | { ok: false; error: string }> {
+  const { admin } = await requireAdmin("inquiries");
+  if (!dbReady()) return { ok: false, error: "No database is connected." };
+  if (!Array.isArray(input) || !input.length || input.length > DELETE_MAX || !input.every((r) => typeof r === "string" && REF.test(r)))
+    return { ok: false, error: "Those inquiries couldn't be read. Reload the page and try again." };
+  try {
+    const refs = await deleteInquiries([...new Set(input as string[])]);
+    // who deleted which refs; nothing about the buyer, whose details are now gone
+    if (refs.length)
+      await audit({
+        adminId: admin._id,
+        email: admin.email,
+        action: "inquiry_deleted",
+        ...(refs.length === 1 ? { ref: refs[0] } : { detail: `${refs.length}: ${refs.join(", ")}` }),
+      });
+    return { ok: true, refs };
+  } catch (e) {
+    console.error("[admin] deleting inquiries failed", e);
+    return { ok: false, error: "Couldn't delete just now. Reload the page to see what's left, then try again." };
+  }
+}
+
+export type DeleteResult = { ok: true; at: string; deleted: number } | { ok: false; error: string };
+
+/** Deletes one or more inquiries for good, from the board or the full list. */
+export async function deleteInquiriesAction(refs: unknown): Promise<DeleteResult> {
+  const r = await removeInquiries(refs);
+  if (!r.ok) return r;
+  revalidatePath("/admin", "layout");
+  return { ok: true, at: new Date().toISOString(), deleted: r.refs.length };
+}
+
+/** Deletes the inquiry whose own page is open, then goes to the list (its page is gone, so Back must not return to it). */
+export async function deleteInquiryAction(_prev: { error?: string }, input: { ref: string; back: "board" | "list" }): Promise<{ error?: string }> {
+  const r = await removeInquiries([input?.ref]);
+  if (!r.ok) return { error: r.error };
+  revalidatePath("/admin", "layout");
+  redirect(await adminHref(input.back === "board" ? "/admin/inquiries" : "/admin/inquiries/all"), RedirectType.replace);
 }
 
 /** Ends one of your own sessions (another device, or a browser you forgot to sign out of). */

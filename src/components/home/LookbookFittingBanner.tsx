@@ -111,8 +111,7 @@ export function LookbookFittingBanner() {
     <section ref={ref} id="lookbook" aria-labelledby="h-lookbook-fit" className="mt-sec scroll-mt-24">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-5 md:mb-8">
         <div>
-          <Txt as="p" k="eyebrow" label="Small label above" className="eyebrow">Lookbook FW26</Txt>
-          <SectionText as="h2" part="title" id="h-lookbook-fit" className="type-section mt-3">
+          <SectionText as="h2" part="title" id="h-lookbook-fit" className="type-section">
             FW26 boots <em>on foot.</em>
           </SectionText>
           <SectionText part="sub" className="mt-3 max-w-[52ch] text-[17px] text-ink-2">

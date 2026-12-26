@@ -1,6 +1,7 @@
 import "server-only";
 import { deskPath, deskReady, DESK_STATUSES } from "./desk";
 import { quotePath, quoteReady } from "./quote-link";
+import { TO_CHECK, type PlanSection } from "@/lib/planner/brief";
 import { LEAD } from "@/lib/products";
 import { absoluteUrl } from "@/lib/site";
 
@@ -89,6 +90,8 @@ export const INTENT_LABEL = {
   shipping: "Shipping quote",
   /** "Talk to the desk" (footer, inquiry page): an email, maybe a WhatsApp number, and a request to be contacted. */
   contact: "Contact request",
+  /** The business planner's last step: the whole plan and what the buyer needs, for the business consultant. */
+  business_plan: "Business plan",
 } as const;
 export type Intent = keyof typeof INTENT_LABEL;
 
@@ -104,6 +107,8 @@ export type Inquiry = {
   note: string;
   lines: InquiryLine[];
   pairs: number;
+  /** The buyer's contact details, business plan and needs, from the business planner (planner/brief.ts). */
+  plan?: PlanSection[];
   /**
    * Asked for by email only ("Ask inquiry" box, /send-inquiry): the buyer gave just an address and the desk prepares
    * the details (prices, terms) in the admin panel and sends them (detailsEmail). Their first email is a receipt.
@@ -124,6 +129,10 @@ export type Details = {
 };
 
 const n = (x: number) => x.toLocaleString("en-US");
+
+/** A business plan's sections as aligned plain text, each followed by an empty line. */
+const planText = (sections: PlanSection[]) =>
+  sections.flatMap((s) => [`${s.title}:`, ...s.rows.map(([k, v]) => `  ${`${k}:`.padEnd(22)} ${v.replace(/\n/g, `\n${" ".repeat(25)}`)}`), ``]);
 
 /** To the trade desk, laid out for whoever answers it; replying goes straight to the buyer. */
 export function deskEmail(i: Inquiry): Mail {
@@ -150,10 +159,11 @@ export function deskEmail(i: Inquiry): Mail {
           ? `They asked the desk to contact them directly. Write to them first.`
           : `Styles: none chosen; they asked for the full line sheet.`,
       ``,
+      ...planText(i.plan ?? []),
       `Notes:`,
       i.note || `  (none)`,
       ``,
-      i.intent === "contact" ? `Promised on the site: a trade assistant writes within one working day.` : `Promised on the site: tier pricing within 24 hours.`,
+      i.intent === "contact" ? `Promised on the site: a trade assistant writes within one working day.` : i.intent === "business_plan" ? `Promised on the site: the business consultant replies within 24 hours with prices, a shipping quote and dates.` : `Promised on the site: tier pricing within 24 hours.`,
       ...links,
     ].join("\n"),
   };
@@ -166,6 +176,7 @@ export function deskEmail(i: Inquiry): Mail {
 export function buyerEmail(i: Inquiry): Mail {
   if (i.intent === "contact" && i.ref) return contactEmail({ ...i, ref: i.ref });
   if (i.request) return requestEmail(i);
+  if (i.intent === "business_plan") return planEmail(i);
   const rows = i.lines.map((l) => `  - ${l.name} (${l.color}, ${l.sizes}): ${l.cases} cases, ${n(l.pairs)} pairs`);
   // the quick form asks for no company; then company holds their address, which makes a poor greeting
   const hello = i.company && !i.company.includes("@") ? `Hello ${i.company},` : `Hello,`;
@@ -214,6 +225,33 @@ function contactEmail(i: Inquiry & { ref: string }): Mail {
       `  - the season you're buying for`,
       ``,
       `Meanwhile, the full catalogue is at ${absoluteUrl("/catalog")}.`,
+      ``,
+      `Chime Long trade desk`,
+      absoluteUrl("/"),
+    ].join("\n"),
+  };
+}
+
+/** To a buyer who sent a business plan: a copy of it, and what the consultant comes back with. */
+function planEmail(i: Inquiry): Mail {
+  return {
+    to: [i.email],
+    replyTo: MAIL.to,
+    subject: `We have your business plan${i.ref ? ` (${i.ref})` : ""}: reply within 24 hours`,
+    text: [
+      `Hello ${i.company},`,
+      ``,
+      `Thank you for sending your business plan to Chime Long.${i.ref ? ` Your reference is ${i.ref}.` : ""} Our business consultant will`,
+      `read it and reply to this address within 24 hours with your prices, a shipping quote and confirmed dates.`,
+      ``,
+      `Here is a copy for your records.`,
+      ``,
+      ...planText((i.plan ?? []).filter((s) => s.title !== TO_CHECK)),
+      ...(i.lines.length ? [`Styles:`, ...i.lines.map((l) => `  - ${l.name} (${l.color}, ${l.sizes}): ${l.cases} cases, ${n(l.pairs)} pairs`), ``] : []),
+      ...(i.note ? [`Your notes:`, ...i.note.split("\n").map((l) => `  ${l}`), ``] : []),
+      `The figures are planning estimates. Prices, freight and dates are confirmed in our reply.`,
+      ``,
+      `Anything to add or change? Just reply to this email.`,
       ``,
       `Chime Long trade desk`,
       absoluteUrl("/"),

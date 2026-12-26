@@ -12,6 +12,8 @@ const INTENT: Record<string, string> = {
   visit: "visit",
   private_label: "private label",
   shipping: "shipping",
+  contact: "contact request",
+  business_plan: "business plan",
 };
 
 export const SUGGESTED = [

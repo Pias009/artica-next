@@ -2,13 +2,15 @@
 
 import clsx from "clsx";
 import Link from "@/components/admin/AdminLink";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { PIPELINE, intentLabel } from "../data";
 import { ago, usePanel } from "../panel-data";
 import { AdminIcon, Card, CountUp, flash, Segmented, Sheet, useStream } from "../ui";
+import { DeleteBar, DeleteButton, DELETE_NOTE, PickMark } from "../DeleteInquiry";
 import { EmailRequests } from "./inquiries/EmailRequests";
 import { WaitingStrip } from "./inquiries/WaitingStrip";
-import { draftReplyAction, sendReplyAction, type ReplyResult } from "@/app/admin/actions";
+import { deleteInquiriesAction, draftReplyAction, sendReplyAction, type ReplyResult } from "@/app/admin/actions";
 import { moveInquiryAction } from "@/app/admin/content-actions";
 import type { PanelInquiry } from "@/lib/admin/panel";
 import { fillTemplate, REPLY_BODY_MAX, REPLY_SUBJECT_MAX, REPLY_TEMPLATES } from "@/lib/admin/reply-templates";
@@ -17,7 +19,7 @@ import { fillTemplate, REPLY_BODY_MAX, REPLY_SUBJECT_MAX, REPLY_TEMPLATES } from
  * The trade desk's pipeline: the latest real inquiries by stage (spam left out), each openable to move it on, read the
  * conversation so far and send a reply (written, from a template, or drafted with Kai). Replies go from the desk's
  * sender with Reply-To the desk inbox and are kept on the inquiry. Moving a card saves at once; the full desk
- * (/admin/inquiries) has search and history.
+ * (/admin/inquiries/all) has search and history. Inquiries are deleted from their own sheet, or several at once with Select.
  */
 export function Inquiries() {
   const panel = usePanel();
@@ -33,6 +35,37 @@ export function Inquiries() {
   const [reply, setReply] = useState("");
   const { shown, busy } = useStream(draft, run, setReply);
   const open = items.find((i) => i.ref === openRef) ?? null;
+  const router = useRouter();
+  const [deleting, startDelete] = useTransition();
+  // null: cards open as usual; a set: selecting, and a card is picked instead
+  const [picked, setPicked] = useState<Set<string> | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const pick = (ref: string) => {
+    setDeleteError(null);
+    setPicked((p) => {
+      const next = new Set(p);
+      if (!next.delete(ref)) next.add(ref);
+      return next;
+    });
+  };
+  const pickedRefs = items.filter((i) => picked?.has(i.ref)).map((i) => i.ref);
+
+  // for good, so nothing leaves the board until the server says it's done
+  const remove = (refs: string[]) =>
+    startDelete(async () => {
+      const r = await deleteInquiriesAction(refs).catch(() => ({ ok: false as const, error: "Couldn't reach the server. Reload to see what's left." }));
+      if (!r.ok) {
+        setDeleteError(r.error);
+        return;
+      }
+      const gone = new Set(refs);
+      setItems((all) => all.filter((i) => !gone.has(i.ref)));
+      setOpenRef(null);
+      setPicked(null);
+      setDeleteError(null);
+      flash(refs.length === 1 ? `${refs[0]} deleted` : `${refs.length} inquiries deleted`);
+      router.refresh();
+    });
 
   // saved at once; put back if the server refuses
   const setStatus = (ref: string, status: PanelInquiry["status"]) => {
@@ -96,21 +129,48 @@ export function Inquiries() {
 
       {/* buyers who left only an email: the desk adds the details and sends them */}
       <WaitingStrip className="mt-4" />
-      <EmailRequests items={items} />
+      <EmailRequests items={items} picked={picked} onPick={pick} />
 
-      <p className="mt-4 flex flex-wrap items-center justify-between gap-2 px-1 text-[13px] text-ink/55">
+      {picked && (
+        <DeleteBar
+          refs={pickedRefs}
+          total={items.length}
+          pending={deleting}
+          error={deleteError}
+          onAll={() => setPicked(new Set(items.map((i) => i.ref)))}
+          onDelete={() => remove(pickedRefs)}
+          onDone={() => {
+            setPicked(null);
+            setDeleteError(null);
+          }}
+          className="mt-4"
+        />
+      )}
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 px-1 text-[13px] text-ink/55">
         {items.length
           ? `The latest ${items.length} inquiries, spam left out.${moving ? " Saving…" : ""}`
           : panel.ready
             ? "No inquiries yet. They appear here as buyers send them."
             : "No database connected: no inquiries to show."}
-        <Link
-          href="/admin/inquiries/all"
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-ink px-3.5 font-semibold text-white transition-transform hover:scale-[1.03]"
-        >
-          Open the live inquiry desk <AdminIcon name="up" className="size-3.5 rotate-90" />
-        </Link>
-      </p>
+        <span className="flex flex-wrap gap-2">
+          {items.length > 0 && !picked && (
+            <button
+              type="button"
+              onClick={() => setPicked(new Set())}
+              className="min-h-9 rounded-full bg-white px-3.5 font-semibold text-ink ring-1 ring-ink/15 transition-colors hover:ring-ink/35"
+            >
+              Select to delete
+            </button>
+          )}
+          <Link
+            href="/admin/inquiries/all"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-ink px-3.5 font-semibold text-white transition-transform hover:scale-[1.03]"
+          >
+            Open the live inquiry desk <AdminIcon name="up" className="size-3.5 rotate-90" />
+          </Link>
+        </span>
+      </div>
 
       <div className="mt-3 overflow-x-auto pb-2">
         <div className="grid min-w-[980px] grid-cols-5 gap-3">
@@ -127,18 +187,27 @@ export function Inquiries() {
                     <li key={i.ref + i.status} className="motion-safe:animate-[admin-in_.4s_cubic-bezier(.22,1,.36,1)_both]">
                       <button
                         type="button"
+                        aria-pressed={picked ? picked.has(i.ref) : undefined}
                         onClick={() => {
+                          if (picked) return pick(i.ref);
+                          setDeleteError(null);
                           setOpenRef(i.ref);
                           setDraft(null);
                           setReply("");
                           setSubject(`Re: your inquiry ${i.ref}`);
                           setNotes([]);
                         }}
-                        className="w-full rounded-2xl bg-white/85 p-3 text-left shadow-[0_1px_2px_rgb(18_20_22/.06)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_20px_-12px_rgb(18_20_22/.4)]"
+                        className={clsx(
+                          "w-full rounded-2xl bg-white/85 p-3 text-left shadow-[0_1px_2px_rgb(18_20_22/.06)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_20px_-12px_rgb(18_20_22/.4)]",
+                          picked?.has(i.ref) && "ring-2 ring-ink",
+                        )}
                       >
                         <span className="flex items-center justify-between gap-2 text-[11.5px] text-ink/45">
                           <span className="tabular-nums">{i.ref}</span>
-                          <span>{ago(i.createdAt)}</span>
+                          <span className="flex items-center gap-1.5">
+                            {ago(i.createdAt)}
+                            {picked && <PickMark on={picked.has(i.ref)} />}
+                          </span>
                         </span>
                         <span className="mt-1.5 block truncate text-[14px] font-semibold">{i.company}</span>
                         <span className="mt-0.5 block truncate text-[12.5px] text-ink/60">
@@ -339,6 +408,16 @@ export function Inquiries() {
                   {open.status === "new" ? "Mark replied" : "Replied"}
                 </button>
               </div>
+            </div>
+
+            <div className="border-t border-ink/10 pt-4">
+              <DeleteButton key={open.ref} label="Delete this inquiry" confirm={`Delete ${open.ref} for good?`} pending={deleting} onDelete={() => remove([open.ref])} />
+              <p className="mt-2 text-[12px] text-ink/50">{DELETE_NOTE}</p>
+              {deleteError && (
+                <p role="alert" className="mt-2 text-[12.5px] font-semibold text-danger">
+                  {deleteError}
+                </p>
+              )}
             </div>
           </div>
         )}

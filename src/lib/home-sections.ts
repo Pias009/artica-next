@@ -30,9 +30,15 @@ export const HOME_SECTIONS = [
 
 export type HomeSectionId = (typeof HOME_SECTIONS)[number]["id"];
 
+/** Off until switched on in the admin panel (Pages → Home): each repeats what another section already shows. */
+const HIDDEN_BY_DEFAULT = new Set<HomeSectionId>(["season-edit", "campaign", "worn", "when-to-order", "floor", "news"]);
+
+/** Whether a section shows before the admin has chosen. */
+export const shownByDefault = (id: string) => !HIDDEN_BY_DEFAULT.has(id as HomeSectionId);
+
 /**
  * The sections in the admin's order with their visibility. Sections added to the site after the order was saved
- * join it shown, right after the section they follow on the built-in page (a new one after the hero stays there).
+ * join it (shown, unless hidden by default), right after the section they follow on the built-in page (a new one after the hero stays there).
  */
 export function homeOrder(edits?: { id: string; visible: boolean }[]) {
   const known = new Set<string>(HOME_SECTIONS.map((s) => s.id));
@@ -41,7 +47,7 @@ export function homeOrder(edits?: { id: string; visible: boolean }[]) {
     if (out.some((e) => e.id === s.id)) return;
     const before = HOME_SECTIONS.slice(0, i).reverse().find((b) => out.some((e) => e.id === b.id));
     const at = before ? out.findIndex((e) => e.id === before.id) + 1 : 0;
-    out.splice(at, 0, { id: s.id, visible: true });
+    out.splice(at, 0, { id: s.id, visible: shownByDefault(s.id) });
   });
   return out as { id: HomeSectionId; visible: boolean }[];
 }

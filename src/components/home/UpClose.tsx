@@ -176,7 +176,7 @@ export function UpClose() {
               Inside the Nord <em>leather lace-up boot.</em>
             </SectionText>
             <SectionText part="sub" className="mt-2.5 text-[15px] leading-relaxed text-ink-2 md:text-[16px]">
-              Tap a point on the boot to zoom in, or switch on the loupe to see the leather grain up close.
+              Tap a point to zoom in, or use the loupe to see the leather grain.
             </SectionText>
           </div>
 

@@ -40,6 +40,7 @@ const INTENTS: Record<Intent, string> = {
   private_label: "Private label",
   shipping: "Shipping",
   contact: "Contact me",
+  business_plan: "Business plan",
 };
 export const intentLabel = (i: Intent) => INTENTS[i];
 

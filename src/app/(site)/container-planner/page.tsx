@@ -1,5 +1,6 @@
 import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
+import { DeskNext } from "@/components/buyer/DeskNext";
 import { PageLd } from "@/components/JsonLd";
 import { ContainerPlanner } from "@/components/buyer/ContainerPlanner";
 import { IntroImage } from "@/components/buyer/IntroImage";
@@ -62,6 +63,8 @@ export default function ContainerPlannerPage() {
           </dl>
         </section>
       </SectionScope>
+
+      <DeskNext at={PATH} />
     </>
   );
 }

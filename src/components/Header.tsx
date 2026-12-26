@@ -302,6 +302,7 @@ export function Header() {
         ref={headerRef}
         data-deco="bar"
         data-floating={floating || undefined}
+        data-tucked={tucked || undefined}
         onPointerLeave={() => panel && panel.kind !== "search" && later(closePanel, CLOSE_DELAY)}
         onPointerEnter={() => panel && panel.kind !== "search" && clearTimeout(timer.current)}
         className={clsx(

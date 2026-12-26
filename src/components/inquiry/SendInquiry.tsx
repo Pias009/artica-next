@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useId, useRef, useState, useTransition } from "react";
 import { Icon } from "../Icon";
-import { SHIP_TO } from "./InquiryForm";
 import { useSectionData } from "../ui/SectionData";
 import { SectionScope } from "../ui/SectionScope";
 import { SectionText } from "../ui/SectionText";
@@ -13,6 +12,8 @@ import { Txt, TxtCatalog } from "../ui/Txt";
 import { addRequestInfo, sendInquiry, type SendResult } from "@/app/actions";
 import { tagEvent } from "@/lib/marketing/tags";
 import { byId, MOQ_PAIRS, PACK, products } from "@/lib/products";
+import { SHIP_TO } from "@/lib/order-plan";
+import { usePlanCountry } from "@/lib/order-plan-store";
 import { useInquiry } from "@/lib/store";
 import { fill, nCases, nPairs, nStyles, SEND_PAGE, SMALL, words } from "@/lib/site-words";
 import { Thumb } from "@/components/Thumb";
@@ -302,6 +303,7 @@ function MoreInfo({ inquiryRef, sentKey, compact }: { inquiryRef: string; sentKe
   const [phase, setPhase] = useState<"form" | "done" | "skipped">("form");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const planCountry = usePlanCountry();
   const w = useEmailWords();
 
   if (phase === "skipped") return null;
@@ -347,7 +349,7 @@ function MoreInfo({ inquiryRef, sentKey, compact }: { inquiryRef: string; sentKe
           <label htmlFor={`${uid}-country`} className={label}>
             {w("more-country")}
           </label>
-          <select id={`${uid}-country`} name="country" autoComplete="country-name" defaultValue="" className={input}>
+          <select id={`${uid}-country`} name="country" autoComplete="country-name" defaultValue={planCountry ?? ""} className={input}>
             <option value="">{w("more-country-none")}</option>
             {SHIP_TO.map((c) => (
               <option key={c}>{c}</option>

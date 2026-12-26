@@ -62,8 +62,7 @@ export function GlobalReach() {
   return (
     <section id="worldwide" aria-labelledby="h-worldwide" className="mt-sec scroll-mt-24">
       <div className="mb-8 md:mb-10">
-        <Txt as="p" k="eyebrow" label="Small label above" className="eyebrow">Worldwide</Txt>
-        <SectionText as="h2" part="title" id="h-worldwide" className="type-section mt-3 max-w-[20ch]">
+        <SectionText as="h2" part="title" id="h-worldwide" className="type-section max-w-[20ch]">
           Wholesale shoes shipped <em>from China, worldwide.</em>
         </SectionText>
         <SectionText part="sub" className="mt-3 max-w-[52ch] text-[17px] text-ink-2">
@@ -198,7 +197,7 @@ export function GlobalReach() {
             </ul>
             <button
               type="button"
-              onClick={() => openDrawer(undefined, undefined, `Shipping lane: Guangzhou to ${lane.port} (${lane.region}).`)}
+              onClick={() => openDrawer(undefined, undefined, `Shipping lane: Guangzhou to ${lane.port} (${lane.region}).`, undefined, "lane")}
               className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-ink text-[13px] font-semibold text-white transition-colors hover:bg-brand"
             >
               {fill(words(HOME_LANES).button, { port: lane.port })} <Icon name="arrow" className="size-3.5" />

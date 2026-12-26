@@ -38,6 +38,7 @@ export async function recordInquiry(i: Inquiry, c: Context): Promise<{ ref: stri
       buyerType: i.buyerType,
       intent: i.intent,
       ...(i.request && { request: true }),
+      ...(i.plan && { plan: i.plan }),
       note: i.note,
       lines: i.lines,
       pairs: i.pairs,

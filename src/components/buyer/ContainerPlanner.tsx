@@ -1,19 +1,19 @@
 "use client";
 
 import clsx from "clsx";
-import { useId, useState } from "react";
+import Link from "next/link";
+import { useId } from "react";
 import { Icon } from "../Icon";
 import { TxtCatalog } from "../ui/Txt";
 import { useSectionData } from "../ui/SectionData";
+import { useCasesField } from "./useCasesField";
 import { CONTAINERS, LCL_MAX_CASES, load } from "@/lib/buyer-desk";
 import { MOQ_CASES, PACK, STEP_CASES } from "@/lib/products";
-import { useInquiry, useUI } from "@/lib/store";
-import { CONTAINER, fill, words } from "@/lib/site-words";
+import { clampCases, loadVerdict, MAX_CASES, n0 } from "@/lib/order-plan";
+import { sendPlan, useListCases, useOrderPlan } from "@/lib/order-plan-store";
+import { CONTAINER, DESK_PLAN, fill, words } from "@/lib/site-words";
 
-const MAX_CASES = 1800;
 const DEFAULT_CASES = MOQ_CASES * 4;
-const clamp = (n: number) => Math.min(MAX_CASES, Math.max(MOQ_CASES, Math.round(n / STEP_CASES) * STEP_CASES));
-const n0 = (n: number) => Math.round(n).toLocaleString("en-US");
 
 /** The planner's fixed words; editable in Admin → Pages → Container planner ("planner"). Sentences with figures are worked out. */
 const PLANNER_WORDS: [k: string, label: string, text: string][] = [
@@ -34,29 +34,18 @@ const PLANNER_DEFAULT = Object.fromEntries(PLANNER_WORDS.map(([k, , t]) => [k, t
 /** Cases to pairs, pallets, volume and the container that fits, starting from the buyer's inquiry list. */
 export function ContainerPlanner() {
   const uid = useId();
-  const listCases = useInquiry((s) => s.lines.reduce((a, l) => a + l.cases, 0));
-  const openDrawer = useUI((s) => s.openDrawer);
-  const [picked, setPicked] = useState<number | null>(null);
-  // what's being typed: kept as-is until blur or Enter, so "300" isn't clamped to 25 at its first digit
-  const [draft, setDraft] = useState<string | null>(null);
+  const listCases = useListCases();
+  // the cases are the order plan's, shared with the buyer desk; until the buyer sets them, their inquiry list's
+  const picked = useOrderPlan((s) => s.cases);
+  const setPlan = useOrderPlan((s) => s.setPlan);
   const { text } = useSectionData();
   const w = (k: string) => text(k, PLANNER_DEFAULT[k]);
 
-  const cases = picked ?? (listCases ? clamp(listCases) : DEFAULT_CASES);
-  const commit = () => {
-    if (draft !== null) setPicked(draft.trim() ? clamp(Number(draft)) : null);
-    setDraft(null);
-  };
+  const cases = picked ?? (listCases ? clampCases(listCases) : DEFAULT_CASES);
+  const field = useCasesField(cases, (n) => setPlan({ cases: n }));
   const l = load(cases);
   const room = l.count * l.container.cases - cases;
-  const verdict = l.lcl
-    ? `Ships in a shared container (LCL), about ${l.cbm.toFixed(1)} m³.`
-    : l.count > 1
-      ? `${l.count} × ${l.container.name}s, the last ${Math.round(l.fill * 100)}% full.`
-      : `One ${l.container.name}, ${Math.round(l.fill * 100)}% full.`;
-
-  const send = () =>
-    openDrawer(undefined, undefined, `Container plan: ${n0(cases)} cases (${n0(l.pairs)} pairs), ${l.pallets} pallets, ${l.cbm.toFixed(1)} m³. ${verdict}`);
+  const verdict = loadVerdict(cases);
 
   return (
     <div data-deco="card" className="grid gap-8 rounded-shell bg-tile p-[clamp(20px,4vw,48px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-14">
@@ -68,15 +57,7 @@ export function ContainerPlanner() {
         <div className="mt-3 flex items-center gap-3">
           <input
             id={`${uid}-cases`}
-            type="number"
-            inputMode="numeric"
-            min={MOQ_CASES}
-            max={MAX_CASES}
-            step={STEP_CASES}
-            value={draft ?? cases}
-            onChange={(e) => setDraft(e.target.value)}
-            onBlur={commit}
-            onKeyDown={(e) => e.key === "Enter" && commit()}
+            {...field}
             aria-describedby={`${uid}-range`}
             className="field w-32 tabular-nums"
           />
@@ -92,19 +73,13 @@ export function ContainerPlanner() {
           max={MAX_CASES}
           step={STEP_CASES}
           value={cases}
-          onChange={(e) => {
-            setDraft(null);
-            setPicked(Number(e.target.value));
-          }}
+          onChange={(e) => setPlan({ cases: Number(e.target.value) })}
           className="mt-4 h-11 w-full cursor-pointer accent-ink"
         />
         {listCases > 0 && (
           <button
             type="button"
-            onClick={() => {
-              setDraft(null);
-              setPicked(null);
-            }}
+            onClick={() => setPlan({ cases: null })}
             className="mt-1 inline-flex min-h-11 items-center text-[14px] font-semibold text-brand hover:underline"
           >
             {w("use-list")} {fill(words(CONTAINER).list, { n: n0(listCases) })}
@@ -163,9 +138,14 @@ export function ContainerPlanner() {
           })}
         </ul>
 
-        <button type="button" onClick={send} className="btn btn-dark mt-8">
-          {w("send")} <Icon name="arrow" />
-        </button>
+        <div className="mt-8 flex flex-wrap gap-2">
+          <Link href="/ship-to" onClick={() => setPlan({ cases })} className="btn btn-dark">
+            {words(DESK_PLAN)["next-ship"]} <Icon name="arrow" />
+          </Link>
+          <button type="button" onClick={() => sendPlan({ cases })} className="btn btn-line">
+            {w("send")}
+          </button>
+        </div>
         <p className="mt-3 text-[13px] text-muted">{w("note")}</p>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DeskNext } from "@/components/buyer/DeskNext";
 import { PageLd } from "@/components/JsonLd";
 import { IntroImage } from "@/components/buyer/IntroImage";
 import { PageIntro } from "@/components/PageIntro";
@@ -54,7 +55,11 @@ export default function BusinessPlanPage() {
           crumbs={[{ href: "/", label: "Home" }, { href: "/buyer-desk", label: "Buyer desk" }, { label: "Business planner" }]}
           title="Plan your next wholesale shoe season."
           text="When to order so the stock lands in time, what to buy for your budget, what each pair costs landed, and the cash it needs. Built from our own lead times and order terms."
-          aside={<IntroImage src="/images/models/08-banner-duo-campaign-pavilion.jpg" alt="Two models in the season's boots outside a pavilion" />}
+          aside={
+            <div className="min-w-0 print:hidden">
+              <IntroImage src="/images/models/08-banner-duo-campaign-pavilion.jpg" alt="Two models in the season's boots outside a pavilion" />
+            </div>
+          }
         />
       </SectionScope>
 
@@ -71,11 +76,10 @@ export default function BusinessPlanPage() {
             }
             sub="The same four rules our team uses with every new buyer."
           />
-          <ol className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
             {HOW.map(([title, text], i) => (
-              <li key={title} className="rounded-card bg-tile p-5">
-                <span className="text-[13px] font-semibold text-muted tabular-nums">0{i + 1}</span>
-                <Txt as="h3" k={`rule-${i + 1}-title`} label={`Rule ${i + 1}: title`} className="mt-1 text-[16px] font-semibold">
+              <li key={title} className="border-t-2 border-ink pt-4">
+                <Txt as="h3" k={`rule-${i + 1}-title`} label={`Rule ${i + 1}: title`} className="text-[16.5px] leading-snug font-semibold">
                   {title}
                 </Txt>
                 <Txt as="p" k={`rule-${i + 1}-text`} label={`Rule ${i + 1}: text`} className="mt-1.5 text-[14.5px] leading-relaxed text-ink-2">
@@ -105,6 +109,8 @@ export default function BusinessPlanPage() {
           </p>
         </section>
       </SectionScope>
+
+      <DeskNext at={PATH} />
     </>
   );
 }

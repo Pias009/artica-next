@@ -1,5 +1,6 @@
 "use client";
 
+import { categoryHref } from "@/lib/category-links";
 import clsx from "clsx";
 import Image from "next/image";
 import Link from "next/link";
@@ -52,7 +53,7 @@ export function LinePeek({ line }: { line: ProductLine }) {
               {cats.map((c) => (
                 <li key={c.name}>
                   <Link
-                    href={`/catalog?line=${line}&q=${encodeURIComponent(c.name)}`}
+                    href={categoryHref(line, c.name)}
                     className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-medium text-ink-2 shadow-[0_1px_2px_rgb(18_20_22/.06)] transition-colors hover:bg-ink hover:text-white"
                   >
                     {c.name}

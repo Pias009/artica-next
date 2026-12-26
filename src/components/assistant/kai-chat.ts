@@ -2,7 +2,7 @@
 
 import { Chat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { PLAN_KEY, type KaiMode } from "./kai";
+import { NEEDS_KEY, PLAN_KEY, type KaiMode } from "./kai";
 import type { KaiMessage } from "@/lib/assistant/tools";
 import { useInquiry } from "@/lib/store";
 
@@ -23,10 +23,14 @@ export function kaiChat(mode: KaiMode = "trade"): Chat<KaiMessage> {
   return (chats[mode] ??= make(mode));
 }
 
+/** The visitor's plan, for the planning desk. What they typed freely stays here: Kai only learns whether sizes were given. */
 function planProfile() {
   try {
-    const p = JSON.parse(localStorage.getItem(PLAN_KEY) ?? "null");
-    return p && typeof p === "object" ? { country: p.country, level: p.level, firstOrder: p.firstOrder, budget: p.budget, lines: p.lines } : undefined;
+    const input = JSON.parse(localStorage.getItem(PLAN_KEY) ?? "null");
+    if (!input || typeof input !== "object") return undefined;
+    const { notes, sizes, ...needs } = JSON.parse(localStorage.getItem(NEEDS_KEY) ?? "null") ?? {};
+    void notes;
+    return { input, needs: { ...needs, sizes: sizes ? "Given" : "" } };
   } catch {
     return undefined;
   }

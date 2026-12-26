@@ -29,6 +29,8 @@ const KaiChat = dynamic(() => loadChat().then((m) => m.KaiChat), {
 
 const NUDGE_KEY = "kai-nudged";
 const NUDGE_AFTER = 15_000;
+/** How long the invitation stays before it folds back into the button (it waits while pointed at or focused). */
+const NUDGE_FOR = 10_000;
 
 /**
  * Kai on every page: a button above the inquiry button, a one-time invitation after a visitor has looked around for
@@ -43,6 +45,7 @@ export function KaiLauncher() {
   // a desk switched off in the admin panel (AI agent) isn't offered
   const mode = deskOn(picked) ? picked : picked === "plan" ? "trade" : "plan";
   const [nudge, setNudge] = useState(false);
+  const [nudgeHeld, setNudgeHeld] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const hidden = pathname === "/assistant";
   // the chat's own button stays on screen while the chat is open
@@ -64,6 +67,13 @@ export function KaiLauncher() {
     }, NUDGE_AFTER);
     return () => clearTimeout(t);
   }, [hidden]);
+
+  // it covers part of the page, so it leaves on its own
+  useEffect(() => {
+    if (!nudge || nudgeHeld) return;
+    const t = setTimeout(() => setNudge(false), NUDGE_FOR);
+    return () => clearTimeout(t);
+  }, [nudge, nudgeHeld]);
 
   // on phones the chat covers the screen: hold the page still behind it
   useEffect(() => {
@@ -98,7 +108,14 @@ export function KaiLauncher() {
   return (
     <>
       {nudge && !open && w["show-kai-hi"] !== "off" && (
-        <div role="status" className="kai-glass kai-dense kai-rise fixed right-[clamp(16px,3vw,32px)] bottom-[calc(86px+env(safe-area-inset-bottom,0px))] z-[39] w-[min(300px,calc(100vw-32px))] lg:bottom-[calc(150px+env(safe-area-inset-bottom,0px))] compact-dock:bottom-[calc(86px+env(safe-area-inset-bottom,0px))] rounded-[20px] p-4 text-[13.5px]">
+        <div
+          role="status"
+          onPointerEnter={() => setNudgeHeld(true)}
+          onPointerLeave={() => setNudgeHeld(false)}
+          onFocus={() => setNudgeHeld(true)}
+          onBlur={() => setNudgeHeld(false)}
+          className="kai-glass kai-dense kai-rise fixed right-[clamp(16px,3vw,32px)] bottom-[calc(86px+env(safe-area-inset-bottom,0px))] z-[39] w-[min(300px,calc(100vw-32px))] lg:bottom-[calc(150px+env(safe-area-inset-bottom,0px))] compact-dock:bottom-[calc(86px+env(safe-area-inset-bottom,0px))] rounded-[20px] p-4 text-[13.5px]"
+        >
           <button type="button" onClick={() => setNudge(false)} aria-label="Dismiss" className="absolute top-1 right-1 grid size-10 place-items-center rounded-full text-muted hover:bg-white/60">
             <Icon name="close" className="size-3.5" />
           </button>

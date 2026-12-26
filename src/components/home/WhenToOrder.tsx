@@ -20,7 +20,7 @@ export function WhenToOrder() {
                 When to order shoes <em>for each season.</em>
               </>
             }
-            sub={`Allow ${LEAD_DAYS.samples} days for samples, ${LEAD_DAYS.bulk} for production and ${LEAD_DAYS.delivery} for delivery, plus time to approve the samples and unpack. Count back from the day you want the shoes on your shelves.`}
+            sub={`Count back from your shelf date: samples ${LEAD_DAYS.samples} days, production ${LEAD_DAYS.bulk}, delivery ${LEAD_DAYS.delivery}, plus time to approve.`}
             right={<Txt as="p" k="hint" label="Note on the right" className="hidden text-[14px] text-muted lg:block">Three seasons, four steps each</Txt>}
           />
         }

@@ -16,7 +16,8 @@ import { aboutStyle, lc, LINE_POSSESSIVE, styleDescription, styleTitle } from "@
 import { categoryOf, getProduct, LINE_LABEL, MOQ_PAIRS, PACK, products, related, type Product } from "@/lib/products";
 import { absoluteUrl, ORG_ID, pageMeta, SITE_NAME } from "@/lib/site";
 import { crumbWord, fill, menuLinks, partHidden, PRODUCT, SPECS, words } from "@/lib/site-words";
-import { TECH, type TechSpec } from "@/lib/tech";
+import { specsFor, type TechSpec } from "@/lib/tech";
+import { categoryHref } from "@/lib/category-links";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -96,8 +97,8 @@ export default async function ProductPage({ params }: Props) {
     { src: p.outer.src, alt: p.desc, label: "Outer view" },
     ...(p.zip ? [{ src: p.zip.src, alt: `${p.name}, zip side view`, label: "Zip side view" }] : []),
   ];
-  // Always-on specs plus the ones that match this style's tags.
-  const specs = TECH.filter((t) => !t.tag || p.tags.includes(t.tag)).map(specOf);
+  // Always-on specs plus the ones this style's tags and outsole earn.
+  const specs = specsFor(p).map(specOf);
   const w = words(PRODUCT);
   const assurance: [IconName, string, string][] = [
     ["truck", w.a1, w["a1-sub"]],
@@ -115,7 +116,7 @@ export default async function ProductPage({ params }: Props) {
         <span aria-hidden="true">/</span>
         <Link href={`/catalog?line=${p.line}`} className="capitalize hover:text-ink">{p.line}</Link>
         <span aria-hidden="true">/</span>
-        <Link href={`/catalog?line=${p.line}&q=${encodeURIComponent(categoryOf(p))}`} className="hover:text-ink">{categoryOf(p)}</Link>
+        <Link href={categoryHref(p.line, categoryOf(p))} className="hover:text-ink">{categoryOf(p)}</Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page" className="font-medium text-ink">{p.name}</span>
       </nav>

@@ -1,12 +1,15 @@
 import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { IntroImage } from "@/components/buyer/IntroImage";
+import { OrderPlan } from "@/components/buyer/OrderPlan";
 import { SeasonCards } from "@/components/buyer/SeasonCards";
-import { BuyerDesk } from "@/components/home/BuyerDesk";
+import { DeskTools } from "@/components/home/BuyerDesk";
 import { PageLd } from "@/components/JsonLd";
 import { PageIntro } from "@/components/PageIntro";
-import { SectionHead } from "@/components/ui/SectionHead";
+import { ArrowLink, SectionHead } from "@/components/ui/SectionHead";
 import { SectionScope } from "@/components/ui/SectionScope";
+import { Txt } from "@/components/ui/Txt";
 
 const META = {
   title: "Buyer desk: wholesale ordering tools",
@@ -27,17 +30,35 @@ export default function BuyerDeskPage() {
         <PageIntro
           crumbs={[{ href: "/", label: "Home" }, { label: "Buyer desk" }]}
           title="Everything to plan a wholesale footwear order."
-          text="Sizes, dates, containers and import rules, plus every way to check who you're buying from."
+          text="Plan sizes, dates and shipping, and check who you're buying from."
           aside={<IntroImage src="/images/workshop-plate-clean.webp" alt="A Chime Long shoe box with leather swatches, laces and order papers" />}
         />
       </SectionScope>
+      <SectionScope id="plan" path={PATH}>
+        <section aria-labelledby="h-plan">
+          <SectionHead id="h-plan" title="Start with three answers." sub="Get your order date, load and trade terms." />
+          <OrderPlan />
+        </section>
+      </SectionScope>
       <SectionScope id="tools" path={PATH}>
-        <BuyerDesk heading={false} />
+        <DeskTools />
       </SectionScope>
       <SectionScope id="h-dates" path={PATH}>
         <section aria-labelledby="h-dates" className="mt-sec">
-          <SectionHead id="h-dates" title="Next order dates." sub="For boots on the shelf in time, counting down from today." />
-          <SeasonCards />
+          <SectionHead
+            id="h-dates"
+            title="Next order dates."
+            right={
+              <Link href="/order-calendar">
+                <ArrowLink>
+                  <Txt k="link" label="Link beside the heading">
+                    Open the order calendar
+                  </Txt>
+                </ArrowLink>
+              </Link>
+            }
+          />
+          <SeasonCards brief />
         </section>
       </SectionScope>
     </>

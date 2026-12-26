@@ -1,3 +1,5 @@
+import { Icon } from "@/components/Icon";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { loadContent } from "@/lib/content/store";
 import { cookies } from "next/headers";
@@ -11,6 +13,7 @@ import { NEW_NOW_PATH, newNowPageWords } from "@/lib/merch";
 import { isSeason, SEASON_COOKIE, SEASONS } from "@/lib/season";
 import { inSeason } from "@/lib/season-products";
 import { absoluteUrl, ORG_ID, pageMeta, SITE_NAME } from "@/lib/site";
+import { liveCategoryPages } from "@/lib/category-pages";
 import { CATALOG_VIEWS, fill, words } from "@/lib/site-words";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -152,6 +155,8 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
   const picked = jar.get(SEASON_COOKIE.pick)?.value ?? jar.get(SEASON_COOKIE.season)?.value;
   const season = isSeason(picked) ? picked : null;
   const items = listed(initial, v.path);
+  // the kinds of shoe with a page of their own, for the line being looked at (all of them on the whole catalog)
+  const kinds = liveCategoryPages().filter((c) => initial.line === "all" || c.line === initial.line);
 
   return (
     <>
@@ -172,6 +177,20 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
       {/* key: remount when the header nav changes the query */}
       <div className="wrap">
         <CatalogView key={JSON.stringify(initial)} initial={initial} season={season} />
+        {kinds.length > 0 && (
+          <nav aria-labelledby="h-kinds" className="mt-sec">
+            <h2 id="h-kinds" className="h-sec">Shop by type</h2>
+            <ul className="mt-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+              {kinds.map((c) => (
+                <li key={c.slug}>
+                  <Link href={`/catalog/${c.slug}`} className="flex h-full min-h-14 items-center justify-between gap-3 rounded-card bg-white/70 px-5 py-4 text-[15px] font-semibold ring-1 ring-line hover:text-brand">
+                    {c.name} <Icon name="arrow" className="size-4 flex-none" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </div>
     </>
   );

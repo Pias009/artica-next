@@ -64,8 +64,7 @@ export function NewArrivals() {
     <section id="new" aria-labelledby="h-new" className="mt-sec scroll-mt-24">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-5 md:mb-10">
         <div>
-          <Txt as="p" k="eyebrow" label="Small label above" className="eyebrow">New &amp; Now</Txt>
-          <SectionText as="h2" part="title" id="h-new" className="type-section mt-3">
+          <SectionText as="h2" part="title" id="h-new" className="type-section">
             New wholesale styles <em>for this season.</em>
           </SectionText>
           <SectionText part="sub" className="mt-3 max-w-[52ch] text-[17px] text-ink-2">

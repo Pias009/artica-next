@@ -24,6 +24,10 @@ const LIMITS = {
     { max: 20, windowMs: DAY },
   ],
   submitInquiry: [{ max: 8, windowMs: 10 * MIN }],
+  submitPlan: [
+    { max: 5, windowMs: 10 * MIN },
+    { max: 20, windowMs: DAY },
+  ],
   requestContact: [{ max: 6, windowMs: 10 * MIN }],
   subscribe: [{ max: 6, windowMs: 10 * MIN }],
   addRequestInfo: [{ max: 10, windowMs: 10 * MIN }],

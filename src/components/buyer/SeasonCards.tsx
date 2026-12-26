@@ -19,9 +19,9 @@ const SOON_DAYS = 30;
 /**
  * The next order date for each season, worked back from its shelf date, with the steps in between. With
  * `dates={false}` (the home page) the same cards show the seasons and their steps in order, without any dates; the
- * order calendar and the buyer desk keep the dates.
+ * order calendar and the buyer desk keep the dates. `brief` (the buyer desk) leaves the steps in between to the calendar.
  */
-export function SeasonCards({ className, dates = true }: { className?: string; dates?: boolean }) {
+export function SeasonCards({ className, dates = true, brief = false }: { className?: string; dates?: boolean; brief?: boolean }) {
   const today = useToday();
   const named = useSteps();
   const { text } = useSectionData();
@@ -31,7 +31,7 @@ export function SeasonCards({ className, dates = true }: { className?: string; d
       <li hidden>
         <TxtCatalog
           items={[
-            ...STEP_WORDS,
+            ...STEP_WORDS.filter(([k]) => !brief || k === "step-shelf"),
           ["today", "Order date is today", "Today"],
           ["days-left", "After the day count", "days from today"],
             ["closing", "When under 30 days", ", closing soon"],
@@ -42,7 +42,7 @@ export function SeasonCards({ className, dates = true }: { className?: string; d
         const p = today ? nextPlan(s, today) : null;
         // the labels alone, so the server and the first paint show the steps before the dates arrive
         const labels = named(s.reorder);
-        const steps = (p?.plan ?? labels).map((m, i) => ({ ...m, label: labels[i].label }));
+        const steps = (p?.plan ?? labels).map((m, i) => ({ ...m, label: labels[i].label })).filter((m) => !brief || m.key === "shelf");
         const soon = !!p && p.daysLeft <= SOON_DAYS;
         return (
           <li key={s.id} data-deco="card" className="flex flex-col overflow-hidden rounded-card bg-tile">
@@ -54,7 +54,7 @@ export function SeasonCards({ className, dates = true }: { className?: string; d
             </div>
             <div className="flex flex-1 flex-col p-6 pt-5">
               <Txt as="p" k={`${s.id}.markets`} label={`${s.name}: markets`} className="text-[13px] text-muted">{s.markets}</Txt>
-              <Txt as="p" k="confirm" label="'Confirm bulk by' label" className="mt-7 text-[14px] text-ink-2">Confirm bulk by</Txt>
+              <Txt as="p" k="confirm" label="'Confirm bulk by' label" className={clsx("text-[14px] text-ink-2", brief ? "mt-5" : "mt-7")}>Confirm bulk by</Txt>
               <p className="mt-1 font-headline text-[clamp(34px,3.4vw,46px)] leading-none font-semibold tracking-[-0.03em] tabular-nums">
                 {p ? fmtDate(p.order, today!) : "—"}
               </p>
@@ -62,7 +62,7 @@ export function SeasonCards({ className, dates = true }: { className?: string; d
               <p className={clsx("mt-2 text-[14px] tabular-nums", soon ? "font-semibold text-brand" : "text-ink-2")}>
                 {p ? (p.daysLeft === 0 ? text("today", "Today") : `${p.daysLeft} ${text("days-left", "days from today")}${soon ? text("closing", ", closing soon") : ""}`) : <>&nbsp;</>}
               </p>
-              <ol className="mt-6 grid gap-2 border-t border-line pt-4 text-[14px]">
+              <ol className={clsx("grid gap-2 border-t border-line pt-4 text-[14px]", brief ? "mt-5" : "mt-6")}>
                 {steps.map((m) => (
                   <li key={m.key} className="flex items-baseline justify-between gap-3">
                     <span className="text-ink-2">{m.label}</span>
@@ -70,7 +70,7 @@ export function SeasonCards({ className, dates = true }: { className?: string; d
                   </li>
                 ))}
               </ol>
-              <Txt as="p" k={`${s.id}.note`} label={`${s.name}: note`} className="mt-auto pt-5 text-[13px] text-muted">{s.note}</Txt>
+              <Txt as="p" k={`${s.id}.note`} label={`${s.name}: note`} className="mt-auto pt-5 text-[13px] text-muted empty:hidden">{brief ? "" : s.note}</Txt>
             </div>
           </li>
         );

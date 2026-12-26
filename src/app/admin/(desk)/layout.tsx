@@ -1,6 +1,7 @@
 import { NavLink } from "./NavLink";
 import { signOutAction } from "../actions";
 import { Presence } from "@/components/admin/Presence";
+import { Flash } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
 import { can, homeOf } from "@/lib/admin/roles";
 import { dbReady } from "@/lib/leads/db";
@@ -51,6 +52,7 @@ export default async function DeskLayout({ children }: LayoutProps<"/admin">) {
           </div>
         )}
       </main>
+      <Flash />
     </>
   );
 }

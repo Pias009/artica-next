@@ -8,7 +8,7 @@ const { toEdits, toPages } = await import("../src/lib/admin/pages-edit.ts");
 const { FOOTER, HEADER, SAFE_LINK, SEASON_NAMES, fill, menuLink, nCases, nStyles, partHidden, SPECS, words } = await import("../src/lib/site-words.ts");
 const { setLive } = await import("../src/lib/content/live.ts");
 const { publicContent, withDefaults } = await import("../src/lib/content/model.ts");
-const { HOME_SECTIONS, FOOTER_BLOCK } = await import("../src/lib/home-sections.ts");
+const { HOME_SECTIONS, FOOTER_BLOCK, homeOrder } = await import("../src/lib/home-sections.ts");
 const { EDITABLE_PAGES } = await import("../src/lib/site-pages.ts");
 const { SEASONS } = await import("../src/lib/season.ts");
 
@@ -115,4 +115,15 @@ test("editing and clearing shared words, and hiding a part, save with the home p
   assert.deepEqual(toEdits(pages, d), {
     "/": { copy: { "site-catalog.sort": "Order", "site-header.show-women": "off", "site-footer.copyright": "© Us" }, hidden: ["site-topbar"] },
   });
+});
+
+test("home sections: six are off by default, and a saved choice wins over the default", () => {
+  const off = (edits) => homeOrder(edits).filter((s) => !s.visible).map((s) => s.id);
+  assert.deepEqual(off(), ["season-edit", "campaign", "worn", "when-to-order", "floor", "news"]);
+  assert.equal(homeOrder([{ id: "news", visible: true }]).find((s) => s.id === "news").visible, true);
+  assert.equal(homeOrder([{ id: "hot", visible: false }]).find((s) => s.id === "hot").visible, false);
+  // switching every one of them back on is a change to save, not "as built"
+  const d = data();
+  const pages = toPages(d, blocks).map((p) => (p.path === "/" ? { ...p, sections: p.sections.map((s) => (s.movable ? { ...s, visible: true } : s)) } : p));
+  assert.deepEqual(off(toEdits(pages, d)["/"].sections), []);
 });

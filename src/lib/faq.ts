@@ -1,4 +1,4 @@
-import { MOQ_CASES, MOQ_PAIRS, PACK, PRIVATE_LABEL_MIN } from "./products";
+import { CASE_PACK, MOQ_CASES, MOQ_PAIRS, PACK, PRIVATE_LABEL_MIN } from "./products";
 
 /** The buyer FAQ, by topic: the /faq page renders it and the assistant (src/lib/assistant) answers from it. */
 export const FAQ: { name: string; faqs: { q: string; a: string }[] }[] = [
@@ -11,7 +11,7 @@ export const FAQ: { name: string; faqs: { q: string; a: string }[] }[] = [
       },
       {
         q: `Can I customize the size breakdown per case?`,
-        a: `For orders under 1,000 pairs, cases ship in our standard size curves (e.g. Men US 7–13: 1-2-3-3-2-1). From 1,000 pairs, we can set a custom size ratio per case to match the sizes your region or customers buy.`,
+        a: `For orders under 1,000 pairs, cases ship in our standard size curves (e.g. Men US 7–13: ${CASE_PACK.men.map(([, n]) => n).join("-")}). From 1,000 pairs, we can set a custom size ratio per case to match the sizes your region or customers buy.`,
       },
       {
         q: `Can I split an order across two different colors?`,

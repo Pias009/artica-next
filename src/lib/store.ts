@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { mergeNote } from "./inquiry-note";
 import { byId, MOQ_CASES, MOQ_PAIRS, STEP_CASES, type Filter } from "./products";
 
 export type InquiryLine = { id: string; cases: number };
@@ -15,8 +16,13 @@ type UIState = {
   buyerType: BuyerType;
   /** Work email handed over from the line-sheet form. */
   prefillEmail: { value: string; key: number } | null;
-  /** Note text handed over from the sample-request section. */
-  prefillNote: { value: string; key: number } | null;
+  /** The inquiry form's note: what the buyer typed plus what the tools wrote for them. */
+  note: string;
+  /** What each tool last wrote in the note, by topic, so sending again updates its text instead of repeating it. */
+  noteParts: Record<string, string>;
+  setNote: (note: string) => void;
+  /** After an inquiry is sent: the next one starts with an empty note. */
+  clearNote: () => void;
   /** Set by the button that opened the drawer with a ready-written note; plain "get pricing" buttons leave a quote. */
   intent: Intent;
   quickView: string | null;
@@ -26,7 +32,8 @@ type UIState = {
   ask: { product: string | null; key: number } | null;
   openAsk: (product?: string) => void;
   closeAsk: () => void;
-  openDrawer: (type?: BuyerType, email?: string, note?: string, intent?: Intent) => void;
+  /** `note` is added to the one in the form; with a `topic`, it replaces what that topic wrote before. */
+  openDrawer: (type?: BuyerType, email?: string, note?: string, intent?: Intent, topic?: string) => void;
   closeDrawer: () => void;
   openQuickView: (id: string) => void;
   closeQuickView: () => void;
@@ -39,7 +46,10 @@ export const useUI = create<UIState>()((set) => ({
   drawerOpen: false,
   buyerType: "Retailer",
   prefillEmail: null,
-  prefillNote: null,
+  note: "",
+  noteParts: {},
+  setNote: (note) => set({ note }),
+  clearNote: () => set({ note: "", noteParts: {}, intent: "quote" }),
   intent: "quote",
   quickView: null,
   railFilter: "all",
@@ -47,14 +57,17 @@ export const useUI = create<UIState>()((set) => ({
   ask: null,
   openAsk: (product) => set({ ask: { product: product ?? null, key: Date.now() }, drawerOpen: false, quickView: null }),
   closeAsk: () => set({ ask: null }),
-  openDrawer: (type, email, note, intent) =>
+  openDrawer: (type, email, note, intent, topic) =>
     set((s) => ({
       drawerOpen: true,
       quickView: null,
       ask: null,
       buyerType: type ?? s.buyerType,
       prefillEmail: email ? { value: email, key: Date.now() } : s.prefillEmail,
-      prefillNote: note ? { value: note, key: Date.now() } : s.prefillNote,
+      ...(note && {
+        note: mergeNote(s.note, note, topic ? s.noteParts[topic] : undefined),
+        ...(topic && { noteParts: { ...s.noteParts, [topic]: note } }),
+      }),
       // the intent travels with its note: a new note without one is a quote, no new note keeps the last
       intent: intent ?? (note ? "quote" : s.intent),
     })),

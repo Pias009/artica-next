@@ -1,8 +1,11 @@
 import clsx from "clsx";
 import type { Metadata } from "next";
 import Link from "@/components/admin/AdminLink";
+import { redirect } from "next/navigation";
 import { StatusBadge } from "../../StatusBadge";
+import { InquirySelection, Pick, PickAll } from "./Selection";
 import { requireAdmin } from "@/lib/admin/auth";
+import { adminHref } from "@/lib/admin/door-server";
 import { hoursSince, span, STATUS_LABEL, when } from "@/lib/admin/format";
 import { dashboard, DUE_HOURS, INTENTS, listInquiries, parseQuery, STATUSES, type ListQuery } from "@/lib/admin/inquiries";
 import { INTENT_LABEL } from "@/lib/leads/mail";
@@ -25,6 +28,8 @@ export default async function InquiriesPage({ searchParams }: PageProps<"/admin/
   await requireAdmin("inquiries");
   const q = parseQuery(await searchParams);
   const [stats, list] = await Promise.all([dashboard(), listInquiries(q)]);
+  // everything on the last page was deleted: show the page that is now last
+  if (!list.rows.length && list.total) redirect(await adminHref(href(q, { page: list.pages })));
   const n = (x: number) => x.toLocaleString("en-US");
 
   const tiles: [string, string, string?][] = [
@@ -104,11 +109,14 @@ export default async function InquiriesPage({ searchParams }: PageProps<"/admin/
         )}
       </form>
 
-      <div className="mt-4 overflow-x-auto rounded-card bg-white">
-        <table className="w-full min-w-[640px] text-left text-[13.5px]">
+      <InquirySelection key={href(q, { page: q.page })} refs={list.rows.map((r) => r.ref)}>
+        <table className="w-full min-w-[680px] text-left text-[13.5px]">
           <thead className="border-b border-line text-[12px] text-muted">
             <tr>
-              <th className="px-4 py-3 font-semibold">Inquiry</th>
+              <th className="w-10 py-1 pl-2">
+                <PickAll />
+              </th>
+              <th className="py-3 pr-4 pl-1 font-semibold">Inquiry</th>
               <th className="px-4 py-3 font-semibold">Received</th>
               <th className="hidden px-4 py-3 font-semibold md:table-cell">Wants</th>
               <th className="px-4 py-3 text-right font-semibold">Pairs</th>
@@ -120,8 +128,11 @@ export default async function InquiriesPage({ searchParams }: PageProps<"/admin/
             {list.rows.map((r) => {
               const late = r.status === "new" && hoursSince(r.createdAt) >= DUE_HOURS;
               return (
-                <tr key={r.ref} className="border-b border-line last:border-0 hover:bg-tile/60">
-                  <td className="px-4 py-3">
+                <tr key={r.ref} className="border-b border-line last:border-0 hover:bg-tile/60 has-checked:bg-tile">
+                  <td className="py-1 pl-2">
+                    <Pick refId={r.ref} label={`${r.company}, ${r.ref}`} />
+                  </td>
+                  <td className="py-3 pr-4 pl-1">
                     <Link href={`/admin/inquiries/${r.ref}`} className="font-semibold text-ink underline-offset-2 hover:underline">
                       {r.company}
                     </Link>
@@ -150,14 +161,14 @@ export default async function InquiriesPage({ searchParams }: PageProps<"/admin/
             })}
             {!list.rows.length && (
               <tr>
-                <td colSpan={6} className="px-4 py-12 text-center text-ink-2">
+                <td colSpan={7} className="px-4 py-12 text-center text-ink-2">
                   {stats.total ? "No inquiries match." : "No inquiries yet. They appear here as soon as a buyer sends one."}
                 </td>
               </tr>
             )}
           </tbody>
         </table>
-      </div>
+      </InquirySelection>
 
       {list.pages > 1 && (
         <nav aria-label="Pages" className="mt-4 flex items-center justify-between text-[13px] text-ink-2">

@@ -1,5 +1,6 @@
 import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
+import { DeskNext } from "@/components/buyer/DeskNext";
 import { PageLd } from "@/components/JsonLd";
 import { IntroImage } from "@/components/buyer/IntroImage";
 import { SeasonSignup } from "@/components/buyer/SeasonSignup";
@@ -71,6 +72,8 @@ export default function MeetPage() {
           )}
         </section>
       </SectionScope>
+
+      <DeskNext at={PATH} />
     </>
   );
 }

@@ -3,6 +3,7 @@
 import clsx from "clsx";
 import Image from "next/image";
 import Link from "@/components/admin/AdminLink";
+import { DeleteInquiry } from "@/components/admin/DeleteInquiry";
 import { useMemo, useState, useTransition } from "react";
 import { ago, usePanel } from "../../panel-data";
 import { AdminIcon, Card, flash } from "../../ui";
@@ -137,7 +138,10 @@ function Response({ item }: { item: PanelInquiry }) {
             <AdminIcon name="page" className="size-3.5" /> Full record and history
           </Link>
         </div>
-        <RequestState d={status} />
+        <div className="flex flex-wrap items-center gap-2">
+          <RequestState d={status} />
+          <DeleteInquiry refId={item.ref} back="board" />
+        </div>
       </div>
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">

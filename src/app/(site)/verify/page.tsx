@@ -1,6 +1,7 @@
 import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DeskNext } from "@/components/buyer/DeskNext";
 import { IntroImage } from "@/components/buyer/IntroImage";
 import { Icon } from "@/components/Icon";
 import { PageLd } from "@/components/JsonLd";
@@ -114,6 +115,8 @@ export default function VerifyPage() {
           </dl>
         </section>
       </SectionScope>
+
+      <DeskNext at={PATH} />
     </>
   );
 }

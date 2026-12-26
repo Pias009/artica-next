@@ -44,7 +44,7 @@ export function BusinessPlanTeaser() {
             Buy for the season <em>you can still catch.</em>
           </>
         }
-        sub="Shoes take about two months to make and ship, more to reach your shelf. Summer stock ordered in May lands as summer ends. Our business planner works out the dates, the order and the numbers for you."
+        sub="See your order dates, quantities and costs before you commit."
         right={
           <Link href="/business-plan">
             <ArrowLink><Txt k="link" label="Link on the right">Open the business planner</Txt></ArrowLink>

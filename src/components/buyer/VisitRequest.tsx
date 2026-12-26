@@ -28,7 +28,7 @@ export function VisitRequest() {
 
   const send = () => {
     const what = kind === "call" ? "Video call factory tour" : "Visit to Guangzhou";
-    openDrawer(undefined, undefined, `${what} request${date ? ` around ${date}` : ""}, ${people} ${people > 1 ? "people" : "person"}.`, "visit");
+    openDrawer(undefined, undefined, `${what} request${date ? ` around ${date}` : ""}, ${people} ${people > 1 ? "people" : "person"}.`, "visit", "visit");
   };
 
   return (

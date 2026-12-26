@@ -1,3 +1,4 @@
+import { liveCategoryPages } from "@/lib/category-pages";
 import { loadContent } from "@/lib/content/store";
 import { livePosts } from "@/lib/news/store";
 import { lc } from "@/lib/product-copy";
@@ -38,6 +39,10 @@ export async function GET() {
       const pages = visible.filter((p) => p.section === s);
       return pages.length ? [`## ${s}`, "", ...pages.map((p) => link(p.name, p.path, p.summary)), ""] : [];
     }),
+    "## Styles by category",
+    "",
+    ...liveCategoryPages().map((c) => link(c.title, `/catalog/${c.slug}`, c.intro)),
+    "",
     ...LINES.flatMap((line) => [
       `## ${LINE_LABEL[line]}'s styles`,
       "",

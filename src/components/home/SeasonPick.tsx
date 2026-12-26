@@ -17,6 +17,11 @@ import { useToday } from "@/lib/useToday";
 import { fill, HOME_LABELS, words } from "@/lib/site-words";
 
 const noop = () => () => {};
+/** A season was just picked here and its styles are on the way (kept outside the component, which the swap replaces). */
+let justPicked = false;
+const setJustPicked = (on: boolean) => {
+  justPicked = on;
+};
 const cookieCountry = () => document.cookie.match(new RegExp(`(?:^|; )${SEASON_COOKIE.country}=([A-Z]{2})`))?.[1] ?? "";
 const month = (d: Date) => d.toLocaleDateString("en-GB", { month: "short" });
 /** All six, in the calendar's order, until the visitor's own timing is known (and on the server). */
@@ -108,23 +113,27 @@ export function SeasonPick() {
   );
 
   const choose = (id: SeasonId) => {
+    setJustPicked(true);
     setChosen(id);
     pick(id);
-    // bring the season's styles into view once they've loaded
-    setTimeout(
-      () => document.getElementById("season-edit")?.scrollIntoView({ behavior: matchMedia(MOTION_OK).matches ? "smooth" : "auto", block: "start" }),
-      450,
-    );
   };
+
+  // Bring the season's styles into view once they've loaded. The new season's page replaces this one, picker included,
+  // and that resets the scroll: so it's the arriving copy that scrolls (or this one, when the season stayed the same).
+  useEffect(() => {
+    if (!justPicked || pending) return;
+    const t = setTimeout(() => {
+      setJustPicked(false);
+      (document.getElementById("season-edit") ?? document.getElementById("hot"))?.scrollIntoView({ behavior: matchMedia(MOTION_OK).matches ? "smooth" : "auto", block: "start" });
+    }, 120);
+    return () => clearTimeout(t);
+  }, [pending, chosen]);
 
   return (
     <section ref={ref} id="season-pick" aria-labelledby="h-pick" className="bleed mt-sec scroll-mt-24 bg-white px-(--shell-pad) py-[clamp(56px,8vw,112px)]">
       <div className="wrap">
         <div className="mx-auto max-w-[760px] text-center">
-          <Txt as="p" k="eyebrow" label="Small label above" className="eyebrow justify-center">
-            Plan ahead
-          </Txt>
-          <SectionText as="h2" part="title" id="h-pick" className="type-section mt-4">
+          <SectionText as="h2" part="title" id="h-pick" className="type-section">
             Which season are you <em>buying for?</em>
           </SectionText>
           <SectionText part="sub" className="mx-auto mt-4 max-w-[44ch] text-[17px] text-ink-2">

@@ -42,15 +42,15 @@ const SECTIONS = [
   {
     title: "Visit statistics",
     body: [
-      "We count visits to improve the site: the page, the time, the country, the kind of device, the site you came from and searches you make on this site. We set no cookie for this and store nothing on your device.",
+      "We count visits to improve the site: the page, the time, how long the page was on your screen, the country, the kind of device, the site you came from and searches you make on this site. We set no cookie for this and store nothing on your device.",
       "We don't keep your IP address. A visit is joined up with an anonymous code made from your address and browser and a secret that changes every day, so you can't be followed from one day to the next. If you send an inquiry or sign up for the line sheet, the email you give is noted with that day's visit, so our sales desk can see which pages you looked at. Browsers that send Global Privacy Control or Do Not Track aren't counted. We keep these records with no fixed end date, to see how buyers use the site over time; if you gave us your email, ask us and we delete the records noted with it.",
     ],
   },
   {
     title: "The business planner",
     body: [
-      "What you enter in the business planner (country, stage, budget, prices, styles) is kept in your own browser and in the page address, so you can come back to it or share the link. We don't receive it.",
-      "If you use Kai's planning desk, your country, stage, budget and customer lines go with your messages so Kai can answer for your plan. If you send the plan to the trade desk, it reaches us as an inquiry like any other.",
+      "What you enter in the business planner (country, stage, budget, prices, styles) is kept in your own browser and in the page address, so you can come back to it or share the link. Your name, company, email, phone and website are not kept there. We receive nothing until you send the plan or ask Kai about it.",
+      "If you use Kai's planning desk, your plan (country, stage, budget, prices, styles) and the choices you made about your business and what you need go with your messages, so Kai can check it. Your contact details, your sizes and colours, and your notes don't. If you send the plan to our business consultant, all of it reaches us with your contact details, as an inquiry like any other.",
     ],
   },
   {

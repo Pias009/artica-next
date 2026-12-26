@@ -1,5 +1,6 @@
 import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
+import { DeskNext } from "@/components/buyer/DeskNext";
 import { IntroImage } from "@/components/buyer/IntroImage";
 import { SeasonCards } from "@/components/buyer/SeasonCards";
 import { ShelfDatePlanner } from "@/components/buyer/ShelfDatePlanner";
@@ -90,6 +91,8 @@ export default function OrderCalendarPage() {
           </ol>
         </section>
       </SectionScope>
+
+      <DeskNext at={PATH} />
     </>
   );
 }

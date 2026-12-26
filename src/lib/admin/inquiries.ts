@@ -1,6 +1,7 @@
 import "server-only";
 import type { Filter } from "mongodb";
 import { auditLog } from "./auth";
+import { visits } from "@/lib/analytics/visits";
 import { inquiries, MAIL_KINDS, type InquiryDoc, type Status } from "@/lib/leads/db";
 import { INTENT_LABEL, type Intent } from "@/lib/leads/mail";
 import { drain, MAX_ATTEMPTS, stuck } from "@/lib/leads/outbox";
@@ -171,6 +172,25 @@ export async function inquiryDetail(ref: string) {
 
 export async function historyFor(ref: string) {
   return auditLog().find({ ref }).sort({ at: -1 }).limit(50).toArray();
+}
+
+/**
+ * Deletes inquiries for good: the buyer's details, the conversation, the quote and any email still waiting to go out.
+ * Returns the refs that were there to delete. Refs come from a counter, so a deleted one is never given out again.
+ */
+export async function deleteInquiries(refs: string[]): Promise<string[]> {
+  const found = (
+    await inquiries()
+      .find({ ref: { $in: refs } }, { projection: { _id: 0, ref: 1 } })
+      .toArray()
+  ).map((d) => d.ref);
+  if (!found.length) return [];
+  await inquiries().deleteMany({ ref: { $in: found } });
+  // the visitor log links a visit to its inquiry: drop the link, keep the visit. The delete stands if this fails.
+  await visits()
+    .updateMany({ ref: { $in: found } }, { $unset: { ref: "" } })
+    .catch((e) => console.error("[admin] couldn't unlink visits from deleted inquiries", e));
+  return found;
 }
 
 /** Puts this inquiry's unsent emails back in the queue as fresh and sends them now. */

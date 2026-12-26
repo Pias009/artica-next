@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { ReplyDraft } from "./ReplyDraft";
 import { StatusBadge } from "../../StatusBadge";
+import { DeleteInquiry } from "@/components/admin/DeleteInquiry";
 import { retryEmailsAction, setStatusAction } from "../../../actions";
 import { requireAdmin } from "@/lib/admin/auth";
 import { hoursSince, span, STATUS_LABEL, when } from "@/lib/admin/format";
@@ -58,7 +59,7 @@ export default async function InquiryPage({ params }: PageProps<"/admin/inquirie
             {INTENT_LABEL[i.intent]} · received {when(i.createdAt)} <span className={clsx(late && "font-semibold text-danger")}>({span(i.createdAt)} ago)</span>
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <StatusBadge status={i.status} />
           {request && (
             <Link href={`/admin/inquiries/requests/${i.ref}`} className="btn btn-dark">
@@ -68,6 +69,7 @@ export default async function InquiryPage({ params }: PageProps<"/admin/inquirie
           <a href="#reply" className={clsx("btn", request ? "btn-line" : "btn-dark")}>
             Reply
           </a>
+          <DeleteInquiry refId={i.ref} back="list" />
         </div>
       </div>
 
@@ -169,6 +171,26 @@ export default async function InquiryPage({ params }: PageProps<"/admin/inquirie
               <ReplyDraft inquiryRef={i.ref} email={i.email} />
             </Card>
           </div>
+
+          {i.plan?.length ? (
+            <Card title="Business plan">
+              <div className="grid gap-5">
+                {i.plan.map((s) => (
+                  <section key={s.title}>
+                    <h3 className="text-[13px] font-semibold text-ink-2">{s.title}</h3>
+                    <dl className="mt-1.5 divide-y divide-line text-[14px]">
+                      {s.rows.map(([k, v], j) => (
+                        <div key={`${k}-${j}`} className="grid gap-x-4 py-2 sm:grid-cols-[170px_minmax(0,1fr)]">
+                          <dt className="text-muted">{k}</dt>
+                          <dd className="break-words whitespace-pre-wrap">{v}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </section>
+                ))}
+              </div>
+            </Card>
+          ) : null}
 
           <Card title="Note">{i.note ? <p className="text-[14px] whitespace-pre-wrap">{i.note}</p> : <p className="text-[14px] text-muted">No note.</p>}</Card>
 

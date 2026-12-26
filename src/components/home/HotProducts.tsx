@@ -119,8 +119,7 @@ export function HotProducts() {
     <section ref={ref} id="hot" aria-labelledby="h-hot" className="mt-sec scroll-mt-24">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 md:mb-10">
         <div>
-          <Txt as="p" k="eyebrow" label="Small label above" className="eyebrow">Hot this season</Txt>
-          <SectionText as="h2" part="title" id="h-hot" className="type-section mt-3">
+          <SectionText as="h2" part="title" id="h-hot" className="type-section">
             The styles buyers <em>reorder.</em>
           </SectionText>
           <SectionText part="sub" className="mt-3 max-w-[52ch] text-[17px] text-ink-2">
@@ -140,7 +139,7 @@ export function HotProducts() {
             </button>
           )}
           <Link href="/catalog" className="group inline-flex h-11 items-center gap-2 text-[14px] font-semibold">
-            <Txt k="all" label="Link to the catalog">Shop the full range</Txt> <Icon name="arrow" className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+            <Txt k="all" label="Link to the catalog">Browse the full range</Txt> <Icon name="arrow" className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
         </div>
       </div>

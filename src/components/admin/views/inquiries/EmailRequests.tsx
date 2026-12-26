@@ -6,6 +6,7 @@ import Link from "@/components/admin/AdminLink";
 import { useMemo } from "react";
 import { ago, usePanel } from "../../panel-data";
 import { AdminIcon, Card } from "../../ui";
+import { PickMark } from "../../DeleteInquiry";
 import type { PanelInquiry } from "@/lib/admin/panel";
 
 const SENT_SHOWN = 8;
@@ -13,8 +14,9 @@ const SENT_SHOWN = 8;
 /**
  * Email requests: buyers who left only an email (the "Ask inquiry" box, /send-inquiry). Each waits here until the desk
  * opens it, adds the products, prices and terms on its own page (RequestResponse) and sends it; sent ones stay below.
+ * While the desk is selecting inquiries (`picked`), a row is picked instead of opened.
  */
-export function EmailRequests({ items }: { items: PanelInquiry[] }) {
+export function EmailRequests({ items, picked, onPick }: { items: PanelInquiry[]; picked: Set<string> | null; onPick: (ref: string) => void }) {
   const panel = usePanel();
   const images = useMemo(() => new Map(panel.products.map((p) => [p.id, p.image])), [panel.products]);
   const requests = items.filter((i) => i.request);
@@ -39,12 +41,14 @@ export function EmailRequests({ items }: { items: PanelInquiry[] }) {
         </p>
       ) : (
         <ul className="mt-4 grid gap-2">
-          {[...waiting, ...sent].map((r) => (
-            <li key={r.ref}>
-              <Link
-                href={`/admin/inquiries/requests/${r.ref}`}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl bg-white/85 p-3 shadow-[0_1px_2px_rgb(18_20_22/.06)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_20px_-12px_rgb(18_20_22/.4)] md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto_auto]"
-              >
+          {[...waiting, ...sent].map((r) => {
+            const row = clsx(
+              "grid w-full items-center gap-3 rounded-2xl bg-white/85 p-3 text-left shadow-[0_1px_2px_rgb(18_20_22/.06)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_20px_-12px_rgb(18_20_22/.4)] md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto_auto]",
+              picked ? "grid-cols-[minmax(0,1fr)_auto_auto]" : "grid-cols-[minmax(0,1fr)_auto]",
+              picked?.has(r.ref) && "ring-2 ring-ink",
+            );
+            const body = (
+              <>
                 <span className="min-w-0">
                   <span className="block truncate text-[14px] font-semibold">{r.email}</span>
                   <span className="block truncate text-[12px] text-ink/50 tabular-nums">
@@ -67,10 +71,23 @@ export function EmailRequests({ items }: { items: PanelInquiry[] }) {
                   </span>
                 </span>
                 <RequestState d={r.details} />
-                <AdminIcon name="up" className="hidden size-4 rotate-90 text-ink/40 md:block" />
-              </Link>
-            </li>
-          ))}
+                {picked ? <PickMark on={picked.has(r.ref)} /> : <AdminIcon name="up" className="hidden size-4 rotate-90 text-ink/40 md:block" />}
+              </>
+            );
+            return (
+              <li key={r.ref}>
+                {picked ? (
+                  <button type="button" aria-pressed={picked.has(r.ref)} onClick={() => onPick(r.ref)} className={row}>
+                    {body}
+                  </button>
+                ) : (
+                  <Link href={`/admin/inquiries/requests/${r.ref}`} className={row}>
+                    {body}
+                  </Link>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </Card>

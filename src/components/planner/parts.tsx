@@ -1,12 +1,13 @@
 "use client";
 
 import clsx from "clsx";
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Icon } from "../Icon";
 import { addDays, fmt, seasonName, windowKey, type CashMonth, type Timed, type Verdict } from "@/lib/planner";
 import { fill, words } from "@/lib/site-words";
 import { PLANNER } from "@/lib/site-words-tools";
 
-/* The business planner's building blocks: numbered steps, number fields, the season timeline and the cash chart. */
+/* The business planner's building blocks: the step menu, step panels, form controls, figures, the season timeline and the cash chart. */
 
 export const VERDICT: Record<Verdict, { tone: string; dot: string }> = {
   "on-time": { tone: "text-[#24734a]", dot: "bg-[#2f8f5b]" },
@@ -23,23 +24,123 @@ export function VerdictTag({ v, className }: { v: Verdict; className?: string })
   );
 }
 
-/** One step of the plan: a number, a title and a line on what it's for. */
+/** Sticks under the site bar, and moves up into its place while the bar is tucked away (Header.tsx sets data-tucked). */
+export const UNDER_BAR = "transition-[top] duration-500 ease-soft [:root:has([data-tucked]:not(:focus-within))_&]:top-3 motion-reduce:transition-none";
+
+/** The plan's steps, kept in view while the buyer scrolls, with the one on screen marked. */
+export function StepNav({ steps }: { steps: { id: string; label: string }[] }) {
+  const [at, setAt] = useState(steps[0]?.id);
+  const bar = useRef<HTMLElement>(null);
+  const ids = steps.map((s) => s.id).join(" ");
+
+  useEffect(() => {
+    // everything above a line a quarter of the way down the screen has been reached; the last of those is being read
+    // (counting all of them, not just the one on the line, keeps it right after a jump past several steps)
+    const order = ids.split(" ");
+    const reached = new Set<string>();
+    const io = new IntersectionObserver(
+      (seen) => {
+        for (const e of seen) {
+          if (e.isIntersecting) reached.add(e.target.id);
+          else reached.delete(e.target.id);
+        }
+        setAt(order.findLast((id) => reached.has(id)) ?? order[0]);
+      },
+      { rootMargin: "100000px 0px -75% 0px" },
+    );
+    for (const id of order) {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    }
+    return () => io.disconnect();
+  }, [ids]);
+
+  // on a phone the menu is wider than the screen: bring the marked step into it (without moving the page)
+  useEffect(() => {
+    const nav = bar.current;
+    const link = nav?.querySelector<HTMLElement>("[aria-current]");
+    if (nav && link) nav.scrollTo({ left: link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2 });
+  }, [at]);
+
+  return (
+    <nav
+      ref={bar}
+      aria-label="Plan steps"
+      className={clsx("sticky top-[84px] z-20 overflow-x-auto rounded-card border border-line bg-white shadow-soft [scrollbar-width:none] print:hidden [&::-webkit-scrollbar]:hidden", UNDER_BAR)}
+    >
+      <ol className="flex w-max min-w-full px-1.5">
+        {steps.map(({ id, label }, i) => {
+          const on = id === at;
+          return (
+            <li key={id} className="grow">
+              <a
+                href={`#${id}`}
+                aria-current={on ? "step" : undefined}
+                className={clsx(
+                  "relative flex min-h-12 items-center justify-center gap-1.5 px-3 text-[13.5px] font-semibold whitespace-nowrap transition-colors lg:max-xl:gap-1 lg:max-xl:px-1.5 lg:max-xl:text-[13px] -outline-offset-4 after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:transition-colors",
+                  on ? "text-ink after:bg-brand" : "text-muted after:bg-transparent hover:text-ink",
+                )}
+              >
+                <span className={clsx("tabular-nums", on && "text-brand")}>{i + 1}</span> {label}
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+/** One step of the plan: a panel with its number, title and a line on what it's for. */
 export function Step({ n, id, title, sub, children }: { n: number; id: string; title: string; sub?: string; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-36 border-t border-line pt-8 first:border-t-0 first:pt-0 print:break-inside-avoid">
-      <div className="flex items-baseline gap-3">
-        <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-ink text-[13px] font-semibold text-white tabular-nums">
-          {n}
-        </span>
-        <div>
-          <h2 id={`${id}-h`} className="font-headline text-[clamp(22px,2.4vw,28px)] leading-tight font-semibold tracking-[-0.015em]">
-            {title}
-          </h2>
-          {sub && <p className="mt-1 max-w-[62ch] text-[15px] text-ink-2">{sub}</p>}
-        </div>
-      </div>
-      <div className="mt-6">{children}</div>
+    <section
+      id={id}
+      aria-labelledby={`${id}-h`}
+      className="scroll-mt-36 overflow-clip rounded-shell border border-line bg-white shadow-soft print:break-inside-avoid print:shadow-none"
+    >
+      <header className="border-b border-line px-(--pad) py-5">
+        <h2 id={`${id}-h`} className="flex items-baseline gap-3 font-headline text-[clamp(21px,2vw,25px)] leading-tight font-semibold tracking-[-0.01em]">
+          <span aria-hidden="true" className="text-brand tabular-nums">
+            {n}
+          </span>
+          {title}
+        </h2>
+        {sub && <p className="mt-1.5 max-w-[84ch] text-[14.5px] leading-relaxed text-ink-2">{sub}</p>}
+      </header>
+      <div className="px-(--pad) py-6">{children}</div>
     </section>
+  );
+}
+
+/** What the answers above it add up to: a tinted band closing the step, so worked-out figures never look like boxes to fill in. */
+export function Results({ children }: { children: ReactNode }) {
+  return <div className="-mx-(--pad) mt-7 -mb-6 border-t border-line bg-tile px-(--pad) py-6">{children}</div>;
+}
+
+/** Key figures side by side, split by hairlines. */
+export function Figures({ items, className }: { items: { label: string; value: ReactNode; bad?: boolean }[]; className?: string }) {
+  return (
+    <dl className={clsx("grid gap-px overflow-hidden rounded-card border border-line bg-line", className)}>
+      {items.map(({ label, value, bad }) => (
+        <div key={label} className="flex flex-col justify-between gap-1 bg-white px-4 py-3.5">
+          <dt className="text-[13px] leading-snug text-muted">{label}</dt>
+          <dd className={clsx("text-[19px] leading-tight font-semibold tracking-[-0.01em] tabular-nums", bad && "text-danger")}>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** The round mark of a chosen option. */
+export function Mark({ on }: { on: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={clsx("grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] transition-colors", on ? "border-ink bg-ink" : "border-ink/35 bg-white")}
+    >
+      <span className={clsx("size-1.5 rounded-full bg-white", !on && "opacity-0")} />
+    </span>
   );
 }
 
@@ -81,7 +182,7 @@ export function NumberField({
       <label htmlFor={id} className="block text-[14px] font-semibold">
         {label}
       </label>
-      <div className="mt-1.5 flex items-center rounded-xl border border-ink/12 bg-white transition-colors focus-within:border-ink">
+      <div className="mt-1.5 flex items-center rounded-xl border border-ink/15 bg-white transition-colors hover:border-ink/30 focus-within:border-ink focus-within:shadow-[0_0_0_1px_var(--color-ink)]">
         {prefix && <span className="pl-3.5 text-[15px] text-muted">{prefix}</span>}
         <input
           id={id}
@@ -104,7 +205,7 @@ export function NumberField({
             setDraft(null);
           }}
           className={clsx(
-            "w-full min-w-0 bg-transparent py-3 text-base outline-none tabular-nums placeholder:text-muted sm:text-[15px]",
+            "w-full min-w-0 [appearance:textfield] bg-transparent py-3 text-base font-medium outline-none tabular-nums [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none placeholder:text-muted sm:text-[15px]",
             prefix ? "pl-1.5" : "pl-3.5",
             suffix ? "pr-1" : "pr-3.5",
           )}
@@ -120,7 +221,7 @@ export function NumberField({
   );
 }
 
-/** A pill group: one choice (radio) or several (checkbox). */
+/** One choice (a segmented control) or several (chips with a tick). Real radios and checkboxes, so arrow keys work. */
 export function Choice<T extends string>({
   label,
   options,
@@ -134,26 +235,33 @@ export function Choice<T extends string>({
   onChange: (v: T[]) => void;
   multi?: boolean;
 }) {
+  const name = useId();
   return (
-    <fieldset>
+    <fieldset className="min-w-0">
       <legend className="text-[14px] font-semibold">{label}</legend>
-      <div className="mt-2 flex flex-wrap gap-2">
+      <div className={clsx("mt-1.5 flex", multi ? "flex-wrap gap-2" : "rounded-xl bg-chip p-1")}>
         {options.map((o) => {
           const on = value.includes(o.id);
           return (
-            <button
+            <label
               key={o.id}
-              type="button"
-              role={multi ? "checkbox" : "radio"}
-              aria-checked={on}
-              onClick={() => onChange(multi ? (on ? value.filter((v) => v !== o.id) : [...value, o.id]) : [o.id])}
               className={clsx(
-                "min-h-11 rounded-full px-4 text-[14px] font-semibold transition-colors",
-                on ? "bg-ink text-white" : "bg-chip text-ink hover:bg-chip-hover",
+                "relative inline-flex cursor-pointer items-center justify-center gap-2 text-[14px] font-semibold transition-[background-color,border-color,box-shadow,color] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink",
+                multi
+                  ? clsx("min-h-[50px] rounded-xl border px-4", on ? "border-ink bg-white shadow-[inset_0_0_0_1px_var(--color-ink)]" : "border-ink/15 bg-white text-ink-2 hover:border-ink/40 hover:text-ink")
+                  : clsx("min-h-[42px] flex-1 rounded-[9px] px-3", on ? "bg-white text-ink shadow-soft" : "text-ink-2 hover:text-ink"),
               )}
             >
+              <input
+                type={multi ? "checkbox" : "radio"}
+                name={name}
+                checked={on}
+                onChange={() => onChange(multi ? (on ? value.filter((v) => v !== o.id) : [...value, o.id]) : [o.id])}
+                className="absolute inset-0 cursor-pointer opacity-0"
+              />
+              {multi && <Icon name={on ? "check" : "plus"} className={clsx("size-3.5", !on && "text-muted")} />}
               {o.label}
-            </button>
+            </label>
           );
         })}
       </div>
@@ -161,8 +269,8 @@ export function Choice<T extends string>({
   );
 }
 
-const Track = ({ children, className }: { children?: ReactNode; className?: string }) => <div className={clsx("relative h-9", className)}>{children}</div>;
 const month = (d: Date) => d.toLocaleDateString("en-GB", { month: "short" });
+const COLS = "sm:grid-cols-[246px_minmax(0,1fr)] sm:gap-x-5";
 
 /**
  * The next 14 months: each selling season as a bar, coloured by whether stock ordered today makes it, with its
@@ -184,6 +292,7 @@ export function Timeline({
   recommended?: string;
   onPick: (key: string) => void;
 }) {
+  const tx = words(PLANNER);
   const start = new Date(today.getFullYear(), today.getMonth(), 1);
   const end = new Date(today.getFullYear(), today.getMonth() + 14, 1);
   const span = end.getTime() - start.getTime();
@@ -192,166 +301,208 @@ export function Timeline({
   const pct = (n: number) => `${(n * 100).toFixed(2)}%`;
 
   return (
-    <div className="rounded-shell bg-tile p-[clamp(14px,2.4vw,28px)]">
-      <div className="grid grid-cols-1 gap-x-5 sm:grid-cols-[200px_minmax(0,1fr)]">
-        <div className="hidden sm:block" />
-        <Track className="h-6">
-          {months.map((m, i) => (
-            <span key={i} className={clsx("absolute top-0 text-[12px] text-muted", i % 2 && "max-sm:hidden")} style={{ left: pct(x(m)) }}>
-              {m.getMonth() === 0 ? m.getFullYear() : month(m)}
-            </span>
-          ))}
-        </Track>
-      </div>
-      <ul className="relative mt-1 grid gap-1.5" aria-label="Selling seasons in the next 14 months">
-        {windows.map((w) => {
-          const key = windowKey(w);
-          const on = key === target;
-          const v = VERDICT[w.verdict];
-          return (
-            <li key={key}>
-              <button
-                type="button"
-                onClick={() => onPick(key)}
-                aria-pressed={on}
-                className={clsx(
-                  "grid w-full grid-cols-1 items-center gap-x-5 gap-y-1 rounded-[14px] px-3 py-2 text-left transition-colors sm:grid-cols-[200px_minmax(0,1fr)]",
-                  on ? "bg-white shadow-[0_1px_0_rgb(18_20_22/0.06),0_0_0_1.5px_var(--color-ink)]" : "hover:bg-white/70",
-                )}
+    <div>
+      <div className="relative overflow-hidden rounded-card border border-line">
+        {/* the months, with today and today's arrival named under them */}
+        <div className={clsx("grid border-b border-line bg-tile px-4", COLS)}>
+          <span className="max-sm:hidden" />
+          <div aria-hidden="true" className="relative h-8 sm:h-14">
+            {months.map((m, i) => (
+              <span
+                key={i}
+                className={clsx("absolute top-2 pl-1 text-[12px] tabular-nums", m.getMonth() === 0 ? "font-semibold text-ink" : "text-muted", i % 2 && "max-xl:hidden")}
+                style={{ left: pct(x(m)) }}
               >
-                <span className="min-w-0">
-                  <span className="flex flex-wrap items-center gap-x-2">
-                    <span className="text-[15px] font-semibold">
-                      {seasonName(w.season)} {w.start.getFullYear() !== today.getFullYear() && w.start.getFullYear()}
-                    </span>
-                    {recommended === key && <span className="rounded-full bg-ink px-2 py-0.5 text-[12px] font-semibold text-white">{words(PLANNER).now}</span>}
-                  </span>
-                  <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px] text-ink-2">
-                    <VerdictTag v={w.verdict} />
-                    <span className="tabular-nums">{w.verdict === "late" ? words(PLANNER)["g-late"] : fill(words(PLANNER)["g-by"], { date: fmt.date(w.orderBy) })}</span>
-                  </span>
-                </span>
-                <Track>
-                  <span aria-hidden="true" className="absolute inset-y-3 right-0 left-0 rounded-full bg-ink/[0.05]" />
-                  <span
-                    aria-hidden="true"
-                    className={clsx("absolute inset-y-1.5 rounded-full", v.dot, w.verdict === "late" ? "opacity-35" : "opacity-85")}
-                    style={{ left: pct(x(w.start)), width: pct(Math.max(0.01, x(addDays(w.end, 1)) - x(w.start))) }}
-                  />
-                  {w.verdict !== "late" && w.orderBy >= today && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-0 bottom-0 w-0 border-l-2 border-dashed border-ink"
-                      style={{ left: pct(x(w.orderBy)) }}
-                      title={fill(words(PLANNER)["g-by"], { date: fmt.date(w.orderBy) })}
-                    />
-                  )}
-                </Track>
-              </button>
-            </li>
-          );
-        })}
-        <li aria-hidden="true" className="pointer-events-none absolute inset-0 hidden grid-cols-[200px_minmax(0,1fr)] gap-x-5 px-3 sm:grid">
-          <span />
-          <span className="relative">
-            <span className="absolute -top-1 bottom-0 w-0 border-l border-ink/60" style={{ left: pct(x(today)) }}>
-              <span className="absolute -top-5 -translate-x-1/2 rounded bg-ink px-1.5 text-[11px] font-semibold text-white">{words(PLANNER)["g-today"]}</span>
+                {m.getMonth() === 0 ? m.getFullYear() : month(m)}
+              </span>
+            ))}
+            <span className="absolute bottom-1 -translate-x-1/2 rounded bg-ink px-1.5 py-px text-[11px] font-semibold text-white max-sm:hidden" style={{ left: pct(x(today)) }}>
+              {tx["g-today"]}
             </span>
             {arrival < end && (
-              <span className="absolute -top-1 bottom-0 w-0 border-l-2 border-brand/70" style={{ left: pct(x(arrival)) }}>
-                <span className="absolute -bottom-6 -translate-x-1/2 rounded bg-brand px-1.5 text-[11px] font-semibold whitespace-nowrap text-white">
-                  {words(PLANNER)["g-lands"]}
-                </span>
+              <span
+                className="absolute bottom-1 rounded bg-brand px-1.5 py-px text-[11px] font-semibold whitespace-nowrap text-white max-md:hidden"
+                style={{ left: pct(x(arrival)) }}
+              >
+                {tx["g-lands"]}
               </span>
             )}
-          </span>
-        </li>
-      </ul>
-      <p className="mt-8 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-ink-2">
+          </div>
+        </div>
+
+        <div className="relative">
+          <ul className="divide-y divide-line" aria-label="Selling seasons in the next 14 months">
+            {windows.map((w) => {
+              const key = windowKey(w);
+              const on = key === target;
+              const late = w.verdict === "late";
+              return (
+                <li key={key}>
+                  <button
+                    type="button"
+                    onClick={() => onPick(key)}
+                    aria-pressed={on}
+                    className={clsx("grid w-full items-center gap-y-2 px-4 py-3 text-left transition-colors -outline-offset-2", COLS, on ? "bg-brand-soft/70" : "hover:bg-tile")}
+                  >
+                    <span className="flex min-w-0 items-start gap-3">
+                      <span className="mt-0.5">
+                        <Mark on={on} />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <span className="text-[15px] leading-snug font-semibold">
+                            {seasonName(w.season)} {w.start.getFullYear() !== today.getFullYear() && w.start.getFullYear()}
+                          </span>
+                          {recommended === key && <span className="rounded-md bg-ink px-1.5 py-0.5 text-[11.5px] leading-tight font-semibold text-white">{tx.now}</span>}
+                        </span>
+                        <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px] text-ink-2 tabular-nums">
+                          <VerdictTag v={w.verdict} />
+                          <span className="whitespace-nowrap">{late ? tx["g-late"] : fill(tx["g-by"], { date: fmt.date(w.orderBy) })}</span>
+                        </span>
+                      </span>
+                    </span>
+                    <span className="relative block h-7">
+                      <span
+                        aria-hidden="true"
+                        className={clsx("absolute inset-y-2 rounded-[4px]", VERDICT[w.verdict].dot, late && "opacity-30")}
+                        style={{ left: pct(x(w.start)), width: pct(Math.max(0.01, x(addDays(w.end, 1)) - x(w.start))) }}
+                      />
+                      {!late && w.orderBy >= today && (
+                        <span aria-hidden="true" className="absolute inset-y-0 w-0 border-l-2 border-dashed border-ink" style={{ left: pct(x(w.orderBy)) }} />
+                      )}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <div aria-hidden="true" className={clsx("pointer-events-none absolute inset-0 hidden px-4 sm:grid", COLS)}>
+            <span />
+            <span className="relative">
+              {months.slice(1).map((m, i) => (
+                <span key={i} className="absolute inset-y-0 w-px bg-ink/[0.05]" style={{ left: pct(x(m)) }} />
+              ))}
+              <span className="absolute inset-y-0 w-px bg-ink/70" style={{ left: pct(x(today)) }} />
+              {arrival < end && <span className="absolute inset-y-0 w-0.5 bg-brand/70" style={{ left: pct(x(arrival)) }} />}
+            </span>
+          </div>
+        </div>
+      </div>
+      <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-ink-2">
         <span>
-          <span aria-hidden="true" className="mr-1.5 inline-block h-3 w-0 border-l-2 border-dashed border-ink align-middle" />
-          {words(PLANNER)["g-key"]}
+          <span aria-hidden="true" className="mr-2 inline-block h-3 w-0 border-l-2 border-dashed border-ink align-middle" />
+          {tx["g-key"]}
         </span>
-        <span className="hidden sm:inline">
-          <span aria-hidden="true" className="mr-1.5 inline-block h-3 w-0 border-l-2 border-brand/70 align-middle" />
-          {fill(words(PLANNER)["g-shelf"], { date: fmt.date(arrival) })}
+        <span>
+          <span aria-hidden="true" className="mr-2 inline-block h-3 w-0.5 bg-brand/70 align-middle max-sm:hidden" />
+          {fill(tx["g-shelf"], { date: fmt.date(arrival) })}
         </span>
-        <span className="sm:hidden">{fill(words(PLANNER)["g-shelf"], { date: fmt.date(arrival) })}</span>
       </p>
     </div>
   );
 }
 
-/** Month by month: money out (below the line), money in (above) and the running balance; the numbers in a table. */
+/** A round step (1, 2, 2.5 or 5 × 10ⁿ) that splits a range into about four. */
+function roundStep(range: number) {
+  const raw = range / 4;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  return ([1, 2, 2.5, 5].find((m) => m * mag >= raw) ?? 10) * mag;
+}
+const short = (n: number) => `${n < 0 ? "−" : ""}$${Math.abs(n) >= 1000 ? `${+(Math.abs(n) / 1000).toFixed(1)}k` : Math.abs(n)}`;
+
+/** Month by month: money out (below the line), money in (above) and the running balance, on a dollar scale; the numbers in a table. */
 export function CashChart({ months, peak }: { months: CashMonth[]; peak: number }) {
-  const W = Math.max(56, Math.round(760 / Math.max(1, months.length)));
-  const PAD = 12;
-  const H = 180;
+  const tx = words(PLANNER);
+  const W = 760;
+  const H = 220;
+  const LEFT = 56;
+  const TOP = 14;
   const top = Math.max(1, ...months.map((m) => Math.max(m.in, m.balance)));
   const bottom = Math.max(1, ...months.map((m) => Math.max(m.out, -m.balance)));
-  const zero = PAD + (H * top) / (top + bottom);
-  const y = (v: number) => zero - (v / (top + bottom)) * H;
-  const line = months.map((m, i) => `${i * W + W / 2},${y(m.balance).toFixed(1)}`).join(" ");
+  const step = roundStep(top + bottom);
+  const hi = Math.ceil(top / step) * step;
+  const lo = -Math.ceil(bottom / step) * step;
+  const ticks = Array.from({ length: Math.round((hi - lo) / step) + 1 }, (_, i) => lo + i * step);
+  const y = (v: number) => TOP + ((hi - v) / (hi - lo)) * H;
+  const col = (W - LEFT) / months.length;
+  const mid = (i: number) => LEFT + col * i + col / 2;
+  const bar = Math.min(36, col * 0.5);
   const label = (m: CashMonth) => m.month.toLocaleDateString("en-GB", { month: "short", year: "2-digit" });
-  const bar = Math.min(40, W - 20);
   return (
-    <figure className="rounded-shell bg-tile p-[clamp(14px,2.4vw,28px)]">
+    <figure>
+      <figcaption className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-ink-2">
+        <span>
+          <span aria-hidden="true" className="mr-2 inline-block size-2.5 rounded-[3px] bg-ink/75 align-middle" />
+          {tx["h-out"]}
+        </span>
+        <span>
+          <span aria-hidden="true" className="mr-2 inline-block size-2.5 rounded-[3px] bg-[#2f8f5b] align-middle" />
+          {tx["h-in"]}
+        </span>
+        <span>
+          <span aria-hidden="true" className="mr-2 inline-block h-0.5 w-4 bg-brand align-middle" />
+          {tx["h-run"]}
+        </span>
+      </figcaption>
       <div className="overflow-x-auto">
         <svg
-          viewBox={`0 0 ${months.length * W} ${H + PAD * 2 + 22}`}
-          className="h-auto w-full min-w-[620px] sm:h-[220px] sm:min-w-[480px]"
+          viewBox={`0 0 ${W} ${TOP + H + 30}`}
+          className="h-auto w-full min-w-[560px]"
           role="img"
           aria-label={`Cash by month. The most tied up at once is ${fmt.usd(peak)}; the table below has every month.`}
         >
-          <line x1="0" x2={months.length * W} y1={zero} y2={zero} className="stroke-ink/25" />
+          {ticks.map((v) => (
+            <g key={v}>
+              <line x1={LEFT} x2={W} y1={y(v)} y2={y(v)} className={Math.abs(v) < step / 2 ? "stroke-ink/45" : "stroke-ink/10"} />
+              <text x={LEFT - 10} y={y(v) + 4} textAnchor="end" className="fill-muted text-[12px] tabular-nums">
+                {short(Math.abs(v) < step / 2 ? 0 : v)}
+              </text>
+            </g>
+          ))}
           {months.map((m, i) => (
             <g key={i}>
-              {m.in > 0 && <rect x={i * W + (W - bar) / 2} width={bar} y={y(m.in)} height={zero - y(m.in)} rx="3" className="fill-[#2f8f5b]/75" />}
-              {m.out > 0 && <rect x={i * W + (W - bar) / 2} width={bar} y={zero} height={y(-m.out) - zero} rx="3" className="fill-ink/70" />}
-              <text x={i * W + W / 2} y={H + PAD * 2 + 16} textAnchor="middle" className="fill-muted text-[15px] sm:text-[11px]">
+              <title>{`${label(m)}: ${tx["h-out"]} ${fmt.usd(m.out)}, ${tx["h-in"]} ${fmt.usd(m.in)}, ${tx["h-balance"]} ${fmt.usd(m.balance)}`}</title>
+              <rect x={LEFT + col * i} width={col} y={TOP} height={H} className="fill-transparent hover:fill-ink/[0.03]" />
+              {m.in > 0 && <rect x={mid(i) - bar / 2} width={bar} y={y(m.in)} height={y(0) - y(m.in)} rx="2" className="pointer-events-none fill-[#2f8f5b]" />}
+              {m.out > 0 && <rect x={mid(i) - bar / 2} width={bar} y={y(0)} height={y(-m.out) - y(0)} rx="2" className="pointer-events-none fill-ink/75" />}
+              <text x={mid(i)} y={TOP + H + 21} textAnchor="middle" className="fill-muted text-[12px]">
                 {label(m)}
               </text>
             </g>
           ))}
-          <polyline points={line} fill="none" strokeWidth="2.5" strokeLinejoin="round" className="stroke-brand" />
-          {months.map((m, i) => (
-            <circle key={i} cx={i * W + W / 2} cy={y(m.balance)} r="3.5" className="fill-white stroke-brand" strokeWidth="2" />
-          ))}
+          <g className="pointer-events-none">
+            <polyline points={months.map((m, i) => `${mid(i)},${y(m.balance).toFixed(1)}`).join(" ")} fill="none" strokeWidth="2.5" strokeLinejoin="round" className="stroke-brand" />
+            {months.map((m, i) => (
+              <circle key={i} cx={mid(i)} cy={y(m.balance)} r="4" className="fill-white stroke-brand" strokeWidth="2" />
+            ))}
+          </g>
         </svg>
       </div>
-      <figcaption className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-ink-2">
-        <span>
-          <span aria-hidden="true" className="mr-1.5 inline-block size-3 rounded-sm bg-ink/70 align-middle" />
-          {words(PLANNER)["h-out"]}
-        </span>
-        <span>
-          <span aria-hidden="true" className="mr-1.5 inline-block size-3 rounded-sm bg-[#2f8f5b]/75 align-middle" />
-          {words(PLANNER)["h-in"]}
-        </span>
-        <span>
-          <span aria-hidden="true" className="mr-1.5 inline-block h-0.5 w-4 bg-brand align-middle" />
-          {words(PLANNER)["h-run"]}
-        </span>
-      </figcaption>
-      <details className="mt-3 text-[14px]">
-        <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold">{words(PLANNER)["h-show"]}</summary>
-        <div className="overflow-x-auto">
-          <table className="mt-2 w-full min-w-[300px] text-left tabular-nums max-sm:text-[13px]">
-            <thead className="text-[13px] text-muted">
+      <details className="group mt-2 text-[14px]">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold hover:underline">
+          <Icon name="plus" className="size-3.5 transition-transform group-open:rotate-45" />
+          {tx["h-show"]}
+        </summary>
+        <div className="mt-1 overflow-x-auto rounded-card border border-line">
+          <table className="w-full min-w-[300px] text-right tabular-nums max-sm:text-[13px] [&_td]:px-4 [&_td]:py-2 [&_th]:px-4 [&_th]:py-2 [&_tr>:first-child]:text-left">
+            <thead className="bg-tile text-[13px] text-muted">
               <tr>
-                <th className="py-1 font-normal">{words(PLANNER)["h-month"]}</th>
-                <th className="py-1 font-normal">{words(PLANNER)["h-out"]}</th>
-                <th className="py-1 font-normal">{words(PLANNER)["h-in"]}</th>
-                <th className="py-1 font-normal">{words(PLANNER)["h-balance"]}</th>
+                {["h-month", "h-out", "h-in", "h-balance"].map((k) => (
+                  <th key={k} scope="col" className="font-medium">
+                    {tx[k]}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
               {months.map((m, i) => (
                 <tr key={i} className="border-t border-line">
-                  <td className="py-1.5">{label(m)}</td>
-                  <td className="py-1.5">{m.out ? fmt.usd(m.out) : "–"}</td>
-                  <td className="py-1.5">{m.in ? fmt.usd(m.in) : "–"}</td>
-                  <td className={clsx("py-1.5 font-semibold", m.balance < 0 && "text-danger")}>{fmt.usd(m.balance)}</td>
+                  <th scope="row" className="font-normal">
+                    {label(m)}
+                  </th>
+                  <td>{m.out ? fmt.usd(m.out) : "–"}</td>
+                  <td>{m.in ? fmt.usd(m.in) : "–"}</td>
+                  <td className={clsx("font-semibold", m.balance < 0 && "text-danger")}>{fmt.usd(m.balance)}</td>
                 </tr>
               ))}
             </tbody>

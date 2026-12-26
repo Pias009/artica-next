@@ -1,7 +1,8 @@
 /*
  * The Business Planner with the site's real data: lead times, per-market transit, the buyer's climate, the catalog
  * and the order terms. One `runPlan` turns a buyer's answers into the whole plan (timing, styles, landed cost,
- * margin, cash) plus the desk's notes, so the /business-plan page, Kai and the inquiry note all say the same thing.
+ * margin, cash) plus the desk's notes, so the /business-plan page, Kai and the brief the consultant gets
+ * (brief.ts) all say the same thing.
  * The arithmetic itself lives in core.ts (pure and unit-tested).
  */
 
@@ -375,18 +376,6 @@ function checks(p: Core): string[] {
   const tier = p.picks.length ? nextTier(Math.min(...p.picks.map((x) => x.pairs))) : undefined;
   if (tier && p.input.level === "pro" && tier.pairs <= PRIVATE_LABEL_MIN) out.push(`Some styles are below ${tier.pairs} pairs (${tier.label.toLowerCase()}).`);
   return out;
-}
-
-/** The plan as plain text: the inquiry note the trade desk receives, and the printed summary's core. */
-export function planSummary(p: Plan) {
-  const t = p.target;
-  return [
-    `Business plan: ${LEVELS[p.input.level].name}, selling in ${p.timing.country?.name ?? p.input.country}${p.input.firstOrder ? ", first import" : ""}.`,
-    `Season: ${seasonName(t.season)} ${t.start.getFullYear()} (${fmt.date(t.start)} – ${fmt.date(t.end)}). Order by ${fmt.date(t.orderBy)}.`,
-    `Styles: ${p.picks.map((x) => `${x.product.name} ${x.cases} cases`).join(", ")}. Total ${p.pairs.toLocaleString("en-US")} pairs, ${p.shipment.lcl ? "LCL" : `${p.shipment.count} × ${p.shipment.container.name}`}.`,
-    `Planning figures (buyer's): ${usd(p.input.fob, 2)}/pair FOB, duty ${p.input.dutyPct}%, landed ≈ ${usd(p.cost.perPair, 2)}/pair, selling ${usd(p.price, 2)}, margin ${pct(p.margin.unitMargin)}, peak cash ≈ ${usd(p.cash.peak)}.`,
-    "Please confirm prices, freight and dates.",
-  ].join("\n");
 }
 
 /** Days until a date, for "in 12 days" labels. */

@@ -3,7 +3,8 @@ import "server-only";
 import { cache } from "react";
 import { dashboard } from "./inquiries";
 import { auditLog } from "./auth";
-import { ensureVisitIndexes, visits } from "../analytics/visits";
+import { funnelOf, toVisits } from "../analytics/footprint";
+import { ensureVisitIndexes, PER_VISIT, visits, type VisitDoc } from "../analytics/visits";
 import { country } from "../countries";
 import { readContent } from "../content/store";
 import { aiReady, provider } from "../assistant/model";
@@ -385,6 +386,7 @@ async function overviewData() {
       visits()
         .aggregate<{ _id: number; n: number }>([
           { $match: { at: { $gte: since12 } } },
+          ...PER_VISIT,
           { $group: { _id: { w: weekNo("$at"), sid: "$sid" } } },
           { $group: { _id: "$_id.w", n: { $sum: 1 } } },
         ])
@@ -419,7 +421,7 @@ async function overviewData() {
         };
       }),
       viewsWeek: views,
-      /** The last 12 weeks, oldest first: visits (browser sessions) and inquiries. */
+      /** The last 12 weeks, oldest first: visits and inquiries. */
       weeks: Array.from({ length: 12 }, (_, i) => ({
         label: `W${i + 1}`,
         visits: visitWeeks.find((w) => w._id === i)?.n ?? 0,
@@ -451,208 +453,131 @@ const STEP_KIND = { view: "Opened", search: "Searched", add: "Added to list", in
 const VISITOR_CARDS = 300;
 const VISIT_STEPS = 20_000;
 
+/** "12s", "4m 05s", "1h 20m". */
+const length = (ms: number) => {
+  const s = Math.round(ms / 1000);
+  if (s < 60) return `${s}s`;
+  if (s < 3600) return `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`;
+  return `${Math.floor(s / 3600)}h ${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}m`;
+};
+/** How often each key comes up, most first. */
+function tally<K>(keys: K[]) {
+  const n = new Map<K, number>();
+  for (const k of keys) n.set(k, (n.get(k) ?? 0) + 1);
+  return [...n].map(([key, count]) => ({ key, n: count })).sort((a, b) => b.n - a.n);
+}
+const guangzhouHour = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Asia/Shanghai" });
+
+/*
+ * Every figure here comes from the same visits (toVisits, lib/analytics/footprint.ts): the cards, the counts, the
+ * funnel and the exits can't disagree about what a visit or a page view is.
+ */
 async function visitorData() {
   if (!dbReady()) return null;
   return safe("visitors", null, async () => {
     await ensureVisitIndexes();
     const now = Date.now();
     const week = new Date(now - 7 * DAY);
-    type Session = {
-      _id: string;
-      first: Date;
-      last: Date;
-      country: string | null;
-      device: string;
-      source: string;
-      steps: { path: string; at: Date; kind: keyof typeof STEP_KIND; q?: string; pid?: string; email?: string; via?: "inquiry" | "signup"; ref?: string; company?: string }[];
-    };
-    const [recent, facets] = await Promise.all([
-      visits()
-        .aggregate<Session>([
-          // every visitor the log holds, newest first: the latest VISIT_STEPS steps (index "at"), joined into visits
-          { $sort: { at: -1 } },
-          { $limit: VISIT_STEPS },
-          { $sort: { at: 1 } },
-          {
-            $group: {
-              _id: "$sid",
-              first: { $first: "$at" },
-              last: { $last: "$at" },
-              country: { $first: "$country" },
-              device: { $first: "$device" },
-              source: { $first: "$source" },
-              steps: {
-                $push: { path: "$path", at: "$at", kind: "$kind", q: "$q", pid: "$pid", email: "$email", via: "$via", ref: "$ref", company: "$company" },
-              },
-            },
-          },
-          { $sort: { last: -1 } },
-          { $limit: VISITOR_CARDS },
-        ], { allowDiskUse: true })
-        .toArray(),
-      visits()
-        .aggregate<{
-          sessions: { n: number }[];
-          catalog: { n: number }[];
-          product: { n: number }[];
-          started: { n: number }[];
-          sources: { _id: string; n: number }[];
-          devices: { _id: string; n: number }[];
-          hours: { _id: number; n: number }[];
-          exits: { _id: string; n: number }[];
-          pageViews: { _id: string; n: number }[];
-          searches: { _id: string; n: number; found: number }[];
-          single: { n: number }[];
-        }>([
-          { $match: { at: { $gte: week } } },
-          {
-            $facet: {
-              sessions: [{ $group: { _id: "$sid" } }, { $count: "n" }],
-              catalog: [{ $match: { kind: "view", path: "/catalog" } }, { $group: { _id: "$sid" } }, { $count: "n" }],
-              product: [{ $match: { kind: "view", path: { $regex: "^/products/" } } }, { $group: { _id: "$sid" } }, { $count: "n" }],
-              started: [{ $match: { kind: "inquiry" } }, { $group: { _id: "$sid" } }, { $count: "n" }],
-              sources: [
-                { $sort: { at: 1 } },
-                { $group: { _id: "$sid", s: { $first: "$source" } } },
-                { $group: { _id: "$s", n: { $sum: 1 } } },
-                { $sort: { n: -1 } },
-              ],
-              devices: [{ $group: { _id: "$sid", d: { $first: "$device" } } }, { $group: { _id: "$d", n: { $sum: 1 } } }],
-              hours: [
-                { $match: { kind: "view" } },
-                {
-                  $group: {
-                    _id: { $hour: { date: "$at", timezone: "Asia/Shanghai" } },
-                    n: { $sum: 1 },
-                  },
-                },
-              ],
-              exits: [
-                { $match: { kind: "view" } },
-                { $sort: { at: 1 } },
-                { $group: { _id: "$sid", p: { $last: "$path" } } },
-                { $group: { _id: "$p", n: { $sum: 1 } } },
-                { $sort: { n: -1 } },
-                { $limit: 6 },
-              ],
-              pageViews: [{ $match: { kind: "view" } }, { $group: { _id: "$path", n: { $sum: 1 } } }],
-              single: [{ $match: { kind: "view" } }, { $group: { _id: "$sid", n: { $sum: 1 } } }, { $match: { n: 1 } }, { $count: "n" }],
-              searches: [
-                { $match: { kind: "search" } },
-                { $sort: { at: 1 } },
-                {
-                  $group: {
-                    _id: "$q",
-                    n: { $sum: 1 },
-                    found: { $last: "$found" },
-                  },
-                },
-                { $sort: { n: -1 } },
-                { $limit: 8 },
-              ],
-            },
-          },
-        ])
-        .next(),
-    ]);
-    const sent = await inquiries().countDocuments({
-      createdAt: { $gte: week },
-      status: { $ne: "spam" },
-    });
-    const f = facets!;
-    const sessions = f.sessions[0]?.n ?? 0;
-    const share = (list: { _id: string; n: number }[]) => {
-      const t = list.reduce((a, x) => a + x.n, 0) || 1;
-      return list.map((x) => ({
-        name: x._id ?? "Unknown",
-        share: Math.round((x.n / t) * 100),
-      }));
-    };
-    const views = new Map(f.pageViews.map((p) => [p._id, p.n]));
-    const viewCount = f.pageViews.reduce((a, p) => a + p.n, 0);
+    // the newest steps for the cards, and always at least the whole week for the figures
+    const inWeek = await visits().countDocuments({ at: { $gte: week } });
+    const log = await visits()
+      .find<VisitDoc>({}, { projection: { _id: 0 } })
+      .sort({ at: -1 })
+      .limit(Math.max(VISIT_STEPS, inWeek))
+      .toArray();
+    const all = toVisits(log, now);
+    const recent = all.slice(0, VISITOR_CARDS);
+    const w = all.filter((v) => v.first >= week);
+    const over = w.filter((v) => !v.live && v.pages.length);
+    const pages = w.flatMap((v) => v.pages);
+    const pageViews = tally(pages.map((p) => p.path));
+    const views = new Map(pageViews.map((p) => [p.key, p.n]));
+    const timed = w.filter((v) => v.ms !== null).map((v) => v.ms!).sort((a, b) => a - b);
+    const entry = (v: (typeof all)[number]) => v.steps.find((s) => s.kind === "view") ?? v.steps[0];
+    const share = (list: { key: string; n: number }[]) => list.map((x) => ({ name: x.key ?? "Unknown", share: Math.round((x.n / (w.length || 1)) * 100) }));
+    const hours = new Map(tally(pages.map((p) => Number(guangzhouHour.format(p.at)))).map((h) => [h.key, h.n]));
+    const searches = w.flatMap((v) => v.steps).filter((s) => s.kind === "search" && s.q);
+    const lastFound = new Map([...searches].sort((a, b) => a.at.getTime() - b.at.getTime()).map((s) => [s.q!, s.found ?? 0]));
+    // an email given on one of the day's visits is the same person's on the others
+    const contacts = new Map(
+      log
+        .filter((s) => s.kind === "contact" && s.email)
+        .reverse()
+        .map((s) => [s.sid, s]),
+    );
+    const styleName = new Map(builtInProducts().map((p) => [p.id, p.name]));
+    const steps = [
+      { step: "Visited", page: "Any page" },
+      { step: "Browsed the catalog", page: "/catalog" },
+      { step: "Opened a style", page: "/products/…" },
+      { step: "Opened the inquiry form", page: "Inquiry form" },
+      { step: "Sent an inquiry", page: "Inquiries" },
+    ];
     return {
-      sessions,
-      pagesPerVisit: sessions ? viewCount / sessions : 0,
-      onePage: sessions ? Math.round(((f.single[0]?.n ?? 0) / sessions) * 100) : 0,
-      topPages: [...f.pageViews]
-        .sort((a, b) => b.n - a.n)
-        .slice(0, 6)
-        .map((p) => ({ page: p._id, n: p.n })),
-      live: recent.filter((s) => now - s.last.getTime() < 5 * 60_000).length,
-      people: recent.map((s) => {
-        const c = country(s.country);
-        const steps = s.steps.filter((x) => x.kind === "view");
-        const contact = [...s.steps].reverse().find((x) => x.kind === "contact" && x.email);
-        const nick = nickname(s._id);
-        const name = (id?: string) => (id && builtInProducts().find((p) => p.id === id)?.name) || id;
+      sessions: w.length,
+      views: pages.length,
+      pagesPerVisit: w.length ? pages.length / w.length : 0,
+      onePage: over.length ? Math.round((over.filter((v) => v.pages.length === 1).length / over.length) * 100) : 0,
+      /** The middle visit's time on the site, of those whose time is known. */
+      typicalTime: timed.length ? length(timed[Math.floor(timed.length / 2)]) : null,
+      topPages: pageViews.slice(0, 6).map((p) => ({ page: p.key, n: p.n })),
+      live: all.filter((v) => v.live).length,
+      people: recent.map((v) => {
+        const c = country(v.steps.find((s) => s.country)?.country);
+        const contact = contacts.get(v.sid);
+        const nick = nickname(v.sid);
+        const from = entry(v);
         return {
-          id: s._id,
+          id: v.id,
           name: nick.name,
           tag: nick.tag,
           hue: nick.hue,
+          nth: v.nth,
+          of: v.of,
           email: contact?.email ?? null,
           gmail: !!contact?.email && /@(gmail|googlemail)\.com$/i.test(contact.email),
           company: contact?.company ?? null,
           via: contact?.via ?? null,
           ref: contact?.ref ?? null,
-          pages: steps.length,
-          minutes: Math.max(1, Math.round((s.last.getTime() - s.first.getTime()) / 60_000)),
-          firstSeen: s.first.toISOString(),
+          pages: v.pages.length,
+          /** Time spent on the pages; null when it was never measured (one page, before pages reported their time). */
+          time: v.ms === null ? null : length(v.ms),
+          firstSeen: v.first.toISOString(),
           /** Everything the visit did, in order: pages, searches, styles added, the form, the email given. */
-          footprint: s.steps.map((x) => ({
-            kind: x.kind,
-            label: STEP_KIND[x.kind] ?? "Opened",
-            page: x.path,
-            detail: x.kind === "search" ? `“${x.q}”` : x.kind === "add" ? name(x.pid) : x.kind === "contact" ? `${x.email}${x.via === "signup" ? " · line-sheet signup" : x.ref ? ` · inquiry ${x.ref}` : ""}` : undefined,
-            at: x.at.toISOString(),
-            after: clock(x.at.getTime() - s.first.getTime()),
-          })),
+          footprint: [
+            ...v.pages.map((p) => ({ kind: "view" as const, page: p.path, detail: undefined as string | undefined, on: p.ms === null ? null : length(p.ms), at: p.at })),
+            ...v.steps
+              .filter((x) => x.kind !== "view")
+              .map((x) => ({
+                kind: x.kind,
+                page: x.path,
+                detail: x.kind === "search" ? `“${x.q}”` : x.kind === "add" ? (styleName.get(x.pid ?? "") ?? x.pid) : x.kind === "contact" ? `${x.email}${x.via === "signup" ? " · line-sheet signup" : x.ref ? ` · inquiry ${x.ref}` : ""}` : undefined,
+                on: null,
+                at: x.at,
+              })),
+          ]
+            .sort((a, b) => a.at.getTime() - b.at.getTime())
+            .map((x) => ({ ...x, label: STEP_KIND[x.kind] ?? "Opened", at: x.at.toISOString(), after: clock(x.at.getTime() - v.first.getTime()) })),
           flag: flag(c?.code),
           country: c?.name ?? "Unknown",
-          device: s.device as "Desktop" | "Mobile" | "Tablet",
-          source: s.source,
-          searched: s.steps.find((x) => x.q)?.q,
-          live: now - s.last.getTime() < 5 * 60_000,
-          left: steps[steps.length - 1]?.path,
-          trail: steps.map((x) => ({
-            page: x.path,
-            at: clock(x.at.getTime() - s.first.getTime()),
-          })),
-          lastSeen: s.last.toISOString(),
+          device: from.device,
+          source: from.source,
+          searched: v.steps.find((x) => x.q)?.q,
+          live: v.live,
+          trail: v.pages.map((p) => ({ page: p.path, at: clock(p.at.getTime() - v.first.getTime()) })),
+          lastSeen: v.last.toISOString(),
         };
       }),
-      funnel: [
-        { step: "Visited", page: "Any page", n: sessions },
-        {
-          step: "Browsed the catalog",
-          page: "/catalog",
-          n: f.catalog[0]?.n ?? 0,
-        },
-        {
-          step: "Opened a style",
-          page: "/products/…",
-          n: f.product[0]?.n ?? 0,
-        },
-        {
-          step: "Opened the inquiry form",
-          page: "Inquiry form",
-          n: f.started[0]?.n ?? 0,
-        },
-        { step: "Sent an inquiry", page: "Inquiries", n: sent },
-      ],
-      exits: f.exits.map((e) => ({
-        page: e._id,
-        exits: e.n,
-        rate: Math.round((e.n / (views.get(e._id) || e.n)) * 100),
-      })),
-      sources: share(f.sources),
-      devices: share(f.devices),
-      hours: Array.from({ length: 24 }, (_, h) => f.hours.find((x) => x._id === h)?.n ?? 0),
-      searches: f.searches.map((s) => ({
-        q: s._id,
-        n: s.n,
-        found: s.found ?? 0,
-      })),
+      funnel: funnelOf(w).map((f, i) => ({ ...steps[i], ...f })),
+      exits: tally(over.map((v) => v.pages[v.pages.length - 1].path))
+        .slice(0, 6)
+        .map((e) => ({ page: e.key, exits: e.n, rate: Math.round((e.n / (views.get(e.key) || e.n)) * 100) })),
+      sources: share(tally(w.map((v) => entry(v).source))),
+      devices: share(tally(w.map((v) => entry(v).device))),
+      hours: Array.from({ length: 24 }, (_, h) => hours.get(h) ?? 0),
+      searches: tally(searches.map((s) => s.q!))
+        .slice(0, 8)
+        .map((s) => ({ q: s.key, n: s.n, found: lastFound.get(s.key) ?? 0 })),
       pageViews: Object.fromEntries(views),
     };
   });
@@ -667,6 +592,7 @@ const ACTIONS: Record<string, string> = {
   content_saved: "Site edits saved",
   status: "Inquiry moved",
   retry_emails: "Emails resent",
+  inquiry_deleted: "Inquiry deleted",
   sign_in: "Signed in",
   sign_in_skipped: "Opened the panel (dev)",
 };
@@ -696,7 +622,7 @@ async function agentData() {
   return {
     log: log.map((e) => ({
       at: e.at.toISOString(),
-      text: `${ACTIONS[e.action]}${e.ref ? ` · ${e.ref}` : ""}${e.detail && e.action !== "reply_drafted" ? ` · ${e.detail}` : ""}`,
+      text: `${ACTIONS[e.action]}${e.ref ? ` · ${e.ref}` : ""}${e.detail && e.action !== "reply_drafted" ? ` · ${e.detail.length > 90 ? `${e.detail.slice(0, 90)}…` : e.detail}` : ""}`,
       who: e.email,
       kind: e.action,
     })),
@@ -736,7 +662,8 @@ async function readPanel() {
     homeSections: HOME_SECTIONS.map((s) => ({ ...s })),
     inquiries: inq.rows,
     inquiryStats: inq.stats,
-    overview,
+    // the same page views the Visitors view counts
+    overview: overview && visitors ? { ...overview, viewsWeek: visitors.views } : overview,
     visitors,
     agent,
     ai: { ready: aiReady(), provider: provider() },

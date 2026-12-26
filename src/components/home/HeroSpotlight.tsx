@@ -489,7 +489,7 @@ export function HeroSpotlight() {
       )}
 
       {/* the three ways in with 3D depth and micro-interactions */}
-      <nav aria-label="Shop by line" className="wrap relative z-[2] px-(--shell-pad) pt-8 pb-[clamp(20px,4vh,40px)]">
+      <nav aria-label="Browse by line" className="wrap relative z-[2] px-(--shell-pad) pt-8 pb-[clamp(20px,4vh,40px)]">
         <ul className="scrollbar-none flex snap-x gap-4 overflow-x-auto lg:grid lg:grid-cols-3 lg:gap-6">
           {cards.map((c, idx) => {
             const p = c.p;
@@ -527,7 +527,7 @@ export function HeroSpotlight() {
                         {fill(words(HOME_LABELS)["hero-card"], { n: inLine(c.line).length, pack: PACK })}
                       </span>
                       <span className="inline-flex items-center gap-1 whitespace-nowrap text-brand">
-                        <Txt k="shop" label="Line cards: link">Shop</Txt> <Icon name="arrow" className="size-3.5 transition-transform duration-300 ease-soft group-hover:translate-x-1.5" />
+                        <Txt k="shop" label="Line cards: link">Browse</Txt> <Icon name="arrow" className="size-3.5 transition-transform duration-300 ease-soft group-hover:translate-x-1.5" />
                       </span>
                     </span>
                   </span>

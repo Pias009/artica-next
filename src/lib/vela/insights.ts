@@ -1,7 +1,7 @@
 import "server-only";
 import { panelData, type PanelData } from "../admin/panel";
 import { dbReady, inquiries } from "../leads/db";
-import { visits } from "../analytics/visits";
+import { PER_VISIT, visits } from "../analytics/visits";
 import { country } from "../countries";
 import { MOQ_PAIRS, type Product } from "../products";
 import { SEASON_IDS } from "../season";
@@ -135,6 +135,7 @@ async function extraFacts() {
           adds: { _id: string; now: number; before: number }[];
         }>([
           { $match: { at: { $gte: d30 } } },
+          ...PER_VISIT,
           {
             $facet: {
               bySource: [

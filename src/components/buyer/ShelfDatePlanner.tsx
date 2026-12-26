@@ -1,20 +1,17 @@
 "use client";
 
 import clsx from "clsx";
-import { useId, useState } from "react";
+import Link from "next/link";
+import { useId } from "react";
 import { Icon } from "../Icon";
 import { TxtCatalog } from "../ui/Txt";
 import { useSectionData } from "../ui/SectionData";
 import { backPlan, fmtDate, LEAD_DAYS, REVIEW_DAYS, SHELF_DAYS } from "@/lib/buyer-desk";
-import { useUI } from "@/lib/store";
+import { fromIsoDay, isoDay } from "@/lib/order-plan";
+import { sendPlan, useOrderPlan } from "@/lib/order-plan-store";
 import { useToday } from "@/lib/useToday";
-import { CALENDAR, fill, words } from "@/lib/site-words";
+import { CALENDAR, DESK_PLAN, fill, words } from "@/lib/site-words";
 
-const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const fromIso = (s: string) => {
-  const [y, m, d] = s.split("-").map(Number);
-  return new Date(y, m - 1, d);
-};
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
 /** The shortest time from today to the shelf, with and without a sample round first. */
@@ -42,22 +39,18 @@ const PLAN_DEFAULT = Object.fromEntries(PLAN_WORDS.map(([k, , t]) => [k, t]));
 export function ShelfDatePlanner() {
   const uid = useId();
   const today = useToday();
-  const [picked, setPicked] = useState<string | null>(null);
-  const openDrawer = useUI((s) => s.openDrawer);
+  // the shelf date is the order plan's, shared with the buyer desk and kept in the browser
+  const picked = useOrderPlan((s) => s.shelf);
+  const setPlan = useOrderPlan((s) => s.setPlan);
   const { text } = useSectionData();
   const w = (k: string) => text(k, PLAN_DEFAULT[k]);
 
-  const value = picked ?? (today ? iso(addDays(today, WITH_SAMPLES + 30)) : "");
-  const shelf = value ? fromIso(value) : null;
+  const value = picked ?? (today ? isoDay(addDays(today, WITH_SAMPLES + 30)) : "");
+  const shelf = value ? fromIsoDay(value) : null;
   const plan = (shelf ? backPlan(shelf) : []).map((m) => ({ ...m, label: w(`plan-step-${m.key}`) }));
   const late = (key: string) => !!today && (plan.find((m) => m.key === key)?.date ?? today) < today;
   const samplesLate = late("samples");
   const orderLate = late("order");
-
-  const send = () => {
-    const steps = plan.filter((m) => !(samplesLate && m.key === "samples")).map((m) => `${m.label} ${fmtDate(m.date, today!)}`);
-    openDrawer(undefined, undefined, `Shelf date ${fmtDate(shelf!, today!)}. Plan: ${steps.join(", ")}.`);
-  };
 
   return (
     <div data-deco="card" className="grid gap-8 rounded-shell bg-tile p-[clamp(20px,4vw,48px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-14">
@@ -70,8 +63,8 @@ export function ShelfDatePlanner() {
           id={`${uid}-date`}
           type="date"
           value={value}
-          min={today ? iso(addDays(today, 1)) : undefined}
-          onChange={(e) => setPicked(e.target.value || null)}
+          min={today ? isoDay(addDays(today, 1)) : undefined}
+          onChange={(e) => setPlan({ shelf: e.target.value || null })}
           className="field mt-3 max-w-[280px] tabular-nums"
         />
         <p className="mt-4 max-w-[40ch] text-[14px] text-ink-2">
@@ -119,9 +112,14 @@ export function ShelfDatePlanner() {
           )}
         </p>
 
-        <button type="button" onClick={send} disabled={!shelf} className="btn btn-dark mt-6">
-          {w("plan-send")} <Icon name="arrow" />
-        </button>
+        <div className="mt-6 flex flex-wrap gap-2">
+          <Link href="/container-planner" onClick={() => setPlan({ shelf: value || null })} className="btn btn-dark">
+            {words(DESK_PLAN)["next-load"]} <Icon name="arrow" />
+          </Link>
+          <button type="button" onClick={() => sendPlan({ shelf: value })} disabled={!shelf} className="btn btn-line">
+            {w("plan-send")}
+          </button>
+        </div>
       </div>
     </div>
   );

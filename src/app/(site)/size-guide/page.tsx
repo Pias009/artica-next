@@ -1,6 +1,7 @@
 import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DeskNext } from "@/components/buyer/DeskNext";
 import { Icon } from "@/components/Icon";
 import { PageLd } from "@/components/JsonLd";
 import { OpenInquiryButton } from "@/components/OpenInquiryButton";
@@ -164,6 +165,8 @@ export default function SizeGuidePage() {
           </div>
         </section>
       </SectionScope>
+
+      <DeskNext at={PATH} />
     </>
   );
 }

@@ -160,6 +160,7 @@ export async function subscribe(_prev: SignupResult, formData: FormData): Promis
     console.error("[signup] failed", error);
     return { status: "error", error: "We couldn't sign you up just now. Please try again in a minute." };
   }
+  after(() => noteContact({ email, via: "signup", path: from }));
   return { status: "success", delivered: mailReady(), demo: demoMode() };
 }
 
@@ -199,6 +200,7 @@ export async function requestContact(_prev: ContactResult, formData: FormData): 
       if (!contact) return failed;
     }
   }
+  if (!contact) after(() => noteContact({ email, via: "signup", path: from || null, company: company || undefined }));
   if (!contact) return { status: "success", email, contact, updates, delivered: mailReady(), demo: demoMode() };
 
   const inquiry: Inquiry = {
@@ -232,6 +234,7 @@ export async function requestContact(_prev: ContactResult, formData: FormData): 
         }),
         DB_TIMEOUT,
       );
+      after(() => noteContact({ email, via: "inquiry", path: from || null, ref, company: company || undefined }));
       after(async () => {
         try {
           await drain({ ref });

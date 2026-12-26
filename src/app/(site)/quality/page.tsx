@@ -1,5 +1,6 @@
 import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
+import { DeskNext } from "@/components/buyer/DeskNext";
 import { PageLd } from "@/components/JsonLd";
 import { IntroImage } from "@/components/buyer/IntroImage";
 import { Icon } from "@/components/Icon";
@@ -99,6 +100,8 @@ export default function QualityPage() {
           </ul>
         </section>
       </SectionScope>
+
+      <DeskNext at={PATH} />
     </>
   );
 }

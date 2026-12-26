@@ -65,7 +65,7 @@ export function BestSellers() {
             Wholesale shoes and boots <em>for women, men and kids.</em>
           </>
         }
-        sub="The whole range, grouped by line. Slide along a row, or open a line to see every style in it."
+        sub="The whole range, grouped by line. Open a line to see every style."
         right={
           <div className="flex items-center gap-5">
             {view === "list" && <MotionToggle stopped={stopped} onToggle={() => setStopped((v) => !v)} />}

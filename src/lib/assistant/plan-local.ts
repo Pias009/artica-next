@@ -57,6 +57,9 @@ const TIMING = /\b(when|order by|deadline|too late|in time|catch|lead ?time|how 
 const COST = /\b(landed|cost|costs|margin|profit|duty|duties|freight|break[- ]?even|cash ?flow|cash|roi|return)\b/;
 const PLAN = /\b(plan|start|begin|first order|what (should|to|do) (i )?(buy|order|stock)|budget|assortment|recommend|suggest|which styles|how (much|many) (should|to)|help me)\b/;
 
+/** "Check my business plan", "review the plan I made": a question about the visitor's own plan, not a request for a new one. */
+export const CHECK = /\b(check|review|look (at|over)|assess|what('s| is) (wrong|risky|missing))\b.*\bplan\b|\bplan\b.*\b(risky|missing|any good)\b/;
+
 export function planReply(message: string, ctx: Ctx): LocalReply {
   const t = message.toLowerCase();
   const tools: LocalReply["tools"] = [];
@@ -71,6 +74,8 @@ export function planReply(message: string, ctx: Ctx): LocalReply {
     if (conduct.redirect) run("offTopic", {}, () => offTopic({ season: ctx.season }));
     return { text: conduct.text, tools };
   }
+
+  if (ctx.profile.check && has(t, CHECK)) return { text: ctx.profile.check, tools };
 
   const named = countryIn(message);
   const profile: PlanProfile = { ...ctx.profile, ...(named && { country: named.code }), ...(levelIn(t) && { level: levelIn(t) }), ...(linesIn(t) && { lines: linesIn(t) }) };
@@ -138,6 +143,8 @@ export function planReply(message: string, ctx: Ctx): LocalReply {
 /** Like localFirst: the planning answers that never need the model. Null: ask the model. */
 export function planFirst(message: string, turns: number, ctx: Ctx): LocalReply | null {
   const m = message.trim();
+  // their own plan: the model weighs the check and answers follow-ups; without it the check is the answer (planReply)
+  if (ctx.profile.check && CHECK.test(m.toLowerCase())) return null;
   const followUp = turns > 1 && m.length < 80 && /\b(it|that|this|those|why|how about|what about|instead|also|more|less|double|half|change|only)\b/i.test(m);
   if (m.length > 200 || /[^\u0000-ɏḀ-ỿ\s\d\p{P}\p{S}]/u.test(m) || followUp || /\bwhy\b/i.test(m)) return null;
   const r = planReply(m, ctx);

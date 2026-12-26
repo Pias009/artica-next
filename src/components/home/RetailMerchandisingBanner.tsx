@@ -80,8 +80,7 @@ export function RetailMerchandisingBanner() {
     <section ref={ref} id="worn" aria-labelledby="h-merchandising" className="mt-sec scroll-mt-24">
       <div className="glass grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-shell [--glass-bg:rgb(244_238_232/.6)] lg:h-[clamp(560px,78vh,680px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div className="flex flex-col justify-center p-6 sm:p-10 lg:p-12 xl:p-14">
-          <Txt as="p" k="eyebrow" label="Small label above" className="eyebrow">Worn in the city</Txt>
-          <SectionText as="h2" part="title" id="h-merchandising" className="type-section mt-3 max-w-[15ch]">
+          <SectionText as="h2" part="title" id="h-merchandising" className="type-section max-w-[15ch]">
             Wholesale boots, <em>styled for the city.</em>
           </SectionText>
           <SectionText part="sub" className="mt-4 max-w-[36ch] text-[16px] leading-relaxed text-ink-2">
@@ -110,7 +109,7 @@ export function RetailMerchandisingBanner() {
               <Txt k="button" label="Button 1">Get wholesale pricing</Txt> <Icon name="arrow" className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
             </OpenInquiryButton>
             <Link href="/catalog" className="inline-flex h-12 items-center rounded-full bg-white/70 px-6 text-[14px] font-semibold text-ink transition-colors hover:bg-white">
-              <Txt k="button2" label="Button 2">Shop all styles</Txt>
+              <Txt k="button2" label="Button 2">Browse all styles</Txt>
             </Link>
           </div>
         </div>

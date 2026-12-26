@@ -7,7 +7,7 @@ import type { PanelData } from "./panel";
 import type { Block } from "./page-blocks";
 import { PAGE_PARTS, SITE_GROUPS, SITE_PART_IDS } from "./site-parts";
 import type { PageEdit } from "../content/model";
-import { FOOTER_BLOCK, homeOrder } from "../home-sections";
+import { FOOTER_BLOCK, homeOrder, shownByDefault } from "../home-sections";
 import type { Part } from "../site-words";
 
 type PagesData = Pick<PanelData, "pages" | "homeSections"> & { content: Pick<PanelData["content"], "pages"> };
@@ -198,7 +198,7 @@ export function toEdits(pages: AdminPage[], d: PagesData): Record<string, PageEd
       const changed =
         home &&
         ordered.length &&
-        (ordered.map((x) => x.id).join() !== builtOrder || ordered.some((x) => !x.visible || own(x.title, x.builtTitle) || own(x.sub, x.builtSub)));
+        (ordered.map((x) => x.id).join() !== builtOrder || ordered.some((x) => x.visible !== shownByDefault(x.id) || own(x.title, x.builtTitle) || own(x.sub, x.builtSub)));
       // every field the admin wrote; home headlines and lines live with the section order instead
       const written = Object.fromEntries(
         sections.flatMap((x) => [

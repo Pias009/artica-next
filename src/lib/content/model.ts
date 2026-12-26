@@ -87,7 +87,7 @@ export type NewNow = {
 };
 
 /**
- * The New & Now page (/catalog?new=1, where the navbar link and "Shop all new" go): which styles it lists and its words
+ * The New & Now page (/catalog?new=1, where the navbar link and "See all new" go): which styles it lists and its words
  * (Pages → New & Now page; lib/merch.ts). Every field left out or empty: as built.
  * section: the home section's styles; new: every style that counts as new; pick: exactly `ids`, in order.
  */

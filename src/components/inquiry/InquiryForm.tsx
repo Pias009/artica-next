@@ -8,35 +8,13 @@ import { InquiryLines } from "./InquiryLines";
 import { submitInquiry, type InquiryResult } from "@/app/actions";
 import { whatsappLink } from "@/lib/company";
 import { LEAD } from "@/lib/products";
+import { SHIP_TO } from "@/lib/order-plan";
+import { useOrderPlan, usePlanCountry } from "@/lib/order-plan-store";
 import { useInquiry, useUI, type BuyerType } from "@/lib/store";
 import { tagEvent } from "@/lib/marketing/tags";
 import { TxtCatalog } from "../ui/Txt";
 import { useSectionData } from "../ui/SectionData";
 import { DRAWER, words } from "@/lib/site-words";
-
-/** Where the order ships: the main markets first, then "Other" for anywhere else. */
-export const SHIP_TO = [
-  "United States",
-  "Canada",
-  "United Kingdom",
-  "Germany",
-  "France",
-  "Netherlands",
-  "Italy",
-  "Spain",
-  "Poland",
-  "Australia",
-  "New Zealand",
-  "United Arab Emirates",
-  "Saudi Arabia",
-  "Japan",
-  "South Korea",
-  "Mexico",
-  "Brazil",
-  "Chile",
-  "South Africa",
-  "Other",
-];
 
 const BUYER_TYPES: [BuyerType, string][] = [
   ["Retailer", "Retailer"],
@@ -108,16 +86,22 @@ function InquiryForm({ variant, onNavigate, onReset }: { variant: Variant; onNav
     if (prefillEmail && emailRef.current) emailRef.current.value = prefillEmail.value;
   }, [prefillEmail]);
 
-  const noteRef = useRef<HTMLTextAreaElement>(null);
-  const prefillNote = useUI((s) => s.prefillNote);
-  useEffect(() => {
-    if (prefillNote && noteRef.current) noteRef.current.value = prefillNote.value;
-  }, [prefillNote]);
+  const note = useUI((s) => s.note);
+  const setNote = useUI((s) => s.setNote);
+  const clearNote = useUI((s) => s.clearNote);
 
-  // a sent inquiry: the ad tags' conversion (only if the visitor agreed to them)
+  // the country follows the buyer's order plan; "Other" isn't one of its countries, so it's kept here until the plan's changes
+  const planCountry = usePlanCountry();
+  const setPlan = useOrderPlan((s) => s.setPlan);
+  const [other, setOther] = useState<{ over: string | null } | null>(null);
+  const shipTo = other && other.over === planCountry ? "Other" : (planCountry ?? SHIP_TO[0]);
+
+  // a sent inquiry: the ad tags' conversion (only if the visitor agreed to them), and the note is done with
   useEffect(() => {
-    if (state.status === "success") tagEvent("lead");
-  }, [state]);
+    if (state.status !== "success") return;
+    tagEvent("lead");
+    clearNote();
+  }, [state, clearNote]);
 
   // After a failed submit, move focus to the first field with an error.
   useEffect(() => {
@@ -235,7 +219,19 @@ function InquiryForm({ variant, onNavigate, onReset }: { variant: Variant; onNav
           />
         </Field>
         <Field id={`${uid}-country`} label={w("ship-label")}>
-          <select id={`${uid}-country`} name="country" autoComplete="country-name" className="field">
+          <select
+            id={`${uid}-country`}
+            name="country"
+            autoComplete="country-name"
+            value={shipTo}
+            onChange={(e) => {
+              const c = e.target.value;
+              if (c === "Other") return setOther({ over: planCountry });
+              setOther(null);
+              setPlan({ country: c });
+            }}
+            className="field"
+          >
             {SHIP_TO.map((c) => (
               <option key={c}>{c}</option>
             ))}
@@ -259,7 +255,7 @@ function InquiryForm({ variant, onNavigate, onReset }: { variant: Variant; onNav
         />
       </Field>
       <Field id={`${uid}-note`} label={<>{w("notes-label")} <span className="font-medium text-muted">{w("notes-optional")}</span></>}>
-        <textarea ref={noteRef} defaultValue={prefillNote?.value} id={`${uid}-note`} name="note" placeholder={w("notes-ph")} className="field min-h-[72px] resize-y" />
+        <textarea value={note} onChange={(e) => setNote(e.target.value)} id={`${uid}-note`} name="note" placeholder={w("notes-ph")} className="field field-sizing-content max-h-56 min-h-[72px] resize-y" />
       </Field>
       {errors.form && (
         <p role="alert" className="text-[12.5px] text-danger">

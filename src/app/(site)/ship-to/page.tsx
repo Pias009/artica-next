@@ -1,6 +1,7 @@
 import { editableMeta } from "@/lib/content/meta";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DeskNext } from "@/components/buyer/DeskNext";
 import { PageLd } from "@/components/JsonLd";
 import { IntroImage } from "@/components/buyer/IntroImage";
 import { ShipToPicker } from "@/components/buyer/ShipToPicker";
@@ -114,6 +115,8 @@ export default function ShipToPage() {
           </div>
         </section>
       </SectionScope>
+
+      <DeskNext at={PATH} />
     </>
   );
 }
