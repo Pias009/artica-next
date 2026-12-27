@@ -19,22 +19,29 @@ const SOON_DAYS = 30;
 /**
  * The next order date for each season, worked back from its shelf date, with the steps in between. With
  * `dates={false}` (the home page) the same cards show the seasons and their steps in order, without any dates; the
- * order calendar and the buyer desk keep the dates. `brief` (the buyer desk) leaves the steps in between to the calendar.
+ * buyer desk (`brief`) names only the month, and leaves the
+ * steps in between to the calendar.
  */
 export function SeasonCards({ className, dates = true, brief = false }: { className?: string; dates?: boolean; brief?: boolean }) {
   const today = useToday();
   const named = useSteps();
   const { text } = useSectionData();
   if (!dates) return <SeasonSteps className={className} />;
+  // the buyer desk names the month only: no days, no countdown
+  const when = (d: Date) => (brief ? d.toLocaleDateString("en-US", { month: "long", year: "numeric" }) : fmtDate(d, today!));
   return (
     <ul className={clsx("grid gap-3.5 md:grid-cols-3", className)}>
       <li hidden>
         <TxtCatalog
           items={[
             ...STEP_WORDS.filter(([k]) => !brief || k === "step-shelf"),
-          ["today", "Order date is today", "Today"],
-          ["days-left", "After the day count", "days from today"],
-            ["closing", "When under 30 days", ", closing soon"],
+            ...(brief
+              ? []
+              : ([
+                  ["today", "Order date is today", "Today"],
+                  ["days-left", "After the day count", "days from today"],
+                  ["closing", "When under 30 days", ", closing soon"],
+                ] as [string, string, string][])),
           ]}
         />
       </li>
@@ -56,17 +63,21 @@ export function SeasonCards({ className, dates = true, brief = false }: { classN
               <Txt as="p" k={`${s.id}.markets`} label={`${s.name}: markets`} className="text-[13px] text-muted">{s.markets}</Txt>
               <Txt as="p" k="confirm" label="'Confirm bulk by' label" className={clsx("text-[14px] text-ink-2", brief ? "mt-5" : "mt-7")}>Confirm bulk by</Txt>
               <p className="mt-1 font-headline text-[clamp(34px,3.4vw,46px)] leading-none font-semibold tracking-[-0.03em] tabular-nums">
-                {p ? fmtDate(p.order, today!) : "—"}
+                {p ? when(p.order) : "—"}
               </p>
-              {/* a non-breaking space holds the line until the dates arrive, so the card doesn't jump */}
-              <p className={clsx("mt-2 text-[14px] tabular-nums", soon ? "font-semibold text-brand" : "text-ink-2")}>
-                {p ? (p.daysLeft === 0 ? text("today", "Today") : `${p.daysLeft} ${text("days-left", "days from today")}${soon ? text("closing", ", closing soon") : ""}`) : <>&nbsp;</>}
-              </p>
+              {!brief && (
+                <>
+                  {/* a non-breaking space holds the line until the dates arrive, so the card doesn't jump */}
+                  <p className={clsx("mt-2 text-[14px] tabular-nums", soon ? "font-semibold text-brand" : "text-ink-2")}>
+                    {p ? (p.daysLeft === 0 ? text("today", "Today") : `${p.daysLeft} ${text("days-left", "days from today")}${soon ? text("closing", ", closing soon") : ""}`) : <>&nbsp;</>}
+                  </p>
+                </>
+              )}
               <ol className={clsx("grid gap-2 border-t border-line pt-4 text-[14px]", brief ? "mt-5" : "mt-6")}>
                 {steps.map((m) => (
                   <li key={m.key} className="flex items-baseline justify-between gap-3">
                     <span className="text-ink-2">{m.label}</span>
-                    <span className="font-semibold tabular-nums">{p ? fmtDate(m.date, today!) : "—"}</span>
+                    <span className="font-semibold tabular-nums">{p ? when(m.date) : "—"}</span>
                   </li>
                 ))}
               </ol>

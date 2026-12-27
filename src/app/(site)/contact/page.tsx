@@ -4,6 +4,9 @@ import { PageLd } from "@/components/JsonLd";
 import Link from "next/link";
 import { PageIntro } from "@/components/PageIntro";
 import { Icon, type IconName } from "@/components/Icon";
+import { AnimatedLogo } from "@/components/contact/AnimatedLogo";
+import { OfficeClock } from "@/components/contact/OfficeClock";
+import { Places, type Place } from "@/components/contact/Places";
 import { OpenInquiryButton } from "@/components/OpenInquiryButton";
 import { AskInquiryButton } from "@/components/inquiry/AskInquiry";
 import { ClosingBand } from "@/components/ui/ClosingBand";
@@ -22,53 +25,37 @@ const META = {
 
 export const generateMetadata = (): Promise<Metadata> => editableMeta(META);
 
-const SHOWROOMS: {
-  city: string;
-  type: string;
-  address: string;
-  notes: string;
-  hours: string;
-  icon: IconName;
-}[] = [
+const PLACES: Place[] = [
   {
     city: "Guangzhou showroom",
     type: "Sales and samples",
-    address: "Guangzhou, China · the exact address comes with your appointment",
-    notes: "Come and see the full range, with size runs to try on. We'll meet you here and arrange your factory visits.",
-    hours: "Mon–Fri, 9:00–18:00 China time, by appointment",
+    address: "Guangzhou, China",
+    notes: "Try on the full range. By appointment.",
+    hours: "Mon–Fri, 9:00–18:00",
     icon: "pin",
   },
   {
     city: "Partner factories",
     type: "Production and quality",
     address: "Guangdong, China",
-    notes: "See cutting, stitching, lasting and packing on the floors we work with. You or your own inspector are welcome on the line.",
-    hours: "Visits arranged by the trade desk",
+    notes: "Watch your boots being made, or send your inspector.",
+    hours: "Visits arranged by us",
     icon: "shield",
   },
   {
     city: "Export shipping",
     type: "Freight and customs",
-    address: "From the ports of Ningbo or Shanghai",
-    notes: "We load and check containers at the port, and send you the customs papers and inspection report before sailing.",
-    hours: "Mon–Sat, 8:30–18:30 China time",
+    address: "Ningbo or Shanghai",
+    notes: "Containers checked at the port, papers sent before sailing.",
+    hours: "Mon–Sat, 8:30–18:30",
     icon: "truck",
   },
 ];
 
-const DEPARTMENTS = [
-  {
-    role: "Retail accounts and line sheets",
-    desc: "For independent boutiques, department stores, and e-commerce stockists ordering existing catalog styles.",
-  },
-  {
-    role: "Private label and OEM projects",
-    desc: "For custom tooling, private-label branding, custom Pantone dyeing, and exclusive last development.",
-  },
-  {
-    role: "Freight, customs and DDP tracking",
-    desc: "Container manifests, Bill of Lading releases, import customs entry numbers in your country, and dock scheduling.",
-  },
+const DEPARTMENTS: { role: string; icon: IconName }[] = [
+  { role: "Retail and line sheets", icon: "mail" },
+  { role: "Private label and OEM", icon: "shield" },
+  { role: "Freight and customs", icon: "truck" },
 ];
 
 /* Every word here is the admin panel's to change (Pages → Contact): each part is a SectionScope. */
@@ -92,93 +79,46 @@ export default function ContactPage() {
       <PageLd type="ContactPage" path={META.path} name={META.title} description={META.description} />
       <PageIntro
         crumbs={[{ href: "/", label: "Home" }, { label: "Contact and showrooms" }]}
-        eyebrow="Trade inquiries"
-        title="Contact our wholesale trade desk."
-        text="Showroom visits, samples, line sheets or a shipment on the water: one team, a reply within 24 hours."
-      />
+        title="Let's talk boots."
+        text="We reply within 24 hours."
+        aside={
+          <div className="min-w-0 rounded-shell bg-white p-[clamp(20px,4vw,48px)] shadow-soft">
+            <AnimatedLogo />
+          </div>
+        }
+      >
+        <OfficeClock />
+      </PageIntro>
 
-      {/* Showrooms: the first section after the intro, so the intro's own margin is the gap */}
-      <SectionScope id="h-hubs" path={PATH}>
-        <section aria-labelledby="h-hubs">
-          <SectionHead
-            id="h-hubs"
-            eyebrow="Where to find us"
-            title={
-              <>
-                Showroom, factories <em>and port.</em>
-              </>
-            }
-            right={
-              <Txt as="p" k="note" label="Note beside the heading" className="type-label text-muted">
-                Trade buyers only · by appointment
-              </Txt>
-            }
-          />
-          <ul className="grid gap-3.5 lg:grid-cols-3">
-            {SHOWROOMS.map((s, i) => (
-              <li key={s.city} className="flex flex-col rounded-card bg-tile p-6">
-                <span className="flex items-center justify-between gap-3">
-                  <Icon name={s.icon} className="size-6! stroke-[1.4] text-brand" />
-                  <Txt k={`hub-${i + 1}-type`} label={`Place ${i + 1}: what it's for`} className="type-label text-muted">
-                    {s.type}
-                  </Txt>
-                </span>
-                <Txt
-                  as="h3"
-                  k={`hub-${i + 1}-name`}
-                  label={`Place ${i + 1}: name`}
-                  className="mt-6 font-headline text-[24px] leading-tight font-semibold tracking-[-0.01em]"
-                >
-                  {s.city}
-                </Txt>
-                <Txt as="p" k={`hub-${i + 1}-address`} label={`Place ${i + 1}: address`} className="mt-2 text-[15px] font-semibold">
-                  {s.address}
-                </Txt>
-                <Txt as="p" k={`hub-${i + 1}-notes`} label={`Place ${i + 1}: notes`} className="mt-1.5 flex-1 text-[14px] leading-relaxed text-ink-2">
-                  {s.notes}
-                </Txt>
-                <p className="mt-6 flex items-center gap-2 border-t border-line pt-4 text-[14px] text-ink-2">
-                  <Icon name="clock" className="size-4 text-muted" />
-                  <Txt k={`hub-${i + 1}-hours`} label={`Place ${i + 1}: hours`}>
-                    {s.hours}
-                  </Txt>
-                </p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </SectionScope>
-
-      {/* Department contacts */}
+      {/* The departments first: writing or calling is what most visitors came to do. */}
       <SectionScope id="h-directory" path={PATH}>
-        <section aria-labelledby="h-directory" className="mt-sec">
+        <section aria-labelledby="h-directory">
           <SectionHead
             id="h-directory"
-            eyebrow="Directory"
             title={
               <>
-                Reach the right <em>department.</em>
+                Write or <em>call.</em>
               </>
             }
           />
           <ul className="grid gap-3.5 md:grid-cols-3">
             {DEPARTMENTS.map((d, i) => (
-              <li key={d.role} className="flex flex-col rounded-card bg-tile p-6">
-                <Txt as="h3" k={`dept-${i + 1}-name`} label={`Department ${i + 1}: name`} className="text-[16px] font-semibold">
+              <li key={d.role} className="group flex flex-col rounded-card bg-tile p-6 transition-[translate,box-shadow] duration-300 hover:shadow-float motion-safe:hover:-translate-y-1.5">
+                <span className="grid size-14 place-items-center rounded-full bg-white text-brand transition-colors duration-300 group-hover:bg-brand group-hover:text-white">
+                  <Icon name={d.icon} className="size-6!" />
+                </span>
+                <Txt as="h3" k={`dept-${i + 1}-name`} label={`Department ${i + 1}: name`} className="mt-5 flex-1 font-headline text-[22px] leading-tight font-semibold">
                   {d.role}
                 </Txt>
-                <Txt as="p" k={`dept-${i + 1}-text`} label={`Department ${i + 1}: who it's for`} className="mt-1.5 text-[14px] leading-relaxed text-ink-2">
-                  {d.desc}
-                </Txt>
-                <div className="mt-5 grid gap-1 border-t border-line pt-3 text-[14px]">
-                  <a href={`mailto:${reach[i].email}`} className="inline-flex min-h-10 items-center gap-2.5 font-semibold hover:text-brand">
-                    <Icon name="mail" className="size-4 text-muted" />
-                    <Txt k={`dept-${i + 1}-email`} label={`Department ${i + 1}: email`}>
+                <div className="mt-6 grid gap-2">
+                  <a href={`mailto:${reach[i].email}`} className="btn btn-dark min-w-0 px-4">
+                    <Icon name="mail" className="size-4" />
+                    <Txt k={`dept-${i + 1}-email`} label={`Department ${i + 1}: email`} className="truncate">
                       {COMPANY.email.general}
                     </Txt>
                   </a>
-                  <a href={`tel:${reach[i].tel}`} className="inline-flex min-h-10 items-center gap-2.5 text-ink-2 hover:text-brand">
-                    <Icon name="phone" className="size-4 text-muted" />
+                  <a href={`tel:${reach[i].tel}`} className="btn btn-line px-4">
+                    <Icon name="phone" className="size-4" />
                     <Txt k={`dept-${i + 1}-phone`} label={`Department ${i + 1}: phone`}>
                       {COMPANY.phone}
                     </Txt>
@@ -190,12 +130,26 @@ export default function ContactPage() {
         </section>
       </SectionScope>
 
+      <SectionScope id="h-hubs" path={PATH}>
+        <section aria-labelledby="h-hubs" className="mt-sec">
+          <SectionHead
+            id="h-hubs"
+            title={
+              <>
+                Come and <em>see us.</em>
+              </>
+            }
+          />
+          <Places places={PLACES} />
+        </section>
+      </SectionScope>
+
       <SectionScope id="h-walkthrough" path={PATH}>
         <ClosingBand
           id="h-walkthrough"
           eyebrow="By video call"
-          title="See the range on a private video call."
-          text="Can't visit Guangzhou? Book 20 minutes with our accounts team and they'll show you samples, leather swatches and case-pack curves."
+          title="Can't visit? See it on video."
+          text="20 minutes: samples, leather and sizes."
           action={
             <div className="flex flex-none flex-col items-start gap-2 md:items-end">
               <OpenInquiryButton className="btn bg-white text-ink hover:bg-white/85">

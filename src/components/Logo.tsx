@@ -14,8 +14,8 @@ export function Logo({ className }: { className?: string }) {
         width={923}
         height={380}
         priority
-        sizes="140px"
-        className={clsx("h-10 w-auto sm:h-11", className)}
+        sizes="170px"
+        className={clsx("h-11 w-auto sm:h-[52px]", className)}
       />
     </Link>
   );
