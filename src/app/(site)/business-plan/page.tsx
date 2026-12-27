@@ -6,10 +6,12 @@ import { PageLd } from "@/components/JsonLd";
 import { IntroImage } from "@/components/buyer/IntroImage";
 import { PageIntro } from "@/components/PageIntro";
 import { BusinessPlanner } from "@/components/planner/BusinessPlanner";
+import { CouponGate } from "@/components/planner/CouponGate";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { SectionScope } from "@/components/ui/SectionScope";
 import { Txt } from "@/components/ui/Txt";
 import { LEAD_DAYS } from "@/lib/buyer-desk";
+import { planUnlocked } from "@/lib/coupons";
 import { MOQ_PAIRS } from "@/lib/products";
 
 const META = {
@@ -46,7 +48,8 @@ const HOW = [
  */
 const PATH = "/business-plan";
 
-export default function BusinessPlanPage() {
+export default async function BusinessPlanPage() {
+  const unlocked = await planUnlocked();
   return (
     <>
       <PageLd path={META.path} name={META.title} description={META.description} />
@@ -63,7 +66,7 @@ export default function BusinessPlanPage() {
         />
       </SectionScope>
 
-      <BusinessPlanner />
+      {unlocked ? <BusinessPlanner /> : <CouponGate />}
 
       <SectionScope id="h-how" path={PATH}>
         <section aria-labelledby="h-how" className="mt-sec print:hidden">

@@ -370,7 +370,6 @@ function checks(p: Core): string[] {
   const out: string[] = [];
   if (p.target.verdict === "late") out.push(`Too late for ${seasonName(p.target.season).toLowerCase()} if ordered now.`);
   if (p.target.verdict === "tight") out.push("Tight: arrives after the season starts.");
-  if (!p.input.dutyPct) out.push("No duty rate entered yet.");
   if (p.cash.peak > p.input.budget * 1.05) out.push("Cash needed is above your budget.");
   if (p.margin.breakEven > 0.75) out.push("High break-even: check your price.");
   const tier = p.picks.length ? nextTier(Math.min(...p.picks.map((x) => x.pairs))) : undefined;

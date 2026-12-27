@@ -48,8 +48,8 @@ export default function OrderCalendarPage() {
 
       <SectionScope id="h-seasons" path={PATH}>
         <section aria-labelledby="h-seasons">
-          <SectionHead id="h-seasons" title="The next date for each season." sub="Counting down from today." />
-          <SeasonCards />
+          <SectionHead id="h-seasons" title="The next date for each season." sub="What happens, in order, for each season." />
+          <SeasonCards dates={false} />
         </section>
       </SectionScope>
 
