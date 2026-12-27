@@ -8,9 +8,12 @@ import { rateLimited } from "@/lib/leads/ratelimit";
 export async function redeemCoupon(_: string, form: FormData): Promise<string> {
   if (await rateLimited("coupon")) return "Too many tries. Wait a few minutes, then try again.";
   const code = cleanCode(form.get("code"));
-  if (!code) return "Enter your coupon code.";
+  const email = String(form.get("email") ?? "").trim().slice(0, 120);
+  if (!email || !code) return "Enter your email and coupon code.";
   try {
-    if (!(await redeem(code))) return "That coupon isn't valid. Check the code, or ask us for a new one.";
+    const r = await redeem(code, email);
+    if (r === "invalid") return "That coupon isn't valid. Check the code, or ask us for a new one.";
+    if (r === "no-purchase") return "Coupons work after your first order. Use the email you ordered with, or contact us.";
   } catch (e) {
     console.error("[coupons] redeem failed", e);
     return "We couldn't check the coupon just now. Try again in a moment.";

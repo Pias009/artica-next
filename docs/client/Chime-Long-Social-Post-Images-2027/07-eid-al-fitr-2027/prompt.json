@@ -1,0 +1,89 @@
+{
+  "task": "Create one finished social media image for Chime Long, a wholesale footwear maker. Event: Eid al-Fitr (About March 10, 2027 (confirmed by moon sighting)).",
+  "output": {
+    "images": 1,
+    "aspect_ratio": "1:1",
+    "size_px": "1080 x 1080",
+    "finish": "photorealistic, edge to edge, no border"
+  },
+  "reference_images": {
+    "REF A": "The official Chime Long logo. Copy it exactly.",
+    "REF B": "Aurum, women's zip sneaker. The real product. Copy it exactly.",
+    "REF C": "Layout guide. Use it only for the position and size of the shoe, text and logo. Replace its flat background with the scene below."
+  },
+  "products": [
+    {
+      "ref": "REF B",
+      "name": "Aurum",
+      "position": "left edge at 15% of image width, top of the shoe at 49% of image height, about 66% of image width",
+      "must_match": [
+        "metallic soft-gold leather upper",
+        "white heel tab",
+        "silver side zip with metal puller",
+        "white laces",
+        "tan-gold rubber cupsole with fine horizontal grooves"
+      ]
+    }
+  ],
+  "product_rules": "Keep the exact shape, proportions, colours, materials, stitching, hardware and sole of each reference shoe. Show one shoe per style, facing the same way as its reference. Do not mirror it. Do not add, remove or redesign any part. Leave the shoes free of any brand name or logo.",
+  "scene": {
+    "setting": "A smooth sand-coloured plaster plinth against a warm cream wall. Soft geometric lattice shadow falls across the wall, as if from a window screen out of view. The gold sneaker stands alone on the plinth.",
+    "event_focus": "The calm warmth of an Eid morning, told only by light and geometric shadow. No mosque, crescent, scripture, calligraphy, prayer mat, lantern, food or people.",
+    "props": [
+      "none"
+    ],
+    "light": "Warm early sunlight from the right through an unseen lattice; gentle glow on the metallic leather",
+    "camera": "Eye level with the plinth, straight side view, 85mm look, shoe fully sharp"
+  },
+  "colour": {
+    "mood": [
+      "#FFFFFF",
+      "#F1ECE4"
+    ],
+    "accent": "#984080, used only for the eyebrow and the italic words",
+    "look": "calm, clean, bright, gentle saturation, true product colour"
+  },
+  "text_in_image": [
+    {
+      "role": "eyebrow",
+      "text": "Eid al-Fitr 2027",
+      "style": "Inter semibold, #984080, about 30 px"
+    },
+    {
+      "role": "headline",
+      "text": "Eid Mubarak from all of us.",
+      "style": "Source Serif 4 semibold, #121416, about 96 px, sentence case, two lines. The words 'from all of us.' sit on line two in italic, #984080"
+    },
+    {
+      "role": "supporting line",
+      "text": "Peace and good trade to our partners.",
+      "style": "Inter regular, #4B5157, about 36 px"
+    },
+    {
+      "role": "website, bottom left",
+      "text": "chimelongshoes.com",
+      "style": "Inter regular, #5F656B, about 26 px"
+    }
+  ],
+  "text_rules": "Render only these lines, spelled exactly as written, once each. Eyebrow, headline and supporting line go in the calm, pale upper area, left aligned. The remaining lines go small at the bottom left, level with the logo. Keep every line clear of the shoes and props. No shadows, outlines, glow or other fonts. Leave an 8% margin on every side.",
+  "logo": {
+    "use": "REF A",
+    "position": "bottom right, inside the margin",
+    "width": "about 18% of image width",
+    "rules": "Reproduce REF A exactly: the purple characters 昌喆隆, the purple words CHIME LONG, two red flowers with glowing yellow centres, one red and one purple curved line. Same colours, shapes and proportions. Place it flat, facing the viewer, on a plain white or very pale area with clear space around it. Do not redraw, recolour, crop, tilt or add effects. Show it once."
+  },
+  "avoid": [
+    "any other brand name or logo",
+    "prices, discounts, 'sale' or 'buy now'",
+    "extra text, badges or watermarks",
+    "certification marks or temperature claims",
+    "neon colours, heavy filters or gold lettering",
+    "deformed, duplicated or floating shoes"
+  ],
+  "check_before_output": [
+    "Logo is identical to REF A",
+    "Each shoe is identical to its reference",
+    "Every word is spelled correctly",
+    "Shoe, text and logo do not overlap"
+  ]
+}

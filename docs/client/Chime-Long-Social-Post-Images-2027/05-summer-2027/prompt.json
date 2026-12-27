@@ -1,0 +1,109 @@
+{
+  "task": "Create one finished social media image for Chime Long, a wholesale footwear maker. Event: Summer 2027 sandals (On shelves May 15, 2027).",
+  "output": {
+    "images": 1,
+    "aspect_ratio": "4:5",
+    "size_px": "1080 x 1350",
+    "finish": "photorealistic, edge to edge, no border"
+  },
+  "reference_images": {
+    "REF A": "The official Chime Long logo. Copy it exactly.",
+    "REF B": "Riviera, women's colour-block wedge sandal. The real product. Copy it exactly.",
+    "REF C": "Sol, women's strap wedge sandal. The real product. Copy it exactly.",
+    "REF D": "Layout guide. Use it only for the position and size of the shoe, text and logo. Replace its flat background with the scene below."
+  },
+  "products": [
+    {
+      "ref": "REF B",
+      "name": "Riviera",
+      "position": "left edge at 7% of image width, top of the shoe at 60% of image height, about 54% of image width",
+      "must_match": [
+        "green ankle strap with gold-tone square buckle",
+        "pink middle strap",
+        "orange toe strap",
+        "tan footbed",
+        "cork-look wedge",
+        "white rubber sole"
+      ]
+    },
+    {
+      "ref": "REF C",
+      "name": "Sol",
+      "position": "left edge at 47% of image width, top of the shoe at 42% of image height, about 46% of image width",
+      "must_match": [
+        "black ankle strap with silver-tone square buckle",
+        "tan-brown middle strap",
+        "silver-white toe strap",
+        "tan footbed",
+        "cork-look wedge",
+        "white rubber sole"
+      ]
+    }
+  ],
+  "product_rules": "Keep the exact shape, proportions, colours, materials, stitching, hardware and sole of each reference shoe. Show one shoe per style, facing the same way as its reference. Do not mirror it. Do not add, remove or redesign any part. Leave the shoes free of any brand name or logo.",
+  "scene": {
+    "setting": "Two wide terracotta steps against a cream limewashed wall in a Mediterranean courtyard. The colourful sandal stands on the lower step at the left; the black, tan and silver sandal stands on the upper step at the right.",
+    "event_focus": "High summer, shown through sun and shadow. No beach, sunglasses, cocktails or people.",
+    "props": [
+      "the soft shadow of olive leaves falling across the wall, no tree in view"
+    ],
+    "light": "Clear late-morning sun from the upper left with crisp but gentle shadows; strap colours stay true to the references",
+    "camera": "Eye level with the lower step, side view, 50mm look, everything sharp"
+  },
+  "colour": {
+    "mood": [
+      "#FBF2E3",
+      "#FFFFFF"
+    ],
+    "accent": "#8A4F0E, used only for the eyebrow and the italic words",
+    "look": "calm, clean, bright, gentle saturation, true product colour"
+  },
+  "text_in_image": [
+    {
+      "role": "eyebrow",
+      "text": "Summer edit 2027",
+      "style": "Inter semibold, #8A4F0E, about 30 px"
+    },
+    {
+      "role": "headline",
+      "text": "Open-air pairs for long, hot days.",
+      "style": "Source Serif 4 semibold, #121416, about 96 px, sentence case, two lines. The words 'long, hot days.' sit on line two in italic, #8A4F0E"
+    },
+    {
+      "role": "supporting line",
+      "text": "Leather straps on a cork-look wedge.",
+      "style": "Inter regular, #4B5157, about 36 px"
+    },
+    {
+      "role": "terms, bottom left",
+      "text": "300 pairs MOQ · 12 per case · US 5–10",
+      "style": "Inter semibold, #121416, about 26 px"
+    },
+    {
+      "role": "website, bottom left",
+      "text": "chimelongshoes.com",
+      "style": "Inter regular, #5F656B, about 26 px"
+    }
+  ],
+  "text_rules": "Render only these lines, spelled exactly as written, once each. Eyebrow, headline and supporting line go in the calm, pale upper area, left aligned. The remaining lines go small at the bottom left, level with the logo. Keep every line clear of the shoes and props. No shadows, outlines, glow or other fonts. Leave an 8% margin on every side.",
+  "logo": {
+    "use": "REF A",
+    "position": "bottom right, inside the margin",
+    "width": "about 18% of image width",
+    "rules": "Reproduce REF A exactly: the purple characters 昌喆隆, the purple words CHIME LONG, two red flowers with glowing yellow centres, one red and one purple curved line. Same colours, shapes and proportions. Place it flat, facing the viewer, on a plain white or very pale area with clear space around it. Do not redraw, recolour, crop, tilt or add effects. Show it once."
+  },
+  "avoid": [
+    "any other brand name or logo",
+    "prices, discounts, 'sale' or 'buy now'",
+    "extra text, badges or watermarks",
+    "certification marks or temperature claims",
+    "neon colours, heavy filters or gold lettering",
+    "deformed, duplicated or floating shoes"
+  ],
+  "check_before_output": [
+    "Logo is identical to REF A",
+    "Each shoe is identical to its reference",
+    "Every word is spelled correctly",
+    "Shoe, text and logo do not overlap"
+  ]
+}

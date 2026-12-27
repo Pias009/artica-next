@@ -1,0 +1,90 @@
+{
+  "task": "Create one finished social media image for Chime Long, a wholesale footwear maker. Event: Lunar New Year, Year of the Goat (Saturday, February 6, 2027).",
+  "output": {
+    "images": 1,
+    "aspect_ratio": "1:1",
+    "size_px": "1080 x 1080",
+    "finish": "photorealistic, edge to edge, no border"
+  },
+  "reference_images": {
+    "REF A": "The official Chime Long logo. Copy it exactly.",
+    "REF B": "Scarlet, women's bow pump. The real product. Copy it exactly.",
+    "REF C": "Layout guide. Use it only for the position and size of the shoe, text and logo. Replace its flat background with the scene below."
+  },
+  "products": [
+    {
+      "ref": "REF B",
+      "name": "Scarlet",
+      "position": "left edge at 8% of image width, top of the shoe at 52% of image height, about 64% of image width",
+      "must_match": [
+        "red crinkle patent upper",
+        "thin red bound topline",
+        "small red bow at the toe",
+        "softly squared toe",
+        "low flared block heel in the same red"
+      ]
+    }
+  ],
+  "product_rules": "Keep the exact shape, proportions, colours, materials, stitching, hardware and sole of each reference shoe. Show one shoe per style, facing the same way as its reference. Do not mirror it. Do not add, remove or redesign any part. Leave the shoes free of any brand name or logo.",
+  "scene": {
+    "setting": "A small still life of layered cut paper on a white tabletop: a branch of plum blossom in white, blush and a little red paper curving in from the upper right, and one small folded white paper goat standing low at the right. The red pump stands in front on the white surface.",
+    "event_focus": "Lunar New Year 2027, Year of the Goat, through paper-cut craft. Mostly white with red only in the shoe and a few blossoms. No lanterns, coins, dragons, zodiac wheel or Chinese lettering other than the logo.",
+    "props": [
+      "paper plum blossom branch",
+      "one small folded white paper goat, clearly a goat with short curved horns"
+    ],
+    "light": "Bright, even studio daylight with soft paper shadows",
+    "camera": "Straight side view just above table height, 85mm look, deep focus on the shoe"
+  },
+  "colour": {
+    "mood": [
+      "#FFFFFF",
+      "#F7ECF0"
+    ],
+    "accent": "#922741, used only for the eyebrow and the italic words",
+    "look": "calm, clean, bright, gentle saturation, true product colour"
+  },
+  "text_in_image": [
+    {
+      "role": "eyebrow",
+      "text": "Lunar New Year · Year of the Goat",
+      "style": "Inter semibold, #922741, about 30 px"
+    },
+    {
+      "role": "headline",
+      "text": "A bright year, step by step.",
+      "style": "Source Serif 4 semibold, #121416, about 96 px, sentence case, two lines. The words 'step by step.' sit on line two in italic, #922741"
+    },
+    {
+      "role": "supporting line",
+      "text": "Warm wishes from our team in Guangzhou.",
+      "style": "Inter regular, #4B5157, about 36 px"
+    },
+    {
+      "role": "website, bottom left",
+      "text": "chimelongshoes.com",
+      "style": "Inter regular, #5F656B, about 26 px"
+    }
+  ],
+  "text_rules": "Render only these lines, spelled exactly as written, once each. Eyebrow, headline and supporting line go in the calm, pale upper area, left aligned. The remaining lines go small at the bottom left, level with the logo. Keep every line clear of the shoes and props. No shadows, outlines, glow or other fonts. Leave an 8% margin on every side.",
+  "logo": {
+    "use": "REF A",
+    "position": "bottom right, inside the margin",
+    "width": "about 18% of image width",
+    "rules": "Reproduce REF A exactly: the purple characters 昌喆隆, the purple words CHIME LONG, two red flowers with glowing yellow centres, one red and one purple curved line. Same colours, shapes and proportions. Place it flat, facing the viewer, on a plain white or very pale area with clear space around it. Do not redraw, recolour, crop, tilt or add effects. Show it once."
+  },
+  "avoid": [
+    "any other brand name or logo",
+    "prices, discounts, 'sale' or 'buy now'",
+    "extra text, badges or watermarks",
+    "certification marks or temperature claims",
+    "neon colours, heavy filters or gold lettering",
+    "deformed, duplicated or floating shoes"
+  ],
+  "check_before_output": [
+    "Logo is identical to REF A",
+    "Each shoe is identical to its reference",
+    "Every word is spelled correctly",
+    "Shoe, text and logo do not overlap"
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "task": "Create one finished social media image for Chime Long, a wholesale footwear maker. Event: New Year 2027 (Friday, January 1, 2027).",
+  "output": {
+    "images": 1,
+    "aspect_ratio": "4:5",
+    "size_px": "1080 x 1350",
+    "finish": "photorealistic, edge to edge, no border"
+  },
+  "reference_images": {
+    "REF A": "The official Chime Long logo. Copy it exactly.",
+    "REF B": "Zinnia, women's zip sneaker. The real product. Copy it exactly.",
+    "REF C": "Layout guide. Use it only for the position and size of the shoe, text and logo. Replace its flat background with the scene below."
+  },
+  "products": [
+    {
+      "ref": "REF B",
+      "name": "Zinnia",
+      "position": "left edge at 13% of image width, top of the shoe at 53% of image height, about 74% of image width",
+      "must_match": [
+        "magenta smooth leather upper",
+        "one broad white diagonal stripe panel on the side",
+        "bright green heel tab",
+        "silver side zip with metal puller",
+        "white laces",
+        "tan rubber cupsole with fine horizontal grooves"
+      ]
+    }
+  ],
+  "product_rules": "Keep the exact shape, proportions, colours, materials, stitching, hardware and sole of each reference shoe. Show one shoe per style, facing the same way as its reference. Do not mirror it. Do not add, remove or redesign any part. Leave the shoes free of any brand name or logo.",
+  "scene": {
+    "setting": "An empty pale oak shop shelf against a warm white plaster wall, early on the first morning of the year. One sneaker is the only thing standing on the shelf, so the empty space around it reads as room for a new range.",
+    "event_focus": "Fresh start: clean empty shelf, first morning light. No fireworks, confetti, champagne or clocks.",
+    "props": [
+      "one plain white shoebox without print, partly visible behind the shoe"
+    ],
+    "light": "Soft low morning daylight from the left, long gentle shadow to the right",
+    "camera": "Eye level with the shelf, straight side view, 70mm look, shoe fully sharp"
+  },
+  "colour": {
+    "mood": [
+      "#FFFFFF",
+      "#F5F5F2"
+    ],
+    "accent": "#984080, used only for the eyebrow and the italic words",
+    "look": "calm, clean, bright, gentle saturation, true product colour"
+  },
+  "text_in_image": [
+    {
+      "role": "eyebrow",
+      "text": "New Year 2027",
+      "style": "Inter semibold, #984080, about 30 px"
+    },
+    {
+      "role": "headline",
+      "text": "New year, new shelves.",
+      "style": "Source Serif 4 semibold, #121416, about 96 px, sentence case, two lines. The words 'new shelves.' sit on line two in italic, #984080"
+    },
+    {
+      "role": "supporting line",
+      "text": "A magenta leather sneaker for spring.",
+      "style": "Inter regular, #4B5157, about 36 px"
+    },
+    {
+      "role": "terms, bottom left",
+      "text": "300 pairs MOQ · 12 per case · US 5–10",
+      "style": "Inter semibold, #121416, about 26 px"
+    },
+    {
+      "role": "website, bottom left",
+      "text": "chimelongshoes.com",
+      "style": "Inter regular, #5F656B, about 26 px"
+    }
+  ],
+  "text_rules": "Render only these lines, spelled exactly as written, once each. Eyebrow, headline and supporting line go in the calm, pale upper area, left aligned. The remaining lines go small at the bottom left, level with the logo. Keep every line clear of the shoes and props. No shadows, outlines, glow or other fonts. Leave an 8% margin on every side.",
+  "logo": {
+    "use": "REF A",
+    "position": "bottom right, inside the margin",
+    "width": "about 18% of image width",
+    "rules": "Reproduce REF A exactly: the purple characters 昌喆隆, the purple words CHIME LONG, two red flowers with glowing yellow centres, one red and one purple curved line. Same colours, shapes and proportions. Place it flat, facing the viewer, on a plain white or very pale area with clear space around it. Do not redraw, recolour, crop, tilt or add effects. Show it once."
+  },
+  "avoid": [
+    "any other brand name or logo",
+    "prices, discounts, 'sale' or 'buy now'",
+    "extra text, badges or watermarks",
+    "certification marks or temperature claims",
+    "neon colours, heavy filters or gold lettering",
+    "deformed, duplicated or floating shoes"
+  ],
+  "check_before_output": [
+    "Logo is identical to REF A",
+    "Each shoe is identical to its reference",
+    "Every word is spelled correctly",
+    "Shoe, text and logo do not overlap"
+  ]
+}

@@ -43,7 +43,7 @@ export function Coupons({ list }: { list: Row[] }) {
   return (
     <div className="grid gap-4 lg:grid-cols-3">
       <Card className="lg:self-start">
-        <CardHead title="New coupon" sub="Opens the business planner" />
+        <CardHead title="New coupon" sub="Opens the business planner for buyers with a Won inquiry" />
         <form
           className="mt-4 grid gap-3"
           onSubmit={(e) => {

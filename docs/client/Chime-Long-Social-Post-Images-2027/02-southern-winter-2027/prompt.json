@@ -1,0 +1,96 @@
+{
+  "task": "Create one finished social media image for Chime Long, a wholesale footwear maker. Event: Southern winter order date (Bulk orders confirmed by February 2, 2027).",
+  "output": {
+    "images": 1,
+    "aspect_ratio": "4:5",
+    "size_px": "1080 x 1350",
+    "finish": "photorealistic, edge to edge, no border"
+  },
+  "reference_images": {
+    "REF A": "The official Chime Long logo. Copy it exactly.",
+    "REF B": "Nord, men's leather lace-up boot. The real product. Copy it exactly.",
+    "REF C": "Layout guide. Use it only for the position and size of the shoe, text and logo. Replace its flat background with the scene below."
+  },
+  "products": [
+    {
+      "ref": "REF B",
+      "name": "Nord",
+      "position": "left edge at 17% of image width, top of the shoe at 41% of image height, about 66% of image width",
+      "must_match": [
+        "black full-grain leather upper",
+        "grey wool herringbone padded collar in three quilted rows",
+        "long black side zip with metal puller",
+        "black speckled laces through metal eyelets and hooks",
+        "cream welt stitching",
+        "black rubber lug outsole",
+        "heel pull loop"
+      ]
+    }
+  ],
+  "product_rules": "Keep the exact shape, proportions, colours, materials, stitching, hardware and sole of each reference shoe. Show one shoe per style, facing the same way as its reference. Do not mirror it. Do not add, remove or redesign any part. Leave the shoes free of any brand name or logo.",
+  "scene": {
+    "setting": "A flat slab of dark natural stone with a thin edge of frost, set in front of soft, far-off snow-dusted mountains under a pale blue-grey sky. Calm early winter morning in the southern hemisphere.",
+    "event_focus": "The first cold morning of a southern winter. The mood is planning ahead, quiet and clear.",
+    "props": [
+      "a light dusting of frost on the stone, none on the boot"
+    ],
+    "light": "Cool, even overcast daylight; shadows lifted so the black leather grain stays visible",
+    "camera": "Low three-quarter height, side view with the toe pointing left as in REF B, 85mm look, background softly out of focus"
+  },
+  "colour": {
+    "mood": [
+      "#E8EFF2",
+      "#D5E3EA"
+    ],
+    "accent": "#2D5D6F, used only for the eyebrow and the italic words",
+    "look": "calm, clean, bright, gentle saturation, true product colour"
+  },
+  "text_in_image": [
+    {
+      "role": "eyebrow",
+      "text": "Southern winter 2027",
+      "style": "Inter semibold, #2D5D6F, about 30 px"
+    },
+    {
+      "role": "headline",
+      "text": "Your winter starts in June.",
+      "style": "Source Serif 4 semibold, #121416, about 96 px, sentence case, two lines. The words 'in June.' sit on line two in italic, #2D5D6F"
+    },
+    {
+      "role": "supporting line",
+      "text": "Confirm bulk by February 2 for shelves in mid-April.",
+      "style": "Inter regular, #4B5157, about 36 px"
+    },
+    {
+      "role": "terms, bottom left",
+      "text": "300 pairs MOQ · 12 per case · US 7–13",
+      "style": "Inter semibold, #121416, about 26 px"
+    },
+    {
+      "role": "website, bottom left",
+      "text": "chimelongshoes.com",
+      "style": "Inter regular, #5F656B, about 26 px"
+    }
+  ],
+  "text_rules": "Render only these lines, spelled exactly as written, once each. Eyebrow, headline and supporting line go in the calm, pale upper area, left aligned. The remaining lines go small at the bottom left, level with the logo. Keep every line clear of the shoes and props. No shadows, outlines, glow or other fonts. Leave an 8% margin on every side.",
+  "logo": {
+    "use": "REF A",
+    "position": "bottom right, inside the margin",
+    "width": "about 18% of image width",
+    "rules": "Reproduce REF A exactly: the purple characters 昌喆隆, the purple words CHIME LONG, two red flowers with glowing yellow centres, one red and one purple curved line. Same colours, shapes and proportions. Place it flat, facing the viewer, on a plain white or very pale area with clear space around it. Do not redraw, recolour, crop, tilt or add effects. Show it once."
+  },
+  "avoid": [
+    "any other brand name or logo",
+    "prices, discounts, 'sale' or 'buy now'",
+    "extra text, badges or watermarks",
+    "certification marks or temperature claims",
+    "neon colours, heavy filters or gold lettering",
+    "deformed, duplicated or floating shoes"
+  ],
+  "check_before_output": [
+    "Logo is identical to REF A",
+    "Each shoe is identical to its reference",
+    "Every word is spelled correctly",
+    "Shoe, text and logo do not overlap"
+  ]
+}
