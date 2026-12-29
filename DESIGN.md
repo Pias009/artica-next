@@ -203,10 +203,13 @@ Hero → The FW26 range → Built for real winters (cold test + Look closer) →
 - Keep wholesale facts (MOQ, case pack, size run, lead time) one glance away.
 - Give motion to a few moments and keep the rest still; reduced-motion users get the finished state.
 
+### The contact page is its own room
+`/contact` is the one page with liquid glass and no season theme (`contact.css`, `[data-season-free]`): clear drops drift behind frosted panes in the logo's purple and coral. It has one job, a sent inquiry: a road beside the form (`Roadmap`) shows the way, and one of our boots walks it as the buyer picks, types and sends. The form comes first, only the email is required, and the page's other buttons lead back to the form with the choice already made. The floating inquiry button, the footer's email card and the season card all step aside there. Say only what is true: no countdowns, counts or reviews made up to push.
+
 ### Wholesale, not retail
 Every section speaks in cases, pairs, size runs, pallets, samples and lead times. Words like "shop", "buy", "cart" and prices never appear.
 
 ### Don't:
-- Don't use glass panels, monospace "spec" labels, bracketed tags or uppercase headlines.
+- Don't use glass panels (the contact page is the exception), monospace "spec" labels, bracketed tags or uppercase headlines.
 - Don't put borders around cards or nest cards.
 - Don't add prices, ratings, carts or invented certifications, customers or store photos.

@@ -147,7 +147,7 @@ export function SampleRequest() {
               ))}
             </div>
           </div>
-          <ul className="mt-6 grid gap-2 text-[15px] text-ink-2">
+          <ul className="loop-points mt-6 grid gap-2 text-[15px] text-ink-2">
             <li className="flex items-center gap-2.5">
               <Icon name="sample" className="size-[18px] text-glacier" /> <Txt k="point1" label="Point 1">Mid-run size by default; tell us any size in the notes</Txt>
             </li>

@@ -71,7 +71,7 @@ export function PrivateLabel() {
             </p>
           </div>
 
-          <ul className="mt-7 grid gap-3">
+          <ul className="loop-points mt-7 grid gap-3">
             {POINTS.map((t, i) => (
               <li key={t} className="flex items-start gap-3 text-[16px]">
                 <span className="mt-0.5 grid size-6 flex-none place-items-center rounded-full bg-white text-ink">
@@ -85,7 +85,7 @@ export function PrivateLabel() {
           <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
             <button
               type="button"
-              className="btn btn-dark"
+              className="btn btn-dark loop-sheen"
               onClick={() => openDrawer("Private label brand", undefined, typed ? `Private label brand name: ${brand.trim()}` : undefined, "private_label", "brand")}
             >
               {typed ? fill(words(HOME_LABELS)["brand-get"], { brand: brand.trim() }) : <Txt k="button" label="Button">Get private-label pricing</Txt>}
@@ -123,11 +123,11 @@ export function PrivateLabel() {
           </div>
 
           {/* brief → sample → bulk */}
-          <ol className="relative mx-[clamp(12px,3vw,72px)] grid grid-cols-3 gap-1 sm:gap-2 rounded-card bg-white/70 p-2 backdrop-blur-sm md:mx-0">
+          <ol className="loop-steps relative mx-[clamp(12px,3vw,72px)] grid grid-cols-3 gap-1 sm:gap-2 rounded-card bg-white/70 p-2 backdrop-blur-sm md:mx-0">
             {STEPS.map(([title, text], i) => (
               <li key={title} className="rounded-[10px] px-2 py-2.5 first:bg-white sm:px-3">
                 <p className="flex items-center gap-1.5 text-[14px] font-semibold">
-                  <span className="grid size-5 place-items-center rounded-full bg-ink text-[11px] text-white tabular-nums">{i + 1}</span>
+                  <span className="step-mark grid size-5 place-items-center rounded-full bg-ink text-[11px] text-white tabular-nums">{i + 1}</span>
                   <Txt k={`step${i + 1}.name`} label={`Step ${i + 1}: title`}>{title}</Txt>
                 </p>
                 <Txt as="p" k={`step${i + 1}.text`} label={`Step ${i + 1}: text`} className="mt-1 text-[12px] leading-snug text-muted">{text}</Txt>

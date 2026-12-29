@@ -55,7 +55,8 @@ export function Footer() {
   const cta = w["show-cta"] !== "off" && (w.cta || w["cta-em"]);
   return (
     <footer id="footer" className="mt-sec">
-      <div className="bg-tile px-(--shell-pad) py-10 sm:py-16">
+      {/* no strip on the pages where the card steps aside */}
+      <div className="bg-tile px-(--shell-pad) py-10 has-[>.wrap:empty]:hidden sm:py-16">
         <div className="wrap">
           <DeskContact />
         </div>
@@ -85,7 +86,7 @@ export function Footer() {
                       {main && (
                         <Link
                           href={main.href}
-                          className="group inline-flex min-h-12 items-center gap-2.5 rounded-full bg-ink px-6 text-[15px] font-semibold text-white shadow-[0_14px_30px_-16px_rgb(18_20_22/.6)] transition-[transform,background-color] duration-300 hover:-translate-y-0.5 hover:bg-brand motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                          className="loop-sheen group inline-flex min-h-12 items-center gap-2.5 rounded-full bg-ink px-6 text-[15px] font-semibold text-white shadow-[0_14px_30px_-16px_rgb(18_20_22/.6)] transition-[transform,background-color] duration-300 hover:-translate-y-0.5 hover:bg-brand motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                         >
                           {main.label}
                           <Icon name="arrow" className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none" />
@@ -231,7 +232,7 @@ export function Footer() {
             <div className="wrap mt-6 mb-4 overflow-hidden sm:mb-6">
               <FooterWordmark
                 text={w.wordmark}
-                className="pointer-events-none flex justify-center bg-linear-to-b from-ink/[0.09] to-ink/[0.03] bg-clip-text font-headline text-[clamp(40px,8.5vw,128px)] leading-[0.95] font-bold tracking-[-0.04em] whitespace-nowrap text-transparent select-none"
+                className="loop-wordmark pointer-events-none flex justify-center bg-linear-to-b from-ink/[0.09] to-ink/[0.03] bg-clip-text font-headline text-[clamp(40px,8.5vw,128px)] leading-[0.95] font-bold tracking-[-0.04em] whitespace-nowrap text-transparent select-none"
               />
             </div>
           )}

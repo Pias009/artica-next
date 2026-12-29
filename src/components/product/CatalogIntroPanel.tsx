@@ -39,7 +39,7 @@ export function CatalogTerms() {
     { icon: "tag", text: w.chip4 },
   ] as const;
   return (
-    <ul className="mt-7 flex flex-wrap gap-2">
+    <ul className="loop-points mt-7 flex flex-wrap gap-2">
       {terms.map((t) => (
         <li key={t.icon} className="glass inline-flex h-10 items-center gap-2 rounded-full px-4 text-[13.5px] font-semibold text-ink">
           <Icon name={t.icon} className="size-4 text-brand" />

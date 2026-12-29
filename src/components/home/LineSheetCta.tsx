@@ -128,7 +128,7 @@ export function LineSheetCta() {
               placeholder={words(HOME_SHEETS)["ls-email"]}
               className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted"
             />
-            <button type="submit" className="btn btn-dark group/s">
+            <button type="submit" className="btn btn-dark loop-sheen group/s">
               <Txt k="button" label="Button">Send it to me</Txt>
               <Icon
                 name="arrow"
@@ -136,7 +136,7 @@ export function LineSheetCta() {
               />
             </button>
           </form>
-          <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+          <ul className="loop-points mt-6 flex flex-wrap gap-x-6 gap-y-2">
             {POINTS.map((t, i) => (
               <li
                 key={t}

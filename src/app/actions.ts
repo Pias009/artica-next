@@ -1,5 +1,6 @@
 "use server";
 
+import { isWant, WANTS } from "@/lib/contact-wants";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
@@ -172,9 +173,10 @@ export type ContactResult =
 const PHONE = /^\+?[\d\s().-]{6,24}$/;
 
 /**
- * "Talk to the desk" (footer, inquiry page): a work email, maybe a WhatsApp number, and what the buyer wants:
+ * "Talk to the desk" (footer, inquiry page) and the contact page's form: a work email, maybe a WhatsApp number, and what the buyer wants:
  *  - contact: stored as an inquiry ("Contact request") like any other, so it lands in Admin → Inquiries with its
  *    stages, the desk is emailed, and the buyer gets a note saying who will write and when;
+ *    The contact page adds what they asked for and a message, which go into the inquiry's note;
  *  - updates: joins the season mailing (new styles and order dates), as the line-sheet signup does.
  */
 export async function requestContact(_prev: ContactResult, formData: FormData): Promise<ContactResult> {
@@ -186,6 +188,8 @@ export async function requestContact(_prev: ContactResult, formData: FormData): 
   const phone = String(formData.get("phone") ?? "").trim().slice(0, 40);
   const company = String(formData.get("company") ?? "").trim().slice(0, 200);
   const from = String(formData.get("source") ?? "").slice(0, 200);
+  const want = formData.get("want");
+  const message = String(formData.get("message") ?? "").trim().slice(0, 1000);
   if (!EMAIL.test(email)) return { status: "error", error: "Enter a valid work email.", field: "email" };
   if (phone && !PHONE.test(phone)) return { status: "error", error: "Enter the number with its country code, e.g. +1 415 555 0134.", field: "phone" };
   if (!contact && !updates) return { status: "error", error: "Pick at least one: a message from the desk, or email updates.", field: "want" };
@@ -211,9 +215,11 @@ export async function requestContact(_prev: ContactResult, formData: FormData): 
     intent: "contact",
     note: [
       "Asked the trade desk to contact them directly.",
+      isWant(want) && `Asked for: ${WANTS[want].label}`,
       phone && `WhatsApp / phone: ${phone}`,
       `Email updates (new styles, order dates): ${updates ? "yes, signed up" : "no"}`,
       from && `Left on: ${from}`,
+      message && `Message: ${message}`,
     ]
       .filter(Boolean)
       .join("\n"),

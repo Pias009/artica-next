@@ -25,7 +25,7 @@ export function ProcessSteps({ steps }: { steps: Step[] }) {
           </SectionText>
         </div>
       </div>
-      <ol className="mt-10 grid gap-3 md:grid-cols-2">
+      <ol className="loop-steps mt-10 grid gap-3 md:grid-cols-2">
         {steps.map((s, i) => (
           <li key={s.photo.slug} className="group grid grid-cols-[112px_minmax(0,1fr)] items-center gap-4 rounded-card bg-tile p-2.5 pr-5 sm:grid-cols-[136px_minmax(0,1fr)]">
             <span className="relative block aspect-[4/3] overflow-hidden rounded-ph bg-photo">
@@ -41,7 +41,7 @@ export function ProcessSteps({ steps }: { steps: Step[] }) {
             </span>
             <span className="min-w-0 py-1">
               <span className="flex items-baseline gap-2.5">
-                <span className="text-[13px] font-semibold text-brand tabular-nums">{pad(i)}</span>
+                <span className="step-mark inline-block rounded-full text-[13px] font-semibold text-brand tabular-nums">{pad(i)}</span>
                 <Txt k={`title-${s.photo.slug}`} label={`Step ${i + 1}: name`} className="text-[16px] font-semibold">
                   {s.title}
                 </Txt>

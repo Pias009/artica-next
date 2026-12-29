@@ -1,6 +1,7 @@
 "use client";
 
 import clsx from "clsx";
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useKai } from "../assistant/kai";
 import { InDock, useDockHold } from "../Dock";
@@ -22,6 +23,8 @@ const snapshot = () => `${document.documentElement.dataset.season ?? ""}|${read(
 const INTRO_KEY = "cl-season-intro";
 /** How long the page settles before the card drops in (after the browser goes idle), in ms. */
 const INTRO_DELAY = 1100;
+/** The contact page wears no season (contact.css), so neither the card nor the switch shows there. */
+const SEASON_FREE = "/contact";
 /** Seconds the card waits before folding itself away; hover or keyboard use holds it. */
 const AUTO_FOLD = 9;
 
@@ -59,6 +62,7 @@ function DockFace({ season }: { season: SeasonTheme }) {
  */
 export function SeasonDock() {
   const uid = useId();
+  const pathname = usePathname();
   const [shown, mode] = useSyncExternalStore(onSeason, snapshot, () => "|auto").split("|");
   const season = isSeason(shown) ? SEASONS[shown] : null;
   const country = useCountryName();
@@ -93,7 +97,7 @@ export function SeasonDock() {
     let t: ReturnType<typeof setTimeout> | undefined;
     const cancel = whenIdle(() => {
       t = setTimeout(() => {
-        if (useUI.getState().drawerOpen || useKai.getState().open) return setPhase("docked");
+        if (window.location.pathname === SEASON_FREE || useUI.getState().drawerOpen || useKai.getState().open) return setPhase("docked");
         markSeen();
         setPhase("intro");
       }, INTRO_DELAY);
@@ -217,7 +221,7 @@ export function SeasonDock() {
     };
   }, [open]);
 
-  if (!season) return null;
+  if (!season || pathname === SEASON_FREE) return null;
 
   const choose = (id: SeasonId | "auto") => {
     setBusy(id);

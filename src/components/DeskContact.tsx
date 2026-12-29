@@ -20,8 +20,8 @@ import { FOOTER_BLOCK } from "@/lib/home-sections";
  */
 export function DeskContact({ where = "footer" }: { where?: "footer" | "page" }) {
   const pathname = usePathname();
-  // the inquiry page has its own copy; /send-inquiry is this same ask, so the footer's would repeat it
-  if (where === "footer" && (pathname === "/inquiry" || pathname === "/send-inquiry")) return null;
+  // the inquiry page has its own copy; /send-inquiry and /contact are this same ask, so the footer's would repeat it
+  if (where === "footer" && (pathname === "/inquiry" || pathname === "/send-inquiry" || pathname === "/contact")) return null;
   return (
     <SectionScope id={FOOTER_BLOCK.id}>
       <Box source={pathname} />

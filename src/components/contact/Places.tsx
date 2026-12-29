@@ -1,71 +1,82 @@
-"use client";
-
 import clsx from "clsx";
-import { useState } from "react";
+import Link from "next/link";
+import type { ReactNode } from "react";
 import { Icon, type IconName } from "../Icon";
 import { Txt } from "../ui/Txt";
+import { AnimatedLogo } from "./AnimatedLogo";
+import { AskLink } from "./AskLink";
 
 export type Place = { city: string; type: string; address: string; notes: string; hours: string; icon: IconName };
 
-/** The three places as a switcher. Every panel stays in the page (hidden), so the admin panel finds all its words. */
+const LINK = "inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold underline-offset-4 hover:underline";
+
+/** Each place ends in its own next step. In the order of the page's PLACES. */
+const ACTIONS: ReactNode[] = [
+  <AskLink key="visit" want="visit" className="btn lq-btn">
+    <Txt k="hub-1-cta" label="Place 1: button" className="relative">
+      Ask for a visit
+    </Txt>
+    <Icon name="arrow" className="relative" />
+  </AskLink>,
+  <Link key="tour" href="/meet" className={LINK}>
+    <Txt k="hub-2-cta" label="Place 2: link">
+      Book a factory tour
+    </Txt>
+    <Icon name="arrow" className="size-4" />
+  </Link>,
+  <Link key="shipping" href="/shipping" className={LINK}>
+    <Txt k="hub-3-cta" label="Place 3: link">
+      See how we ship
+    </Txt>
+    <Icon name="arrow" className="size-4" />
+  </Link>,
+];
+
+/** The three places, all in view: the showroom buyers can visit, under its sign, is the large one. */
 export function Places({ places }: { places: Place[] }) {
-  const [active, setActive] = useState(0);
   return (
-    <div className="grid gap-3.5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
-      <div className="grid gap-3.5">
-        {places.map((p, i) => (
-          <button
-            key={p.city}
-            type="button"
-            aria-pressed={active === i}
-            aria-controls={`place-${i}`}
-            onClick={() => setActive(i)}
-            className={clsx(
-              "group flex min-h-20 cursor-pointer items-center gap-4 rounded-card p-5 text-left transition-colors duration-300",
-              active === i ? "bg-ink text-white" : "bg-tile hover:bg-chip-hover",
+    <ul className="grid gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:grid-rows-2">
+      {places.map((p, i) => {
+        const main = i === 0;
+        return (
+          <li key={p.city} data-lq-light className={clsx("lq flex flex-col items-start", main ? "p-[clamp(24px,3.4vw,44px)] lg:row-span-2" : "p-[clamp(22px,2.4vw,32px)]")}>
+            {main && (
+              <div className="mb-9 w-full max-w-[460px]">
+                <AnimatedLogo />
+              </div>
             )}
-          >
-            <span
-              className={clsx(
-                "grid size-12 flex-none place-items-center rounded-full transition-transform duration-300 motion-safe:group-hover:scale-110",
-                active === i ? "bg-white text-brand" : "bg-white text-ink",
-              )}
+            <Txt
+              as="h3"
+              k={`hub-${i + 1}-name`}
+              label={`Place ${i + 1}: name`}
+              className={clsx("font-headline font-semibold", main ? "mt-auto text-[clamp(28px,3vw,38px)] leading-[1.1]" : "text-[22px] leading-tight")}
             >
-              <Icon name={p.icon} className="size-5" />
-            </span>
-            <Txt k={`hub-${i + 1}-name`} label={`Place ${i + 1}: name`} className="flex-1 text-[17px] font-semibold">
               {p.city}
             </Txt>
-            <Icon name="arrow" className={clsx("size-4 transition-transform duration-300", active === i && "translate-x-1")} />
-          </button>
-        ))}
-      </div>
-
-      {places.map((p, i) => (
-        <div
-          key={p.city}
-          id={`place-${i}`}
-          hidden={active !== i}
-          className="relative overflow-hidden rounded-shell bg-brand-soft p-[clamp(24px,4vw,48px)] motion-safe:animate-rise-in"
-        >
-          <Icon name={p.icon} className="pointer-events-none absolute -right-8 -bottom-10 size-56! stroke-[0.6] text-brand/15" />
-          <Txt as="p" k={`hub-${i + 1}-type`} label={`Place ${i + 1}: what it's for`} className="text-[13.5px] font-semibold text-brand">
-            {p.type}
-          </Txt>
-          <Txt as="p" k={`hub-${i + 1}-address`} label={`Place ${i + 1}: address`} className="mt-3 max-w-[18ch] font-headline text-[clamp(28px,3.2vw,40px)] leading-[1.1] font-semibold">
-            {p.address}
-          </Txt>
-          <Txt as="p" k={`hub-${i + 1}-notes`} label={`Place ${i + 1}: notes`} className="mt-4 max-w-[40ch] text-[16px] text-ink-2">
-            {p.notes}
-          </Txt>
-          <p className="relative mt-8 inline-flex min-h-11 items-center gap-2.5 rounded-full bg-white px-5 text-[14px]">
-            <Icon name="clock" className="size-4 text-muted" />
-            <Txt k={`hub-${i + 1}-hours`} label={`Place ${i + 1}: hours`}>
-              {p.hours}
+            <Txt as="p" k={`hub-${i + 1}-type`} label={`Place ${i + 1}: what it's for`} className={clsx("font-semibold text-brand", main ? "mt-2 text-[16px]" : "mt-1.5 text-[14.5px]")}>
+              {p.type}
             </Txt>
-          </p>
-        </div>
-      ))}
-    </div>
+            <Txt as="p" k={`hub-${i + 1}-notes`} label={`Place ${i + 1}: notes`} className={clsx("max-w-[44ch] text-ink-2", main ? "mt-3 text-[18px]" : "mt-2 text-[16px]")}>
+              {p.notes}
+            </Txt>
+            <ul className={clsx("grid gap-2 text-[15px]", main ? "mt-5" : "mt-4 mb-3")}>
+              <li className="flex items-center gap-2.5">
+                <Icon name="pin" className="size-4 text-muted" />
+                <Txt k={`hub-${i + 1}-address`} label={`Place ${i + 1}: address`}>
+                  {p.address}
+                </Txt>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Icon name="clock" className="size-4 text-muted" />
+                <Txt k={`hub-${i + 1}-hours`} label={`Place ${i + 1}: hours`}>
+                  {p.hours}
+                </Txt>
+              </li>
+            </ul>
+            <div className={main ? "mt-7" : "mt-auto"}>{ACTIONS[i]}</div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

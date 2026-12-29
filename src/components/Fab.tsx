@@ -71,7 +71,7 @@ export function Fab() {
   }, [still]);
 
   const w = words(FLOATING);
-  if (w["show-inquiry"] === "off" || pathname === "/inquiry" || pathname === "/send-inquiry") return null;
+  if (w["show-inquiry"] === "off" || pathname === "/inquiry" || pathname === "/send-inquiry" || pathname === "/contact") return null;
 
   return (
     <InDock slot="inquiry">

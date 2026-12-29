@@ -87,7 +87,7 @@ export function RetailMerchandisingBanner() {
             The range worn on city streets, to help you picture it in your windows.
           </SectionText>
 
-          <ul data-points className="mt-7 max-w-[420px] divide-y divide-ink/8 border-y border-ink/8">
+          <ul data-points className="loop-points mt-7 max-w-[420px] divide-y divide-ink/8 border-y border-ink/8">
             {POINTS.map((pt, i) => (
               <li key={pt.title} data-point className="flex items-center gap-3.5 py-3.5">
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-brand shadow-[0_6px_14px_-8px_rgb(18_20_22/.35)]">

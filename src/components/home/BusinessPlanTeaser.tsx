@@ -104,7 +104,7 @@ export function BusinessPlanTeaser() {
         <div className="grid gap-3.5">
           <div data-deco="card" className="rounded-shell bg-ink p-[clamp(20px,3vw,32px)] text-white">
             <Txt as="p" k="box" label="Dark box: label" className="text-[14px] font-semibold text-white/65">Plan it with numbers</Txt>
-            <ul className="mt-3 grid gap-2.5 text-[15px]">
+            <ul className="loop-points mt-3 grid gap-2.5 text-[15px]">
               {[
                 "When to order, for your country",
                 "What to order, for your budget",

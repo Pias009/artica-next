@@ -171,7 +171,7 @@ export function HowItShips() {
         }
         sub={`Each pair has its own box, ${PACK} boxed pairs fill a mixed-size case, and the cases travel on pallets.`}
       />
-      <ol className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">
+      <ol className="loop-steps grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">
         {STEPS.map((s, i) => {
           const Scene = s.scene;
           return (
@@ -180,13 +180,13 @@ export function HowItShips() {
                 <Scene />
                 {i < STEPS.length - 1 && (
                   <span className="absolute top-1/2 -right-3 hidden size-6 -translate-y-1/2 place-items-center rounded-full bg-white shadow-soft lg:grid">
-                    <svg viewBox="0 0 24 24" className="size-3.5 fill-none stroke-ink stroke-2">
+                    <svg viewBox="0 0 24 24" className="step-arrow size-3.5 fill-none stroke-ink stroke-2">
                       <path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </span>
                 )}
               </div>
-              <Txt as="p" k={`${s.id}.figure`} label={`${s.id}: figure`} className="mt-4 text-[26px] leading-none sm:mt-5 sm:text-[32px] font-semibold tracking-[-0.03em] text-glacier tabular-nums">{s.n}</Txt>
+              <Txt as="p" k={`${s.id}.figure`} label={`${s.id}: figure`} className="step-word mt-4 text-[26px] leading-none sm:mt-5 sm:text-[32px] font-semibold tracking-[-0.03em] text-glacier tabular-nums">{s.n}</Txt>
               <Txt as="h3" k={`${s.id}.name`} label={`${s.id}: title`} className="mt-2 text-[16px] leading-snug font-semibold tracking-[-0.01em] sm:text-[18px] sm:leading-normal">{s.title}</Txt>
               <Txt as="p" k={`${s.id}.text`} label={`${s.id}: text`} className="mt-1 text-[14px] leading-snug text-ink-2 sm:text-[15px] sm:leading-normal">{s.text}</Txt>
               {s.id === "case" && (

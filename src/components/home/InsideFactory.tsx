@@ -57,7 +57,7 @@ export function ShowroomVisit() {
           }
           sub="Every style in the range on one floor, so a buying trip takes a day."
         />
-        <ul className="mt-6 grid gap-3 text-[15px] text-ink-2">
+        <ul className="loop-points mt-6 grid gap-3 text-[15px] text-ink-2">
           {[
             ["see", "Handle every style and check the leather and the build."],
             ["team", "Meet the team that develops your samples and checks your order."],
@@ -71,7 +71,7 @@ export function ShowroomVisit() {
             </li>
           ))}
         </ul>
-        <OpenInquiryButton className="btn btn-dark mt-7">
+        <OpenInquiryButton className="btn btn-dark loop-sheen mt-7">
           <Txt k="cta" label="Button">
             Book a showroom visit
           </Txt>{" "}

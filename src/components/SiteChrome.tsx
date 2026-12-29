@@ -7,6 +7,7 @@ import { Header } from "./Header";
 import { AskBox } from "./inquiry/AskInquiry";
 import { InquiryDrawer } from "./inquiry/InquiryDrawer";
 import { JsonLd } from "./JsonLd";
+import { LoopLife } from "./LoopLife";
 import { MarketingTags } from "./MarketingTags";
 import { QuickView } from "./product/QuickView";
 import { SeasonBackground } from "./season/SeasonBackground";
@@ -106,6 +107,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       {/* the floating buttons' shared row; Fab, Kai and the season switch render into it */}
       <FloatDock />
       <DockState />
+      <LoopLife />
       <Fab />
       <AskBox />
       <KaiLauncher />

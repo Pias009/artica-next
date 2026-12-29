@@ -7,7 +7,7 @@ export function Badge({ badge, className }: { badge?: Product["badge"]; classNam
   return (
     <span
       className={clsx(
-        "rounded-full bg-white px-2.5 py-1 text-[12px] font-semibold",
+        "loop-badge rounded-full bg-white px-2.5 py-1 text-[12px] font-semibold",
         badgeTone(badge) === "new" ? "text-brand" : "text-brand-red",
         className,
       )}

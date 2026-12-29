@@ -148,7 +148,7 @@ export function BuyBox({ id }: { id: string }) {
             {w.added}
           </button>
         )}
-        <button type="button" onClick={send} disabled={!picked.length} className="btn btn-dark h-12">
+        <button type="button" onClick={send} disabled={!picked.length} className="btn btn-dark loop-sheen h-12">
           {w.send} <Icon name="arrow" className="size-4" />
         </button>
       </div>

@@ -289,11 +289,11 @@ export function Header() {
         <p className="py-1.5 text-center max-sm:text-left">
           {messages.map(({ k, from }, i) => (
             <span key={k} className={i ? from : undefined}>
-              {i > 0 && <span className="mx-2.5 text-white/50">✦</span>} {(bar as Record<string, string>)[k]}
+              {i > 0 && <span aria-hidden="true" className="loop-star mx-2.5 inline-block opacity-50">✦</span>} {(bar as Record<string, string>)[k]}
             </span>
           ))}
         </p>
-        <div className="justify-self-end">
+        <div data-season-ui className="justify-self-end">
           <SeasonSwitcher />
         </div>
       </div>}

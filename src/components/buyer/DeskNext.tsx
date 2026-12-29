@@ -31,7 +31,7 @@ export function DeskNext({ at }: { at: keyof typeof DESK_NEXT }) {
         <div className="flex flex-col items-center gap-x-6 gap-y-1.5 sm:flex-row lg:flex-col">
           {next ? (
             <>
-              <Link href={next.href} className="btn btn-dark max-sm:w-full">
+              <Link href={next.href} className="btn btn-dark loop-sheen max-sm:w-full">
                 <Txt k="cta" label="Button: next page">
                   {next.cta}
                 </Txt>{" "}
@@ -41,7 +41,7 @@ export function DeskNext({ at }: { at: keyof typeof DESK_NEXT }) {
             </>
           ) : (
             <>
-              <SendPlanButton className="btn btn-dark max-sm:w-full" />
+              <SendPlanButton className="btn btn-dark loop-sheen max-sm:w-full" />
               <Link href="/buyer-desk" className={QUIET}>
                 <Txt k="cta" label="Button: back to the desk">
                   Back to the buyer desk

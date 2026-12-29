@@ -255,7 +255,7 @@ export function HeroSpotlight() {
             {copy.description}
           </p>
           <div data-hero-in="cta" className="mt-9 flex flex-wrap items-center gap-3 max-lg:justify-center max-sm:mt-6 max-sm:gap-2.5">
-            <OpenInquiryButton className="group inline-flex h-12 items-center gap-2 rounded-full bg-ink px-7 text-[15px] font-semibold text-white shadow-[0_14px_30px_-14px_rgb(18_20_22/.6)] transition-[background-color,translate] duration-300 ease-soft hover:-translate-y-0.5 hover:bg-brand">
+            <OpenInquiryButton className="loop-sheen group inline-flex h-12 items-center gap-2 rounded-full bg-ink px-7 text-[15px] font-semibold text-white shadow-[0_14px_30px_-14px_rgb(18_20_22/.6)] transition-[background-color,translate] duration-300 ease-soft hover:-translate-y-0.5 hover:bg-brand">
               <Txt k="button" label="Button 1">Get wholesale pricing</Txt> <Icon name="arrow" className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
             </OpenInquiryButton>
             <a href="#styles" className="inline-flex h-12 items-center rounded-full bg-white px-6 text-[15px] font-semibold text-ink ring-1 ring-ink/15 transition-[box-shadow] duration-300 ease-soft hover:ring-ink/40">

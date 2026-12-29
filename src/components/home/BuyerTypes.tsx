@@ -326,7 +326,7 @@ export function BuyerTypes() {
                 </div>
               ))}
             </dl>
-            <ul data-swap className="mt-5 grid gap-2 border-t border-line pt-5 text-[15px]">
+            <ul data-swap className="loop-points mt-5 grid gap-2 border-t border-line pt-5 text-[15px]">
               {p.perks.map((t, j) => (
                 <li key={t} className="flex items-center gap-2.5">
                   <Icon name="check" className="size-4 flex-none text-glacier" />
@@ -335,7 +335,7 @@ export function BuyerTypes() {
               ))}
             </ul>
             <div data-swap className="mt-auto pt-7">
-              <OpenInquiryButton buyerType={p.buyer} className="btn btn-dark">
+              <OpenInquiryButton buyerType={p.buyer} className="btn btn-dark loop-sheen">
                 <Txt k={`${p.key}.button`} label={`${p.tab}: button`}>{p.cta}</Txt> <Icon name="arrow" className="size-4" />
               </OpenInquiryButton>
             </div>
@@ -359,15 +359,15 @@ export function BuyerTypes() {
       />
       {/* order types */}
       <Txt as="h3" k="ways" label="'Four ways to order' heading" className="mt-10 text-[20px] font-semibold sm:mt-14 tracking-[-0.02em]">Four ways to order</Txt>
-      <ol className="mt-5 grid gap-2.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+      <ol className="loop-steps mt-5 grid gap-2.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
         {ORDER_TYPES.map((o, i) => (
           <li key={o.title} data-reveal className="relative rounded-card bg-tile p-4 max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:gap-4 sm:p-5">
             <div className="flex justify-between max-sm:items-start sm:items-center">
-              <span className="grid size-10 place-items-center rounded-full bg-white text-glacier">
+              <span className="step-mark grid size-10 place-items-center rounded-full bg-white text-glacier">
                 <Icon name={o.icon} className="size-[18px]" />
               </span>
               {i < ORDER_TYPES.length - 1 && (
-                <Icon name="arrow" className="hidden size-4 text-muted lg:block" />
+                <Icon name="arrow" className="step-arrow hidden size-4 text-muted lg:block" />
               )}
             </div>
             <div>
