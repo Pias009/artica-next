@@ -442,13 +442,17 @@ html[data-effects="off"] .rm :is(*, *::before) {
 
 /* ---- the choices ---- */
 .lq-choices {
-  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 .lq-chip {
+  --lx: 50%;
+  --ly: 50%;
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
+  overflow: hidden;
   min-height: 44px;
   align-items: center;
   border-radius: 999px;
@@ -458,56 +462,50 @@ html[data-effects="off"] .rm :is(*, *::before) {
   font-size: 15px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.3s;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 0.6s var(--lq-spring);
 }
-.lq-chip:hover {
-  background: #fff;
+/* like the send button: the brand colour wells up under the pointer, and a pick fills with ink from where it was pressed */
+.lq-chip::before,
+.lq-chip::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: var(--ly);
+  left: var(--lx);
+  width: 260%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-brand);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lq-chip::after {
+  background: var(--color-ink);
+}
+.lq-chip:has(:checked)::after {
+  transform: translate(-50%, -50%) scale(1);
 }
 .lq-chip > :last-child {
-  position: relative;
-  z-index: 2;
-  transition: color 0.25s 0.08s;
+  transition: color 0.25s;
 }
 .lq-chip:has(:checked) > :last-child {
   color: #fff;
 }
+@media (hover: hover) {
+  .lq-chip:hover::before {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .lq-chip:hover > :last-child {
+    color: #fff;
+  }
+}
+.lq-chip:active {
+  scale: 0.97 0.94;
+}
 .lq-chip:has(:focus-visible) {
   outline: 2px solid var(--color-ink);
   outline-offset: 3px;
-}
-/* until the drop is placed, the picked choice is filled in */
-.lq-choices:not([data-on]) .lq-chip:has(:checked) {
-  background: var(--color-ink);
-}
-.lq-goo {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  filter: url(#lq-goo);
-  pointer-events: none;
-}
-.lq-choices:not([data-on]) .lq-goo {
-  display: none;
-}
-.lq-lens {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: var(--w);
-  height: var(--h);
-  border-radius: 999px;
-  background: var(--color-ink);
-  transform: translate(var(--x), var(--y));
-}
-.lq-choices[data-flow] .lq-lens {
-  transition:
-    transform 0.8s var(--lq-spring),
-    width 0.8s var(--lq-spring);
-}
-.lq-choices[data-flow] .lq-lens-tail {
-  transition:
-    transform 0.5s cubic-bezier(0.5, 0, 0.2, 1) 0.07s,
-    width 0.5s cubic-bezier(0.5, 0, 0.2, 1) 0.07s;
 }
 
 /* ---- progress and send ---- */
@@ -676,7 +674,9 @@ html[data-effects="off"] .rm :is(*, *::before) {
   .lq-drop {
     animation: none;
   }
-  .lq-choices[data-flow] .lq-lens,
+  .lq-chip,
+  .lq-chip::before,
+  .lq-chip::after,
   .lq-gauge::before,
   .lq-btn,
   .lq-btn::before,
@@ -701,9 +701,6 @@ html[data-effects="off"] :is(.lq-drop, .lq-art *) {
 @media (forced-colors: active) {
   .lq {
     border: 1px solid;
-  }
-  .lq-goo {
-    display: none;
   }
   .lq-chip:has(:checked) {
     outline: 2px solid Highlight;

@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { startTransition, useActionState, useEffect, useId, useRef, useState, type FormEvent, type PointerEvent } from "react";
 import { requestContact, type ContactResult } from "@/app/actions";
 import { isWant, WANT_IDS, WANTS, type Want } from "@/lib/contact-wants";
 import { pageCopy } from "@/lib/content/live";
@@ -132,7 +132,7 @@ export function AskForm({ whatsapp }: { whatsapp: string }) {
                 What do you need?
               </Txt>
             </legend>
-            <Choices want={want} onPick={setWant} />
+            <Choices onPick={setWant} />
           </fieldset>
 
           <label htmlFor={`${uid}-message`} className="mt-6 mb-2 block text-[14px] font-semibold">
@@ -258,47 +258,18 @@ export function AskForm({ whatsapp }: { whatsapp: string }) {
   );
 }
 
-/**
- * The choices, with a drop of ink that flows to the one picked: two pills set off together and arrive apart, and the
- * goo filter joins them into one stretching drop. Real radio buttons underneath; before the script runs, and in forced
- * colours, the picked one is simply filled in.
- */
-function Choices({ want, onPick }: { want: Want; onPick: (w: Want) => void }) {
-  const box = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const place = () => {
-      const chip = el.querySelector<HTMLElement>(`[data-want="${want}"]`);
-      if (!chip) return;
-      for (const [k, v] of [["--x", chip.offsetLeft], ["--y", chip.offsetTop], ["--w", chip.offsetWidth], ["--h", chip.offsetHeight]] as const) el.style.setProperty(k, `${v}px`);
-    };
-    place();
-    el.dataset.on = "";
-    const id = requestAnimationFrame(() => (el.dataset.flow = ""));
-    const ro = new ResizeObserver(place);
-    ro.observe(el);
-    return () => {
-      cancelAnimationFrame(id);
-      ro.disconnect();
-    };
-  }, [want]);
-
+/** The choices: real radio buttons that fill like the send button, from the spot that was pressed (contact.css, .lq-chip). */
+function Choices({ onPick }: { onPick: (w: Want) => void }) {
+  // a finger has no hover to say where it will land, so the spot is set as it touches
+  const press = (e: PointerEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--lx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--ly", `${e.clientY - r.top}px`);
+  };
   return (
-    <div ref={box} className="lq-choices mt-4">
-      <svg aria-hidden="true" className="absolute size-0">
-        <filter id="lq-goo" colorInterpolationFilters="sRGB" x="-10%" y="-20%" width="120%" height="140%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="6" />
-          <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" />
-        </filter>
-      </svg>
-      <span aria-hidden="true" className="lq-goo">
-        <i className="lq-lens" />
-        <i className="lq-lens lq-lens-tail" />
-      </span>
+    <div className="lq-choices mt-4">
       {WANT_IDS.map((id) => (
-        <label key={id} data-want={id} className="lq-chip">
+        <label key={id} data-lq-light onPointerDown={press} className="lq-chip">
           <input type="radio" name="want" value={id} defaultChecked={id === "prices"} onChange={() => onPick(id)} className="sr-only" />
           <Txt k={`want-${id}`} label="Choice">
             {WANTS[id].label}
