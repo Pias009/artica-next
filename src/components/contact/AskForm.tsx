@@ -1,11 +1,12 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useId, useRef, useState, type FormEvent, type PointerEvent } from "react";
+import { startTransition, useActionState, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { requestContact, type ContactResult } from "@/app/actions";
 import { isWant, WANT_IDS, WANTS, type Want } from "@/lib/contact-wants";
 import { pageCopy } from "@/lib/content/live";
 import { tagEvent } from "@/lib/marketing/tags";
 import { Icon } from "../Icon";
+import { WaveText } from "../nav/WaveText";
 import { useScopePath, useSectionScope } from "../ui/SectionScope";
 import { Txt, TxtCatalog } from "../ui/Txt";
 import { ASK_EVENT } from "./AskLink";
@@ -132,7 +133,7 @@ export function AskForm({ whatsapp }: { whatsapp: string }) {
                 What do you need?
               </Txt>
             </legend>
-            <Choices onPick={setWant} />
+            <Choices want={want} word={(id) => t(`want-${id}`, WANTS[id].label)} onPick={setWant} />
           </fieldset>
 
           <label htmlFor={`${uid}-message`} className="mt-6 mb-2 block text-[14px] font-semibold">
@@ -239,6 +240,7 @@ export function AskForm({ whatsapp }: { whatsapp: string }) {
       <TxtCatalog
         items={[
           ...WANT_IDS.flatMap((id): [string, string, string][] => [
+            [`want-${id}`, "Choice", WANTS[id].label],
             [`hint-${id}`, `Message hint: ${WANTS[id].label}`, WANTS[id].hint],
             [`send-${id}`, `Button: ${WANTS[id].label}`, WANTS[id].send],
           ]),
@@ -258,22 +260,42 @@ export function AskForm({ whatsapp }: { whatsapp: string }) {
   );
 }
 
-/** The choices: real radio buttons that fill like the send button, from the spot that was pressed (contact.css, .lq-chip). */
-function Choices({ onPick }: { onPick: (w: Want) => void }) {
-  // a finger has no hover to say where it will land, so the spot is set as it touches
-  const press = (e: PointerEvent<HTMLElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--lx", `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty("--ly", `${e.clientY - r.top}px`);
-  };
+type Mark = { x: number; y: number; w: number };
+
+/**
+ * The choices, moving like the main nav (Header): a glass pill slides to the one pointed at and its letters ripple; when
+ * the pointer leaves, the pill goes back to the one picked. Real radio buttons underneath, marked without the pill too.
+ */
+function Choices({ want, word, onPick }: { want: Want; word: (id: Want) => string; onPick: (w: Want) => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [over, setOver] = useState<Want | null>(null);
+  const [mark, setMark] = useState<Mark | null>(null);
+  const target = over ?? want;
+
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const place = () => {
+      const chip = el.querySelector<HTMLElement>(`[data-want="${target}"]`);
+      if (chip) setMark({ x: chip.offsetLeft, y: chip.offsetTop, w: chip.offsetWidth });
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [target]);
+
   return (
-    <div className="lq-choices mt-4">
-      {WANT_IDS.map((id) => (
-        <label key={id} data-lq-light onPointerDown={press} className="lq-chip">
+    <div ref={box} className="lq-choices mt-4" onPointerLeave={() => setOver(null)}>
+      {mark && (
+        <span aria-hidden="true" className="glass-pill lq-pill" style={{ width: mark.w, transform: `translate(${mark.x}px, ${mark.y}px)` }}>
+          <span />
+        </span>
+      )}
+      {WANT_IDS.map((id, i) => (
+        <label key={id} data-want={id} onPointerEnter={(e) => e.pointerType === "mouse" && setOver(id)} className="lq-chip glass-text">
           <input type="radio" name="want" value={id} defaultChecked={id === "prices"} onChange={() => onPick(id)} className="sr-only" />
-          <Txt k={`want-${id}`} label="Choice">
-            {WANTS[id].label}
-          </Txt>
+          <WaveText text={word(id)} start={WANT_IDS.slice(0, i).reduce((sum, n) => sum + word(n).length, 0)} />
         </label>
       ))}
     </div>
