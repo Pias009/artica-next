@@ -5,7 +5,7 @@ import { requestContact, type ContactResult } from "@/app/actions";
 import { isWant, WANT_IDS, WANTS, type Want } from "@/lib/contact-wants";
 import { pageCopy } from "@/lib/content/live";
 import { tagEvent } from "@/lib/marketing/tags";
-import { Icon } from "../Icon";
+import { Icon, type IconName } from "../Icon";
 import { WaveText } from "../nav/WaveText";
 import { useScopePath, useSectionScope } from "../ui/SectionScope";
 import { Txt, TxtCatalog } from "../ui/Txt";
@@ -14,11 +14,14 @@ import { ASK_START, useAskProgress } from "./ask-progress";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const INPUT =
-  "w-full rounded-[18px] bg-white/80 px-5 text-base outline-none ring-1 ring-ink/25 transition-[box-shadow,background-color] duration-300 placeholder:text-muted focus:bg-white focus:ring-2 focus:ring-ink aria-invalid:ring-2 aria-invalid:ring-danger";
+  "w-full rounded-[18px] bg-white/80 px-5 text-base outline-none ring-1 ring-ink/25 transition-[box-shadow,background-color] duration-300 placeholder:text-muted focus:bg-white focus:ring-2 focus:ring-(--ask) aria-invalid:ring-2 aria-invalid:ring-danger";
+
+/** Each choice's picture. */
+const WANT_ICON: Record<Want, IconName> = { prices: "tag", samples: "boot", brand: "flower", visit: "pin", video: "camera", shipping: "truck" };
 
 /**
  * The page's one form: tap what you need, leave an email, send. The choice writes the message hint and the button, so
- * nobody faces an empty box; only the email is required. Sent through requestContact, like "Talk to the desk".
+ * nobody faces an empty box; only the email is required. Picking sends the brand colour across the form. Sent through requestContact, like "Talk to the desk".
  */
 export function AskForm({ whatsapp }: { whatsapp: string }) {
   const uid = useId();
@@ -27,6 +30,7 @@ export function AskForm({ whatsapp }: { whatsapp: string }) {
   const [typed, setTyped] = useState("");
   const ready = EMAIL.test(typed);
   const [phoneOpen, setPhoneOpen] = useState(false);
+  const [splash, setSplash] = useState<{ n: number; x: number; y: number } | null>(null);
   const [slip, setSlip] = useState<string | null>(null);
   const card = useRef<HTMLDivElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -82,6 +86,14 @@ export function AskForm({ whatsapp }: { whatsapp: string }) {
   const badPhone = !slip && failed?.field === "phone";
   const badEmail = !!slip || failed?.field === "email";
 
+  // the brand colour spreads over the card from the chip that was tapped
+  const pick = (next: Want, chip: HTMLElement | null) => {
+    setWant(next);
+    const a = card.current?.getBoundingClientRect();
+    const b = chip?.getBoundingClientRect();
+    if (a && b) setSplash((s) => ({ n: (s?.n ?? 0) + 1, x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2 }));
+  };
+
   // sent by hand, not by the form's action, which would clear the boxes when something needs fixing
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -97,6 +109,9 @@ export function AskForm({ whatsapp }: { whatsapp: string }) {
 
   return (
     <div ref={card} id="ask" data-lq-light className="lq lq-main scroll-mt-28 p-[clamp(20px,3vw,36px)]">
+      <span aria-hidden="true" className="lq-wash">
+        {splash && <i key={splash.n} className="lq-splash" style={{ left: splash.x, top: splash.y }} />}
+      </span>
       {state.status === "success" ? (
         <div className="flex min-h-[420px] flex-col items-start justify-center">
           <span aria-hidden="true" className="lq-done grid size-20 place-items-center text-white">
@@ -133,7 +148,7 @@ export function AskForm({ whatsapp }: { whatsapp: string }) {
                 What do you need?
               </Txt>
             </legend>
-            <Choices want={want} word={(id) => t(`want-${id}`, WANTS[id].label)} onPick={setWant} />
+            <Choices want={want} word={(id) => t(`want-${id}`, WANTS[id].label)} onPick={pick} />
           </fieldset>
 
           <label htmlFor={`${uid}-message`} className="mt-6 mb-2 block text-[14px] font-semibold">
@@ -198,7 +213,7 @@ export function AskForm({ whatsapp }: { whatsapp: string }) {
               />
             </>
           ) : (
-            <button type="button" onClick={() => setPhoneOpen(true)} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-semibold text-brand hover:text-brand-deep">
+            <button type="button" onClick={() => setPhoneOpen(true)} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-semibold text-(--ask) underline-offset-4 hover:underline">
               <Icon name="plus" className="size-3.5" />
               <Txt k="add-phone" label="Add WhatsApp link">
                 Add WhatsApp for a faster reply
@@ -224,7 +239,7 @@ export function AskForm({ whatsapp }: { whatsapp: string }) {
             {ready ? t("gauge-ready", "Ready to send.") : t("gauge-half", "Halfway: we just need your email.")}
           </div>
 
-          <button type="submit" disabled={pending} data-lq-light className="btn lq-btn mt-4 h-14 w-full text-[16px]">
+          <button type="submit" disabled={pending} data-lq-light data-ready={ready || undefined} className="btn lq-btn mt-4 h-14 w-full text-[16px]">
             <span className="relative">{pending ? t("sending", "Sending…") : t(`send-${want}`, WANTS[want].send)}</span>
             {!pending && <Icon name="arrow" className="relative" />}
           </button>
@@ -263,10 +278,10 @@ export function AskForm({ whatsapp }: { whatsapp: string }) {
 type Mark = { x: number; y: number; w: number };
 
 /**
- * The choices, moving like the main nav (Header): a glass pill slides to the one pointed at and its letters ripple; when
+ * The choices, moving like the main nav (Header): a pill in the brand colours slides to the one pointed at and its letters ripple; when
  * the pointer leaves, the pill goes back to the one picked. Real radio buttons underneath, marked without the pill too.
  */
-function Choices({ want, word, onPick }: { want: Want; word: (id: Want) => string; onPick: (w: Want) => void }) {
+function Choices({ want, word, onPick }: { want: Want; word: (id: Want) => string; onPick: (w: Want, chip: HTMLElement | null) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const [over, setOver] = useState<Want | null>(null);
   const [mark, setMark] = useState<Mark | null>(null);
@@ -293,8 +308,9 @@ function Choices({ want, word, onPick }: { want: Want; word: (id: Want) => strin
         </span>
       )}
       {WANT_IDS.map((id, i) => (
-        <label key={id} data-want={id} onPointerEnter={(e) => e.pointerType === "mouse" && setOver(id)} className="lq-chip glass-text">
-          <input type="radio" name="want" value={id} defaultChecked={id === "prices"} onChange={() => onPick(id)} className="sr-only" />
+        <label key={id} data-want={id} data-on={(mark && id === target) || undefined} onPointerEnter={(e) => e.pointerType === "mouse" && setOver(id)} className="lq-chip glass-text">
+          <input type="radio" name="want" value={id} defaultChecked={id === "prices"} onChange={(e) => onPick(id, e.currentTarget.closest("label"))} className="sr-only" />
+          <Icon name={WANT_ICON[id]} />
           <WaveText text={word(id)} start={WANT_IDS.slice(0, i).reduce((sum, n) => sum + word(n).length, 0)} />
         </label>
       ))}

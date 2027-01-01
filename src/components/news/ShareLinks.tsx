@@ -6,6 +6,7 @@ import { BRAND_COLOR, BrandIcon, type BrandName } from "@/components/BrandIcon";
 
 /*
  * Share a post: LinkedIn, WhatsApp, Facebook and email open their own share screens; the last button copies the link.
+ * Instagram has no share address for websites, so its button copies the link and opens Instagram, ready to paste.
  * Round 44px buttons in the footer's style: the real brand marks on white, glowing in the brand's colour on hover.
  * Each has its own label for screen readers.
  */
@@ -19,6 +20,7 @@ export function ShareLinks({ url, title, className }: { url: string; title: stri
   const t = encodeURIComponent(title);
   const links: { name: BrandName; label: string; href: string }[] = [
     { name: "linkedin", label: "Share on LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
+    { name: "instagram", label: "Copy the link and open Instagram", href: "https://www.instagram.com/" },
     { name: "whatsapp", label: "Share on WhatsApp", href: `https://wa.me/?text=${t}%20${u}` },
     { name: "facebook", label: "Share on Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
     { name: "gmail", label: "Share by email", href: `mailto:?subject=${t}&body=${u}` },
@@ -40,7 +42,7 @@ export function ShareLinks({ url, title, className }: { url: string; title: stri
     <ul className={className ?? "flex flex-wrap items-center gap-2"} aria-label="Share this post">
       {links.map((l) => (
         <li key={l.name}>
-          <a href={l.href} aria-label={l.label} title={l.label} style={{ ["--brand" as string]: BRAND_COLOR[l.name] }} className={btn} {...(l.name !== "gmail" && { target: "_blank", rel: "noopener noreferrer" })}>
+          <a href={l.href} aria-label={l.label} title={l.label} style={{ ["--brand" as string]: BRAND_COLOR[l.name] }} className={btn} onClick={l.name === "instagram" ? copy : undefined} {...(l.name !== "gmail" && { target: "_blank", rel: "noopener noreferrer" })}>
             <BrandIcon name={l.name} className={l.name === "gmail" ? "size-[18px]" : "size-[22px]"} />
           </a>
         </li>
